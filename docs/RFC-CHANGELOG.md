@@ -17,6 +17,13 @@ Este arquivo registra todas as RFCs (Request for Comments) criadas para o projet
   - Primeira implementação de nós adaptativos no ecossistema n8n
   - Link: [docs/RFCs/RFC-008-adaptive-context-detection.md](RFCs/RFC-008-adaptive-context-detection.md)
 
+- **RFC-009**: Implementação do Padrão Ouro para Nós AI-Ready - Em Implementação - 29/05/2025
+  - Implementação técnica do "Padrão Ouro" para compatibilidade com AI Agents no n8n
+  - Sistema de metadados expandido, validação contextual e loadOptions com cache
+  - Tratamento de erros AI-friendly e documentação inline rica
+  - Implementado: metadados v2.0, helpers de IA, campos top-level com noDataExpression
+  - Link: [docs/RFCs/RFC-009-implementacao-padrao-ouro-ai.md](RFCs/RFC-009-implementacao-padrao-ouro-ai.md)
+
 ## Formato de Entrada
 
 ```
