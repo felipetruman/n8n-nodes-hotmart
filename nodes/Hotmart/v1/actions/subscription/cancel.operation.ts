@@ -1,5 +1,7 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import { NodeOperationError } from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
+import { AIValidator } from '../../helpers/aiValidation';
 
 export const description: INodeProperties[] = [
   {
@@ -9,13 +11,31 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     placeholder: 'sub_1234567890abcdef',
-    description: 'Código único do assinante no formato: sub_[código alfanumérico]',
+    description: 'Código único da assinatura que será cancelada. Deve começar com "sub_" seguido de caracteres alfanuméricos',
     hint: '⚠️ ATENÇÃO: Esta ação cancelará permanentemente a assinatura. Encontre o código no painel de assinaturas do Hotmart',
     displayOptions: {
       show: {
         resource: ['subscription'],
         operation: ['cancel'],
       },
+    },
+    // Validação e contexto para AI
+    typeOptions: {
+      validation: {
+        regex: '^sub_[a-zA-Z0-9]+$',
+        errorMessage: 'Formato inválido. Use: sub_XXXXXXXXX',
+      },
+    },
+    // @ts-ignore - Campo customizado para AI
+    aiContext: {
+      examples: ['sub_abc123def456', 'sub_xyz789ghi012'],
+      extractionHint: 'Procure por IDs que começam com "sub_"',
+      naturalLanguageMap: {
+        'assinatura': 'subscriberCode',
+        'código': 'subscriberCode',
+        'id da assinatura': 'subscriberCode',
+      },
+      commonMistakes: ['Usar apenas números', 'Esquecer o prefixo sub_'],
     },
   },
   {
@@ -73,6 +93,19 @@ export const execute = async function (
       const subscriberCode = this.getNodeParameter('subscriberCode', i) as string;
       const options = this.getNodeParameter('options', i, {}) as { sendMail?: boolean };
       const sendMail = options.sendMail !== undefined ? options.sendMail : true;
+
+      // Validar o subscriberCode antes de prosseguir
+      const validation = AIValidator.validateField('subscriptionId', subscriberCode, this);
+      if (!validation.valid) {
+        throw new NodeOperationError(
+          this.getNode(),
+          validation.error || 'ID de assinatura inválido',
+          {
+            description: validation.suggestion,
+            itemIndex: i,
+          }
+        );
+      }
 
       const body = {
         send_mail: sendMail,
