@@ -68,12 +68,50 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Filtros',
+    displayName: 'Produto',
+    name: 'productId',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    required: false,
+    noDataExpression: false,
+    description: 'Selecione um produto para filtrar assinaturas. Use a busca para encontrar produtos específicos',
+    hint: 'Filtra assinaturas apenas do produto selecionado. Para usar expressões, clique no ícone de varinha mágica',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Assinatura',
+    name: 'status',
+    type: 'multiOptions',
+    typeOptions: {
+      loadOptionsMethod: 'getSubscriptionStatuses',
+    },
+    default: [],
+    noDataExpression: false,
+    description: 'Estado atual da assinatura. Selecione um ou mais status para filtrar',
+    placeholder: 'Selecione um ou mais status',
+    hint: 'Deixe vazio para buscar todos os status. Use Ctrl/Cmd + Click para múltipla seleção',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    displayName: 'Filtros Adicionais',
     name: 'filters',
     type: 'collection',
     placeholder: 'Adicionar Filtro',
     default: {},
-    description: 'Filtros para refinar a busca de assinaturas. Combine múltiplos filtros para resultados mais precisos',
+    description: 'Filtros adicionais para refinar a busca de assinaturas. Combine múltiplos filtros para resultados mais precisos',
     hint: 'Dica: Use filtros de data para limitar o período e melhorar a performance da busca',
     displayOptions: {
       show: {
@@ -82,20 +120,6 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      {
-        displayName: 'ID do Produto',
-        name: 'productId',
-        type: 'options',
-        default: '',
-        description:
-          'Selecione o produto da lista ou especifique um ID usando uma <a href="https://docs.n8n.io/code-examples/expressions/">expressão</a>',
-        hint: 'Filtra assinaturas apenas do produto selecionado',
-        placeholder: 'prod_1234567890',
-        typeOptions: {
-          loadOptionsMethod: 'getProducts',
-          allowCustomOptions: true, // Permite entrada manual para AI
-        },
-      },
       {
         displayName: 'Nome do Plano',
         name: 'plan',
@@ -129,18 +153,6 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data até a qual filtrar assinaturas criadas. Formato: YYYY-MM-DD',
         hint: 'Busca assinaturas criadas até esta data (inclusive)',
-      },
-      {
-        displayName: 'Status da Assinatura',
-        name: 'status',
-        type: 'multiOptions',
-        typeOptions: {
-          loadOptionsMethod: 'getSubscriptionStatuses',
-        },
-        default: ['ACTIVE'],
-        description: 'Estado atual da assinatura. Selecione um ou mais status para filtrar',
-        placeholder: 'Selecione um ou mais status',
-        hint: 'Deixe vazio para buscar todos os status. Use Ctrl/Cmd + Click para múltipla seleção',
       },
       {
         displayName: 'Código do Assinante',
@@ -248,13 +260,18 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+      
+      // Get productId from top level
+      const productId = this.getNodeParameter('productId', i, '') as string;
+      
+      // Get status from top level
+      const status = this.getNodeParameter('status', i, []) as string[];
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
-        productId?: string;
         plan?: string;
         planId?: string;
         accessionDate?: string;
         endAccessionDate?: string;
-        status?: string[];
         subscriberCode?: string;
         subscriberEmail?: string;
         transaction?: string;
@@ -291,9 +308,14 @@ export const execute = async function (
       // Usar buildQueryParams para campos simples
       const queryParams = buildQueryParams(filters, fieldMapping, dateFields) as SubscriptionQueryParams;
 
-      // Tratamento especial para campos que precisam de lógica customizada
-      if (filters.status?.length) {
-        queryParams.status = filters.status.join(',');
+      // Adicionar productId do campo top-level
+      if (productId) {
+        queryParams.product_id = productId;
+      }
+
+      // Adicionar status do campo top-level
+      if (status.length > 0) {
+        queryParams.status = status.join(',');
       }
 
       // Campos que não precisam de mapeamento
