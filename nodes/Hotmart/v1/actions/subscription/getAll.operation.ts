@@ -90,8 +90,10 @@ export const description: INodeProperties[] = [
         description:
           'Selecione o produto da lista ou especifique um ID usando uma <a href="https://docs.n8n.io/code-examples/expressions/">expressão</a>',
         hint: 'Filtra assinaturas apenas do produto selecionado',
+        placeholder: 'prod_1234567890',
         typeOptions: {
           loadOptionsMethod: 'getProducts',
+          allowCustomOptions: true, // Permite entrada manual para AI
         },
       },
       {

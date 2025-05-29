@@ -157,28 +157,9 @@ ${aiResponse.recovery.map((step, i) => `${i + 1}. ${step}`).join('\n')}
 
     return new NodeOperationError(node, formattedMessage, {
       description: aiResponse.suggestion,
-      httpCode: this.getHttpCode(),
     });
   }
 
-  /**
-   * Get appropriate HTTP code for error
-   */
-  private getHttpCode(): string {
-    const codeMap: Record<string, string> = {
-      'AUTH_FAILED': '401',
-      'TOKEN_EXPIRED': '401',
-      'INVALID_CREDENTIALS': '401',
-      'RATE_LIMIT_EXCEEDED': '429',
-      'NOT_FOUND': '404',
-      'SUBSCRIPTION_NOT_FOUND': '404',
-      'PRODUCT_NOT_FOUND': '404',
-      'INTERNAL_SERVER_ERROR': '500',
-      'SERVICE_UNAVAILABLE': '503',
-    };
-
-    return codeMap[this.code] || '400';
-  }
 }
 
 /**

@@ -7,7 +7,19 @@ import type {
 
 import { router } from './actions/router';
 import { versionDescription } from './actions/versionDescription';
-import { getProducts, getEventProducts, getCouponsByProduct } from './methods/loadOptions';
+import { 
+  getProducts, 
+  getEventProducts, 
+  getCouponsByProduct,
+  getSubscriptionStatuses,
+  getTimeRangePresets,
+  getPaymentMethods,
+  getCurrencies,
+  getCouponTypes,
+  getEventTypes,
+  getBillingCycles,
+  getRefundReasons
+} from './methods/loadOptions';
 
 /**
  * Hotmart node version 1 implementation
@@ -46,6 +58,14 @@ export class HotmartV1 implements INodeType {
       getProducts,
       getEventProducts,
       getCouponsByProduct,
+      getSubscriptionStatuses,
+      getTimeRangePresets,
+      getPaymentMethods,
+      getCurrencies,
+      getCouponTypes,
+      getEventTypes,
+      getBillingCycles,
+      getRefundReasons,
     },
   };
 

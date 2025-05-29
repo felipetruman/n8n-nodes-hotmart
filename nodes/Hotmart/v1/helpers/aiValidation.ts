@@ -150,7 +150,7 @@ export class AIValidator {
       }
       
       return result;
-    } catch (error) {
+    } catch {
       // Em caso de erro, retorna válido para não bloquear
       return { valid: true };
     }
@@ -159,7 +159,7 @@ export class AIValidator {
   /**
    * Obtém valores alternativos baseados em similaridade
    */
-  static getAlternatives(fieldName: string, invalidValue: any): string[] {
+  static getAlternatives(fieldName: string, _invalidValue: any): string[] {
     // Implementação simplificada - em produção, usar algoritmo de similaridade
     const commonAlternatives: Record<string, string[]> = {
       subscriptionId: ['sub_abc123def456', 'sub_xyz789ghi012'],
