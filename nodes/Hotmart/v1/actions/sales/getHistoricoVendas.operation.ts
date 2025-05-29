@@ -87,7 +87,20 @@ export const description: INodeProperties[] = [
           loadOptionsMethod: 'getProducts',
         },
       },
-      // 2. Data Inicial
+      // 2. Período Pré-definido
+      {
+        displayName: 'Período',
+        name: 'dateRange',
+        type: 'options',
+        typeOptions: {
+          loadOptionsMethod: 'getTimeRangePresets',
+        },
+        default: '',
+        description: 'Selecione um período pré-definido ou use datas customizadas abaixo',
+        placeholder: 'Escolha um período',
+        hint: 'Alternativa rápida às datas customizadas',
+      },
+      // 3. Data Inicial
       {
         displayName: 'Data Inicial',
         name: 'startDate',
@@ -96,7 +109,7 @@ export const description: INodeProperties[] = [
         description: 'Data inicial do período de vendas (formato: YYYY-MM-DD)',
         hint: 'Deixe vazio para buscar desde o início',
       },
-      // 3. Data Final
+      // 4. Data Final
       {
         displayName: 'Data Final',
         name: 'endDate',

@@ -4,6 +4,7 @@
   "codexVersion": "1.0",
   "categories": ["Marketing", "Sales"],
   "icon": "hotmart.svg",
+  "usableAsTool": true,
   "resources": {
     "credentialDocumentation": [
       {

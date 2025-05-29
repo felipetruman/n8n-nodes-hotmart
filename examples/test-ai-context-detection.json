@@ -1,0 +1,134 @@
+{
+  "name": "Test AI Context Detection - Hotmart",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Olá! Sou um assistente AI. Posso ajudar você com informações do Hotmart.\n\nExemplos do que posso fazer:\n- Listar produtos disponíveis\n- Ver informações de assinaturas\n- Obter dados de vendas\n- Acessar área de membros",
+        "options": {
+          "title": "Hotmart AI Assistant"
+        }
+      },
+      "id": "chat-trigger-001",
+      "name": "Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [200, 300],
+      "webhookId": "chat-webhook-001"
+    },
+    {
+      "parameters": {
+        "model": "gpt-3.5-turbo",
+        "options": {
+          "temperature": 0.3,
+          "systemMessage": "Você é um assistente especializado em Hotmart. Use as ferramentas disponíveis para buscar informações reais quando solicitado."
+        }
+      },
+      "id": "ai-agent-001",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Busca e lista todos os produtos disponíveis no Hotmart",
+        "resource": "product",
+        "operation": "getAll",
+        "returnAll": true
+      },
+      "id": "hotmart-products",
+      "name": "Listar Produtos",
+      "type": "n8n-nodes-hotmart.hotmart",
+      "typeVersion": 1,
+      "position": [600, 200],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Obtém informações de assinaturas no Hotmart. Pode filtrar por produto se necessário.",
+        "resource": "subscription",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 10,
+        "product_id": "={{ $fromAI('product_id', 'ID do produto para filtrar assinaturas (opcional)', 'string') }}"
+      },
+      "id": "hotmart-subscriptions",
+      "name": "Obter Assinaturas",
+      "type": "n8n-nodes-hotmart.hotmart",
+      "typeVersion": 1,
+      "position": [600, 300],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "toolDescription": "Obtém histórico de vendas realizadas",
+        "resource": "sales",
+        "operation": "getHistoricoVendas",
+        "returnAll": false,
+        "limit": 5,
+        "product_id": "={{ $fromAI('product_id', 'ID do produto para filtrar vendas', 'string') }}",
+        "startDate": "={{ $fromAI('start_date', 'Data inicial no formato YYYY-MM-DD', 'string') }}",
+        "endDate": "={{ $fromAI('end_date', 'Data final no formato YYYY-MM-DD', 'string') }}"
+      },
+      "id": "hotmart-sales",
+      "name": "Histórico de Vendas",
+      "type": "n8n-nodes-hotmart.hotmart",
+      "typeVersion": 1,
+      "position": [600, 400],
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Produtos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter Assinaturas": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Histórico de Vendas": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

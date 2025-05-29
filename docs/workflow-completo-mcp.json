@@ -1,0 +1,735 @@
+{
+  "name": "MCP SERVER HOTMART COMPLETO",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "3d0f2d69-1a53-4b66-a474-61a2a8203c8f"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 1,
+      "position": [-60, -740],
+      "id": "31bd663f-44dd-4e55-ad07-1dabf668dbac",
+      "name": "MCPServerTrigger",
+      "webhookId": "3d0f2d69-1a53-4b66-a474-61a2a8203c8f"
+    },
+    {
+      "parameters": {
+        "content": "## Assinaturas ",
+        "height": 820,
+        "width": 200,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-700, -300],
+      "id": "c199e5d5-9763-4347-9de9-9aaf3e9d42ca",
+      "name": "StickyNote"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Obter lista completa de assinaturas com filtros avançados",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todas_Assinaturas', 'Buscar todas sem limite', 'boolean') }}",
+        "filters": {
+          "productId": "=  {{ $fromAI('ID_do_Produto', 'Código do produto Hotmart', 'string') }}",
+          "plan": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nome_do_Plano', 'Nome exato do plano', 'string') }}",
+          "planId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Plano', 'ID único do plano', 'string') }}",
+          "accessionDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Inicio_Assinatura', 'Data inicial YYYY-MM-DD', 'string') }}",
+          "endAccessionDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Final_Assinatura', 'Data final YYYY-MM-DD', 'string') }}",
+          "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status_da_Assinatura', 'ACTIVE, CANCELED, DELAYED', 'string') }}",
+          "subscriberCode": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_do_Assinante', 'Código sub_abc123', 'string') }}",
+          "subscriberEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_do_Assinante', 'Email do assinante', 'string') }}",
+          "transaction": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_da_Transacao', 'Código HP123456', 'string') }}",
+          "trial": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Periodo_de_Teste', 'True ou false', 'boolean') }}",
+          "cancelationDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Inicio_Cancelamento', 'Data inicial', 'string') }}",
+          "endCancelationDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Final_Cancelamento', 'Data final', 'string') }}",
+          "dateNextCharge": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Proxima_Cobranca', 'Data próxima cobrança', 'string') }}",
+          "endDateNextCharge": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Limite_Proxima_Cobranca', 'Data limite', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [-640, -180],
+      "id": "bea87c43-569c-4d13-a4ca-4559e00f8f36",
+      "name": "ObterAssinaturasCompleto",
+      "notesInFlow": false,
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Sumário de Assinaturas in Hotmart",
+        "operation": "getSummary",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_os_Resultados', 'Buscar todos', 'boolean') }}",
+        "maxResults": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Resultados_Por_Pagina', 'Máximo por página', 'number') }}",
+        "filters": {
+          "subscriberCode": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_do_Assinante', 'Código do assinante', 'string') }}",
+          "accessionDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_de_Inicio_da_Assinatura', 'Data inicial', 'string') }}",
+          "endAccessionDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Final_da_Assinatura', 'Data final', 'string') }}",
+          "dateNextCharge": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_da_Proxima_Cobranca', 'Data próxima cobrança', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [-640, 160],
+      "id": "2e0a54f8-d6a5-47e6-a95e-3ababd9b9666",
+      "name": "SumarioAssinaturas",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Obter Compras de Assinantes in Hotmart",
+        "operation": "getPurchases",
+        "subscriberCode": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_do_Assinante', 'Código do assinante', 'string') }}"
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [-640, 340],
+      "id": "3db5536f-c5e0-4326-91d1-138083457485",
+      "name": "ObterComprasAssinantes",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Vendas",
+        "height": 820,
+        "width": 460,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-440, -300],
+      "id": "7677e8d3-8152-411e-8735-6b2f56140024",
+      "name": "StickyNote1"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Comissões de Vendas in Hotmart",
+        "resource": "sales",
+        "operation": "getComissoesVendas",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_os_Resultados', 'Buscar todas comissões', 'boolean') }}",
+        "maxResults": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Resultados_Por_Pagina', 'Máximo por página', 'number') }}",
+        "filters": {
+          "productId": "=  {{ $fromAI('ID_do_Produto', 'ID do produto', 'string') }}",
+          "startDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Inicial', 'Data inicial', 'string') }}",
+          "endDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Final', 'Data final', 'string') }}",
+          "transaction": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_da_Transacao', 'Código HP123456', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [-380, -200],
+      "id": "6d960393-c09b-4111-9813-44e3784baf0b",
+      "name": "ComissoesVendas",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Histórico de Vendas na Hotmart",
+        "resource": "sales",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_os_Resultados', 'Buscar todas vendas', 'boolean') }}",
+        "filters": {
+          "productId": "=  {{ $fromAI('ID_do_Produto', 'ID do produto', 'string') }}",
+          "startDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Inicial', 'Data inicial YYYY-MM-DD', 'string') }}",
+          "endDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Final', 'Data final YYYY-MM-DD', 'string') }}",
+          "salesSource": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Origem_da_Venda_SRC', 'facebook_ads, google_ads', 'string') }}",
+          "transaction": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_da_Transacao', 'Código HP123456', 'string') }}",
+          "buyerName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nome_do_Comprador', 'Nome completo', 'string') }}",
+          "buyerEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('E-mail_do_Comprador', 'Email do comprador', 'string') }}",
+          "transactionStatus": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status_da_Transacao', 'APPROVED, COMPLETE, CANCELED', 'string') }}",
+          "paymentType": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tipo_de_Pagamento', 'CREDIT_CARD, BILLET, PIX', 'string') }}",
+          "offerCode": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_da_Oferta', 'offer_abc123', 'string') }}",
+          "commissionAs": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Comissionado_Como', 'PRODUCER, AFFILIATE, COPRODUCER', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [-380, -20],
+      "id": "0c33976c-7371-4a98-bce3-bdfd57679600",
+      "name": "HistoricoVendas",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Sumário de Vendas in Hotmart",
+        "resource": "sales",
+        "operation": "getResumoVendas",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_os_Resultados', 'Buscar todo resumo', 'boolean') }}",
+        "maxResults": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Resultados_Por_Pagina', 'Máximo por página', 'number') }}",
+        "filters": {
+          "startDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Inicial', 'Data inicial', 'string') }}",
+          "endDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Final', 'Data final', 'string') }}",
+          "salesSource": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Origem_da_Venda_SRC', 'Origem da venda', 'string') }}",
+          "affiliateName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nome_do_Afiliado', 'Nome do afiliado', 'string') }}",
+          "offerCode": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_da_Oferta', 'Código da oferta', 'string') }}",
+          "transaction": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_da_Transacao', 'Código da transação', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [-160, -220],
+      "id": "8ec0d70a-a2cc-47f8-8c71-ba6ce1f66e1b",
+      "name": "SumarioVendas",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Cupons",
+        "height": 820,
+        "width": 260,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [60, -300],
+      "id": "cupons-note",
+      "name": "StickyNote2"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Criar novo cupom de desconto na Hotmart",
+        "resource": "coupon",
+        "operation": "create",
+        "product_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Produto', 'ID do produto Hotmart', 'string') }}",
+        "code": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_do_Cupom', 'Código único do cupom', 'string') }}",
+        "discount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Percentual_de_Desconto', 'Percentual de 1 a 99', 'number') }}",
+        "options": {
+          "start_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Inicio_Cupom', 'Data início validade', 'string') }}",
+          "end_date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Fim_Cupom', 'Data fim validade', 'string') }}",
+          "affiliate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_Afiliado_Exclusivo', 'ID do afiliado', 'string') }}",
+          "offer_ids": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('IDs_das_Ofertas', 'IDs separados por vírgula', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [120, -200],
+      "id": "criar-cupom",
+      "name": "CriarCupom",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Listar cupons de um produto na Hotmart",
+        "resource": "coupon",
+        "operation": "get",
+        "product_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Produto', 'ID do produto Hotmart', 'string') }}",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_Cupons', 'Buscar todos cupons', 'boolean') }}",
+        "filters": {
+          "code": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Codigo_Cupom_Buscar', 'Código específico', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [120, -20],
+      "id": "listar-cupons",
+      "name": "ListarCupons",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Deletar cupom permanentemente da Hotmart",
+        "resource": "coupon",
+        "operation": "delete",
+        "product_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Produto', 'ID do produto Hotmart', 'string') }}",
+        "coupon_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Cupom', 'ID único do cupom', 'string') }}"
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [120, 160],
+      "id": "deletar-cupom",
+      "name": "DeletarCupom",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Club (Área de Membros)",
+        "height": 820,
+        "width": 360,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [340, -300],
+      "id": "club-note",
+      "name": "StickyNote3"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Listar todos os alunos da Área de Membros Hotmart",
+        "resource": "club",
+        "operation": "getAll",
+        "subdomain": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subdominio_Area_Membros', 'Nome do subdomínio', 'string') }}",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_Alunos', 'Buscar todos alunos', 'boolean') }}",
+        "filters": {
+          "email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_do_Aluno', 'Email para busca específica', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [400, -200],
+      "id": "listar-alunos",
+      "name": "ListarAlunos",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Listar módulos da Área de Membros Hotmart",
+        "resource": "club",
+        "operation": "getModules",
+        "subdomain": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subdominio_Area_Membros', 'Nome do subdomínio', 'string') }}",
+        "is_extra": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Modulos_Extras', 'Apenas módulos bônus', 'boolean') }}"
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [400, -20],
+      "id": "listar-modulos",
+      "name": "ListarModulos",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Obter páginas de um módulo na Área de Membros",
+        "resource": "club",
+        "operation": "getPages",
+        "subdomain": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subdominio_Area_Membros', 'Nome do subdomínio', 'string') }}",
+        "module_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Modulo', 'ID do módulo', 'string') }}"
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [400, 160],
+      "id": "listar-paginas",
+      "name": "ListarPaginas",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Obter progresso de aluno na Área de Membros",
+        "resource": "club",
+        "operation": "getProgress",
+        "subdomain": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subdominio_Area_Membros', 'Nome do subdomínio', 'string') }}",
+        "userId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Aluno', 'ID único do aluno', 'string') }}"
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [400, 340],
+      "id": "progresso-aluno",
+      "name": "ProgressoAluno",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Produtos",
+        "height": 300,
+        "width": 260,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [740, -300],
+      "id": "produtos-note",
+      "name": "StickyNote4"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Listar todos os produtos disponíveis na Hotmart",
+        "resource": "product",
+        "operation": "getAll",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_Produtos', 'Buscar todos produtos', 'boolean') }}",
+        "productSelectionMode": "manual",
+        "filters": {
+          "idManual": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Produto_Manual', 'ID específico do produto', 'string') }}",
+          "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status_do_Produto', 'ACTIVE, INACTIVE, DELETED', 'string') }}",
+          "format": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Formato_do_Produto', 'EBOOK, VIDEO, AUDIO', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [800, -200],
+      "id": "listar-produtos",
+      "name": "ListarProdutos",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Negociação",
+        "height": 300,
+        "width": 260,
+        "color": 1
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [740, 40],
+      "id": "negociacao-note",
+      "name": "StickyNote5"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Gerar link de pagamento para parcelas em atraso",
+        "resource": "negotiate",
+        "operation": "generateNegotiation",
+        "subscriptionId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_da_Assinatura', 'ID da assinatura sub_ABC123', 'string') }}",
+        "recurrences": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Parcelas_para_Negociar', 'Números separados por vírgula', 'string') }}",
+        "paymentType": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tipo_de_Pagamento', 'BILLET ou PIX', 'string') }}",
+        "additionalOptions": {
+          "discountValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Valor_do_Desconto', 'Valor em reais', 'number') }}",
+          "document": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CPF_CNPJ_Pagador', 'Documento do pagador', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [800, 140],
+      "id": "gerar-negociacao",
+      "name": "GerarNegociacao",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Ingressos",
+        "height": 500,
+        "width": 260,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1060, -300],
+      "id": "ingressos-note",
+      "name": "StickyNote6"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Listar participantes de eventos na Hotmart",
+        "resource": "tickets",
+        "operation": "getAll",
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Evento', 'ID único do evento', 'string') }}",
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Retornar_Todos_Participantes', 'Buscar todos', 'boolean') }}",
+        "filters": {
+          "purchaseStatus": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status_da_Compra', 'APPROVED, COMPLETE', 'string') }}",
+          "startDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Inicial', 'Data inicial', 'string') }}",
+          "endDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Data_Final', 'Data final', 'string') }}",
+          "buyerEmail": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_do_Comprador', 'Email específico', 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [1120, -200],
+      "id": "listar-participantes",
+      "name": "ListarParticipantes",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Obter informações detalhadas de um evento",
+        "resource": "tickets",
+        "operation": "getInfo",
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID_do_Evento', 'ID único do evento', 'string') }}"
+      },
+      "type": "n8n-nodes-hotmart.hotmartTool",
+      "typeVersion": 1,
+      "position": [1120, -20],
+      "id": "info-evento",
+      "name": "InfoEvento",
+      "credentials": {
+        "hotmartOAuth2Api": {
+          "id": "2Ms7u3kmBdqGqZzs",
+          "name": "Hotmart account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "ObterAssinaturasCompleto": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SumarioAssinaturas": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ObterComprasAssinantes": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ComissoesVendas": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HistoricoVendas": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SumarioVendas": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CriarCupom": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListarCupons": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeletarCupom": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListarAlunos": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListarModulos": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListarPaginas": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ProgressoAluno": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListarProdutos": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GerarNegociacao": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ListarParticipantes": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "InfoEvento": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCPServerTrigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "workflow-completo-mcp",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "796cb59165d100990fea64427963a70ca57be1110b85b198452d6b3037316020"
+  },
+  "id": "fD0arDIqaJGsZ0Az",
+  "tags": []
+}

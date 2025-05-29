@@ -1,5 +1,17 @@
 import type { ILoadOptionsFunctions, INodePropertyOptions } from 'n8n-workflow';
 
+// Importar as novas funções do loadOptionsEnhanced
+export {
+  getSubscriptionStatuses,
+  getTimeRangePresets,
+  getPaymentMethods,
+  getCurrencies,
+  getCouponTypes,
+  getEventTypes,
+  getBillingCycles,
+  getRefundReasons
+} from './loadOptionsEnhanced';
+
 export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
   const returnData: INodePropertyOptions[] = [];
   const endpoint = 'https://developers.hotmart.com/products/api/v1/products';

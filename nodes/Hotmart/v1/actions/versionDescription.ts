@@ -57,7 +57,7 @@ export const versionDescription: INodeTypeDescription = {
       name: '_aiMetadata',
       type: 'hidden',
       default: {
-        version: '1.0',
+        version: '2.0',
         capabilities: [
           'sales_management',
           'subscription_management',
@@ -65,11 +65,38 @@ export const versionDescription: INodeTypeDescription = {
           'coupon_creation',
           'member_area_access',
           'event_ticketing',
-          'payment_negotiation'
+          'payment_negotiation',
+          'contextual_adaptation',
+          'parameter_inference',
+          'natural_language_processing',
+          'self_configuration'
         ],
         aiReady: true,
         supportedOperations: 26,
-        apiVersion: 'v1'
+        apiVersion: 'v1',
+        contextDetection: {
+          enabled: true,
+          confidence: 'high',
+          patterns: 15 // Número de padrões no contextDetection.ts
+        },
+        examples: {
+          subscription: ['cancelar assinatura sub_123', 'listar assinaturas ativas'],
+          sales: ['vendas do último mês', 'solicitar reembolso'],
+          product: ['listar todos os produtos'],
+          coupon: ['criar cupom DESCONTO20 com 20%'],
+          club: ['alunos da área de membros', 'progresso do curso'],
+          tickets: ['participantes do evento'],
+          negotiate: ['gerar negociação em 3 parcelas']
+        },
+        errorHandling: {
+          descriptive: true,
+          suggestions: true,
+          recovery: true
+        },
+        performance: {
+          loadOptionsCache: true,
+          cacheTTL: 300000 // 5 minutos em ms
+        }
       },
     },
     {

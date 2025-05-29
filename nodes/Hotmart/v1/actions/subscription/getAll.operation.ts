@@ -11,7 +11,6 @@ import {
   returnAllOption,
   limitOption,
   maxResultsOption,
-  subscriptionStatusOptions,
 } from '../common.descriptions';
 import { formatOutput } from '../../helpers/outputFormatter';
 import { buildQueryParams } from '../../helpers/queryBuilder';
@@ -133,10 +132,13 @@ export const description: INodeProperties[] = [
         displayName: 'Status da Assinatura',
         name: 'status',
         type: 'multiOptions',
-        options: subscriptionStatusOptions,
+        typeOptions: {
+          loadOptionsMethod: 'getSubscriptionStatuses',
+        },
         default: ['ACTIVE'],
-        description: 'Estado atual da assinatura. Selecione um ou mais status',
-        hint: 'ACTIVE: Ativa | CANCELED: Cancelada | DELAYED: Atrasada | TRIAL: Período de teste',
+        description: 'Estado atual da assinatura. Selecione um ou mais status para filtrar',
+        placeholder: 'Selecione um ou mais status',
+        hint: 'Deixe vazio para buscar todos os status. Use Ctrl/Cmd + Click para múltipla seleção',
       },
       {
         displayName: 'Código do Assinante',
