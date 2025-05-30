@@ -80,8 +80,49 @@ export interface CacheEntry {
 }
 
 export interface AIFieldContext {
-  examples?: string[];
+  // Exemplos de valores válidos
+  examples?: Array<{ input: string; value: any }> | string[];
+  
+  // Erros comuns a evitar
   commonMistakes?: string[];
+  
+  // Dica para extração de dados
   extractionHint?: string;
-  naturalLanguageMap?: Record<string, string>;
+  
+  // Mapeamento de linguagem natural para valores
+  naturalLanguageMap?: Record<string, any>;
+  
+  // Padrões de extração com regex
+  extractionPatterns?: RegExp[];
+  
+  // Valores comuns mapeados
+  commonValues?: Record<string, string>;
+  
+  // Estratégia de fallback
+  fallbackStrategy?: string;
+  
+  // Escolha padrão quando não há menção específica
+  defaultChoice?: any;
+  
+  // Dica para decisão
+  decisionHint?: string;
+  
+  // Recomendação de uso
+  recommendation?: string;
+  
+  // Campos preferidos sobre este
+  preferredOver?: string[];
+  
+  // Ajuda de validação
+  validationHelp?: string;
+  
+  // Formatos de data aceitos
+  dateFormats?: string[];
+}
+
+// Extensão da interface INodeProperties para incluir aiContext
+import type { INodeProperties } from 'n8n-workflow';
+
+export interface INodePropertiesWithAI extends INodeProperties {
+  aiContext?: AIFieldContext;
 }

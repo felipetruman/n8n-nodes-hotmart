@@ -1,10 +1,11 @@
 /**
- * Get all subscriptions operation for Hotmart
+ * Get all subscriptions operation for Hotmart - AI Enhanced
  * @module subscription/getAll
- * @description Retrieves subscriptions from Hotmart with various filtering options
+ * @description Retrieves subscriptions from Hotmart with AI-enhanced filtering options
  */
 
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
+import type { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
+import type { INodePropertiesWithAI } from '../../types/ai.types';
 import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import type { SubscriptionQueryParams, SubscriptionItem } from '../../types';
 import {
@@ -18,11 +19,11 @@ import { buildQueryParams } from '../../helpers/queryBuilder';
 type SubscriptionListResponse = { items: SubscriptionItem[]; page_info?: { next_page_token?: string } };
 
 /**
- * Operation description for the UI
- * @type {INodeProperties[]}
- * @description Defines the properties and filters available for listing subscriptions
+ * AI-Enhanced operation description for the UI
+ * @type {INodePropertiesWithAI[]}
+ * @description Defines properties and filters with complete AI context
  */
-export const description: INodeProperties[] = [
+export const description: INodePropertiesWithAI[] = [
   {
     ...returnAllOption,
     default: false,
@@ -33,6 +34,26 @@ export const description: INodeProperties[] = [
         resource: ['subscription'],
         operation: ['getAll'],
       },
+    },
+    aiContext: {
+      naturalLanguageMap: {
+        'todas': true,
+        'todas as assinaturas': true,
+        'tudo': true,
+        'completo': true,
+        'apenas algumas': false,
+        'limitado': false,
+        'primeiras': false,
+        'paginado': false,
+      },
+      examples: [
+        { input: 'buscar todas as assinaturas ativas', value: true },
+        { input: 'apenas as primeiras 10 assinaturas', value: false },
+        { input: 'listar tudo', value: true },
+        { input: 'resultado paginado', value: false },
+      ],
+      recommendation: 'Use false para grandes volumes de dados (>1000 registros)',
+      decisionHint: 'Se não houver menção específica sobre quantidade, use false para melhor performance',
     },
   },
   {
@@ -50,6 +71,24 @@ export const description: INodeProperties[] = [
         returnAll: [false],
       },
     },
+    aiContext: {
+      naturalLanguageMap: {
+        'dez': 10,
+        'vinte': 20,
+        'cinquenta': 50,
+        'cem': 100,
+        'duzentos': 200,
+        'quinhentos': 500,
+        'máximo': 500,
+      },
+      examples: [
+        { input: 'primeiras 10 assinaturas', value: 10 },
+        { input: 'top 100', value: 100 },
+        { input: 'limite máximo', value: 500 },
+      ],
+      defaultChoice: 50,
+      recommendation: 'Use 50-100 para análises rápidas, 500 para exports',
+    },
   },
   {
     ...maxResultsOption,
@@ -65,6 +104,15 @@ export const description: INodeProperties[] = [
         operation: ['getAll'],
         returnAll: [false],
       },
+    },
+    aiContext: {
+      naturalLanguageMap: {
+        'página pequena': 50,
+        'página média': 100,
+        'página grande': 500,
+      },
+      defaultChoice: 100,
+      recommendation: 'Use 100 para balancear performance e quantidade de dados',
     },
   },
   {
@@ -98,6 +146,26 @@ export const description: INodeProperties[] = [
         operation: ['getAll'],
       },
     },
+    aiContext: {
+      naturalLanguageMap: {
+        'todos os produtos': 'all',
+        'qualquer produto': 'all',
+        'sem filtro de produto': 'all',
+        'produto específico': 'list',
+        'escolher produto': 'list',
+        'selecionar produto': 'list',
+        'digitar id': 'manual',
+        'id manual': 'manual',
+        'inserir id': 'manual',
+      },
+      defaultChoice: 'all',
+      decisionHint: 'Use "all" se não houver menção específica de produto',
+      examples: [
+        { input: 'assinaturas do produto X', value: 'list' },
+        { input: 'todas as assinaturas', value: 'all' },
+        { input: 'produto prod_123', value: 'manual' },
+      ],
+    },
   },
   {
     displayName: 'Produto',
@@ -118,6 +186,21 @@ export const description: INodeProperties[] = [
         productMode: ['list'],
       },
     },
+    aiContext: {
+      extractionPatterns: [
+        /produto\s+["']([^"']+)["']/i,
+        /\bprod_[a-zA-Z0-9]+\b/,
+        /produto\s+(\w+)/i,
+      ],
+      commonValues: {
+        'curso': 'prod_curso_principal',
+        'ebook': 'prod_ebook_bonus',
+        'mentoria': 'prod_mentoria_vip',
+        'combo': 'prod_combo_completo',
+      },
+      fallbackStrategy: 'Se não encontrar o produto mencionado, use o primeiro produto da lista',
+      extractionHint: 'Procure por menções a nomes de produtos ou IDs que começam com "prod_"',
+    },
   },
   {
     displayName: 'ID do Produto',
@@ -134,6 +217,18 @@ export const description: INodeProperties[] = [
         operation: ['getAll'],
         productMode: ['manual'],
       },
+    },
+    aiContext: {
+      extractionPatterns: [
+        /\bprod_[a-zA-Z0-9_]+\b/,
+        /produto\s+id\s*[:\s]\s*([a-zA-Z0-9_]+)/i,
+      ],
+      examples: [
+        { input: 'produto prod_abc123', value: 'prod_abc123' },
+        { input: 'ID: prod_curso_2024', value: 'prod_curso_2024' },
+      ],
+      commonMistakes: ['123456', 'abc123', 'produto123', 'id_produto'],
+      validationHelp: 'O ID sempre começa com "prod_" seguido de letras, números ou underscore',
     },
   },
   {
@@ -162,6 +257,23 @@ export const description: INodeProperties[] = [
         operation: ['getAll'],
       },
     },
+    aiContext: {
+      naturalLanguageMap: {
+        'todos os status': 'all',
+        'qualquer status': 'all',
+        'sem filtro de status': 'all',
+        'status específico': 'specific',
+        'apenas alguns status': 'specific',
+        'filtrar por status': 'specific',
+      },
+      defaultChoice: 'all',
+      decisionHint: 'Use "specific" apenas se houver menção explícita de status como ativa, cancelada, etc',
+      examples: [
+        { input: 'assinaturas ativas', value: 'specific' },
+        { input: 'todas as assinaturas', value: 'all' },
+        { input: 'apenas canceladas', value: 'specific' },
+      ],
+    },
   },
   {
     displayName: 'Status da Assinatura',
@@ -181,6 +293,37 @@ export const description: INodeProperties[] = [
         operation: ['getAll'],
         statusMode: ['specific'],
       },
+    },
+    aiContext: {
+      naturalLanguageMap: {
+        'ativa': 'ACTIVE',
+        'ativas': 'ACTIVE',
+        'ativo': 'ACTIVE',
+        'ativos': 'ACTIVE',
+        'cancelada': 'CANCELLED_BY_CUSTOMER',
+        'canceladas': 'CANCELLED_BY_CUSTOMER',
+        'cancelado': 'CANCELLED_BY_CUSTOMER',
+        'cancelados': 'CANCELLED_BY_CUSTOMER',
+        'atrasada': 'DELAYED',
+        'atrasadas': 'DELAYED',
+        'atrasado': 'DELAYED',
+        'atrasados': 'DELAYED',
+        'inativa': 'INACTIVE',
+        'inativas': 'INACTIVE',
+        'inativo': 'INACTIVE',
+        'inativos': 'INACTIVE',
+        'vencida': 'OVERDUE',
+        'vencidas': 'OVERDUE',
+        'vencido': 'OVERDUE',
+        'vencidos': 'OVERDUE',
+      },
+      examples: [
+        { input: 'assinaturas ativas e atrasadas', value: ['ACTIVE', 'DELAYED'] },
+        { input: 'apenas canceladas', value: ['CANCELLED_BY_CUSTOMER'] },
+        { input: 'ativas', value: ['ACTIVE'] },
+      ],
+      extractionHint: 'Procure por palavras como: ativa, cancelada, atrasada, inativa, vencida',
+      fallbackStrategy: 'Se não identificar status específicos, retorne array vazio',
     },
   },
   {
@@ -206,6 +349,30 @@ export const description: INodeProperties[] = [
         placeholder: 'Plano Premium, Plano Básico',
         description: 'Nome do plano de assinatura. Para múltiplos planos, separe com vírgulas. Exemplo: "Premium,Gold,Silver"',
         hint: 'O nome deve corresponder exatamente ao cadastrado no Hotmart. Aceita múltiplos valores separados por vírgula',
+        aiContext: {
+          naturalLanguageMap: {
+            'mensal': 'Mensal',
+            'anual': 'Anual',
+            'trimestral': 'Trimestral',
+            'vitalício': 'Vitalício',
+            'lifetime': 'Vitalício',
+            'básico': 'Básico',
+            'premium': 'Premium',
+            'pro': 'Pro',
+            'gold': 'Gold',
+            'silver': 'Silver',
+            'bronze': 'Bronze',
+          },
+          extractionPatterns: [
+            /plano\s+["']?([^"',]+)["']?/gi,
+            /\b(mensal|anual|trimestral|vitalício|básico|premium|pro|gold|silver|bronze)\b/gi,
+          ],
+          examples: [
+            { input: 'plano mensal', value: 'Mensal' },
+            { input: 'planos premium e gold', value: 'Premium,Gold' },
+            { input: 'assinatura anual', value: 'Anual' },
+          ],
+        },
       },
       {
         displayName: 'ID do Plano',
@@ -215,6 +382,18 @@ export const description: INodeProperties[] = [
         placeholder: 'plan_abc123def456',
         description: 'ID único do plano de assinatura. Formato: plan_[código alfanumérico]',
         hint: 'Encontre o ID do plano no painel do Hotmart, seção Produtos > Planos',
+        aiContext: {
+          extractionPatterns: [
+            /\bplan_[a-zA-Z0-9_]+\b/,
+            /plano\s+id\s*[:\s]\s*([a-zA-Z0-9_]+)/i,
+          ],
+          examples: [
+            { input: 'plano plan_mensal_199', value: 'plan_mensal_199' },
+            { input: 'ID do plano: plan_anual', value: 'plan_anual' },
+          ],
+          commonMistakes: ['mensal', 'plano123', '123456'],
+          validationHelp: 'O ID sempre começa com "plan_" seguido de letras, números ou underscore',
+        },
       },
       {
         displayName: 'Data de Início da Assinatura',
@@ -223,6 +402,46 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data a partir da qual filtrar assinaturas criadas. Formato: YYYY-MM-DD',
         hint: 'Busca assinaturas criadas a partir desta data (inclusive)',
+        aiContext: {
+          naturalLanguageMap: {
+            'hoje': () => new Date().toISOString().split('T')[0],
+            'ontem': () => {
+              const d = new Date();
+              d.setDate(d.getDate() - 1);
+              return d.toISOString().split('T')[0];
+            },
+            'esta semana': () => {
+              const d = new Date();
+              d.setDate(d.getDate() - d.getDay());
+              return d.toISOString().split('T')[0];
+            },
+            'este mês': () => {
+              const d = new Date();
+              return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+            },
+            'mês passado': () => {
+              const d = new Date();
+              return new Date(d.getFullYear(), d.getMonth() - 1, 1).toISOString().split('T')[0];
+            },
+            'últimos 30 dias': () => {
+              const d = new Date();
+              d.setDate(d.getDate() - 30);
+              return d.toISOString().split('T')[0];
+            },
+            'últimos 7 dias': () => {
+              const d = new Date();
+              d.setDate(d.getDate() - 7);
+              return d.toISOString().split('T')[0];
+            },
+          },
+          dateFormats: ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM-DD-YYYY', 'DD-MM-YYYY'],
+          extractionHint: 'Converta datas relativas (hoje, ontem, este mês) para formato YYYY-MM-DD',
+          examples: [
+            { input: 'criadas este mês', value: '2025-05-01' },
+            { input: 'a partir de 30/05/2025', value: '2025-05-30' },
+            { input: 'últimos 30 dias', value: '2025-04-30' },
+          ],
+        },
       },
       {
         displayName: 'Data Final da Assinatura',
@@ -231,6 +450,29 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data até a qual filtrar assinaturas criadas. Formato: YYYY-MM-DD',
         hint: 'Busca assinaturas criadas até esta data (inclusive)',
+        aiContext: {
+          naturalLanguageMap: {
+            'hoje': () => new Date().toISOString().split('T')[0],
+            'ontem': () => {
+              const d = new Date();
+              d.setDate(d.getDate() - 1);
+              return d.toISOString().split('T')[0];
+            },
+            'fim do mês': () => {
+              const d = new Date();
+              return new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().split('T')[0];
+            },
+            'fim do mês passado': () => {
+              const d = new Date();
+              return new Date(d.getFullYear(), d.getMonth(), 0).toISOString().split('T')[0];
+            },
+          },
+          extractionHint: 'Use em conjunto com accessionDate para definir períodos',
+          examples: [
+            { input: 'até hoje', value: '2025-05-30' },
+            { input: 'até fim do mês', value: '2025-05-31' },
+          ],
+        },
       },
       {
         displayName: 'Código do Assinante',
@@ -240,6 +482,19 @@ export const description: INodeProperties[] = [
         placeholder: 'sub_1234567890abcdef',
         description: 'Código único do assinante no formato: sub_[código alfanumérico]',
         hint: 'Use este campo para buscar uma assinatura específica por seu código único',
+        aiContext: {
+          extractionPatterns: [
+            /\bsub_[a-zA-Z0-9]+\b/,
+            /assinante\s+["']?([a-zA-Z0-9_]+)["']?/i,
+            /código\s+["']?sub_([a-zA-Z0-9]+)["']?/i,
+          ],
+          examples: [
+            { input: 'assinante sub_abc123', value: 'sub_abc123' },
+            { input: 'código sub_xyz789def', value: 'sub_xyz789def' },
+          ],
+          commonMistakes: ['123456', 'abc123', 'assinante123'],
+          validationHelp: 'O código sempre começa com "sub_" seguido de caracteres alfanuméricos',
+        },
       },
       {
         displayName: 'E-mail do Assinante',
@@ -250,8 +505,19 @@ export const description: INodeProperties[] = [
         description: 'Email do assinante cadastrado na compra',
         hint: 'O email deve corresponder exatamente ao cadastrado (case-sensitive)',
         typeOptions: {
-          validationRegex: '^[^\s@]+@[^\s@]+\.[^\s@]+$',
+          validationRegex: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$',
           validationMessage: 'Por favor, insira um email válido',
+        },
+        aiContext: {
+          extractionPatterns: [
+            /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/,
+            /e-?mail\s*[:\s]\s*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i,
+          ],
+          examples: [
+            { input: 'cliente joao@gmail.com', value: 'joao@gmail.com' },
+            { input: 'email: maria.silva@empresa.com.br', value: 'maria.silva@empresa.com.br' },
+          ],
+          validationHelp: 'Aceita apenas emails válidos no formato usuario@dominio.com',
         },
       },
       {
@@ -262,6 +528,19 @@ export const description: INodeProperties[] = [
         placeholder: 'HP1234567890',
         description: 'Código único da transação de pagamento. Formato: HP[números]',
         hint: 'Encontre o código da transação no email de confirmação ou no painel do Hotmart',
+        aiContext: {
+          extractionPatterns: [
+            /\bHP\d{10,}\b/,
+            /transação\s+["']?(HP\d+)["']?/i,
+            /código\s+["']?(HP\d+)["']?/i,
+          ],
+          examples: [
+            { input: 'transação HP12345678901234', value: 'HP12345678901234' },
+            { input: 'código HP98765432109876', value: 'HP98765432109876' },
+          ],
+          commonMistakes: ['12345678901234', 'HP-123456', 'transacao123'],
+          validationHelp: 'O código sempre começa com "HP" seguido de números (geralmente 14 dígitos)',
+        },
       },
       {
         displayName: 'Período de Teste',
@@ -270,6 +549,24 @@ export const description: INodeProperties[] = [
         default: false,
         description: 'Filtrar apenas assinaturas em período de teste (trial)',
         hint: 'true: Apenas trials | false: Todas as assinaturas',
+        aiContext: {
+          naturalLanguageMap: {
+            'em teste': true,
+            'período de teste': true,
+            'trial': true,
+            'trials': true,
+            'gratuito': true,
+            'sem trial': false,
+            'pagas': false,
+          },
+          examples: [
+            { input: 'assinaturas em período de teste', value: true },
+            { input: 'apenas trials', value: true },
+            { input: 'assinaturas pagas', value: false },
+          ],
+          defaultChoice: false,
+          decisionHint: 'Use true apenas se houver menção explícita a trial, teste ou gratuito',
+        },
       },
       {
         displayName: 'Data Inicial de Cancelamento',
@@ -278,6 +575,25 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data a partir da qual filtrar assinaturas canceladas. Formato: YYYY-MM-DD',
         hint: 'Busca assinaturas canceladas a partir desta data',
+        aiContext: {
+          naturalLanguageMap: {
+            'canceladas hoje': () => new Date().toISOString().split('T')[0],
+            'canceladas este mês': () => {
+              const d = new Date();
+              return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+            },
+            'canceladas ontem': () => {
+              const d = new Date();
+              d.setDate(d.getDate() - 1);
+              return d.toISOString().split('T')[0];
+            },
+          },
+          extractionHint: 'Use apenas quando buscar especificamente assinaturas canceladas',
+          examples: [
+            { input: 'canceladas este mês', value: '2025-05-01' },
+            { input: 'cancelamentos a partir de maio', value: '2025-05-01' },
+          ],
+        },
       },
       {
         displayName: 'Data Final de Cancelamento',
@@ -286,6 +602,13 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data até a qual filtrar assinaturas canceladas. Formato: YYYY-MM-DD',
         hint: 'Busca assinaturas canceladas até esta data',
+        aiContext: {
+          extractionHint: 'Use em conjunto com cancelationDate para definir períodos de cancelamento',
+          examples: [
+            { input: 'canceladas até hoje', value: '2025-05-30' },
+            { input: 'até fim de maio', value: '2025-05-31' },
+          ],
+        },
       },
       {
         displayName: 'Data da Próxima Cobrança',
@@ -294,6 +617,29 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data a partir da qual filtrar próximas cobranças. Formato: YYYY-MM-DD',
         hint: 'Útil para identificar assinaturas que serão cobradas em breve',
+        aiContext: {
+          naturalLanguageMap: {
+            'cobranças amanhã': () => {
+              const d = new Date();
+              d.setDate(d.getDate() + 1);
+              return d.toISOString().split('T')[0];
+            },
+            'cobranças próxima semana': () => {
+              const d = new Date();
+              d.setDate(d.getDate() + 7);
+              return d.toISOString().split('T')[0];
+            },
+            'cobranças próximo mês': () => {
+              const d = new Date();
+              return new Date(d.getFullYear(), d.getMonth() + 1, 1).toISOString().split('T')[0];
+            },
+          },
+          extractionHint: 'Use para identificar assinaturas que serão cobradas em breve',
+          examples: [
+            { input: 'cobranças próxima semana', value: '2025-06-06' },
+            { input: 'renovações em junho', value: '2025-06-01' },
+          ],
+        },
       },
       {
         displayName: 'Data Final da Próxima Cobrança',
@@ -302,6 +648,13 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data até a qual filtrar próximas cobranças. Formato: YYYY-MM-DD',
         hint: 'Define o período máximo para buscar próximas cobranças',
+        aiContext: {
+          extractionHint: 'Use em conjunto com dateNextCharge para definir período de cobranças',
+          examples: [
+            { input: 'cobranças até fim do mês', value: '2025-05-31' },
+            { input: 'até 15 de junho', value: '2025-06-15' },
+          ],
+        },
       },
     ],
   },
