@@ -7,17 +7,17 @@
 
 ### 🤖 Implementação Padrão Ouro AI (RFC-009)
 - **Branch**: `feat/padrao-ouro-ai-nodes` 
-- **Status**: Sprint 1 iniciado (integração de helpers)
-- **Progresso**: _aiMetadata v2.0 atualizado, imports adicionados
-- **Próximo**: Implementar loadOptions nos campos existentes
+- **Status**: Sprint 1 - UX dos filtros concluída
+- **Progresso**: Sistema de filtros híbridos implementado (Produto + Status)
+- **Próximo**: Continuar implementação loadOptions em outras operações
 
 ## 📅 Próximas Tarefas (Por Prioridade)
 
 ### 🔴 ALTA: Continuar Sprint 1 - Padrão Ouro AI
-1. **Implementar loadOptions** nos campos existentes de subscription, sales, etc.
-2. **Adicionar validação** contextual em operações críticas
-3. **Testar integração** dos novos helpers com código existente
-4. **Validar performance** do cache LoadOptions
+1. **Expandir loadOptions** para outras operações (sales, club, tickets)
+2. **Adicionar validação** contextual em mais operações críticas
+3. **Testar integração** completa do sistema AI-ready
+4. **Otimizar performance** e corrigir testes que falharam
 
 ### 🟡 MÉDIA: Sprint 2 - Enriquecimento (Após Sprint 1)
 1. **Descrições ricas** em TODOS os campos
@@ -33,7 +33,18 @@
 
 #### Tarefas Concluídas Recentemente:
 
-### 1. 🔴 ALTA: ~~Criar Workflows de Exemplo~~ ✅ CONCLUÍDO!
+### 1. 🔴 ALTA: ~~UX Melhorada para Filtros~~ ✅ CONCLUÍDO!
+- **Status**: COMPLETO em 30/05/2025
+- **Implementações**:
+  - ✅ Sistema híbrido de filtro por produto (Todos/Lista/Manual)
+  - ✅ Sistema híbrido de filtro por status (Todos/Específicos)
+  - ✅ Status corrigidos com valores oficiais da API Hotmart
+  - ✅ Interface 100% em português com hints melhoradas
+  - ✅ Suporte completo à IA com noDataExpression: false
+  - ✅ Remoção de emojis desnecessários
+  - ✅ Correções de null safety em queryBuilder
+
+### 2. 🔴 ALTA: ~~Criar Workflows de Exemplo~~ ✅ CONCLUÍDO!
 - **Status**: COMPLETO em 28/05/2025
 - **Arquivos criados**:
   - ✅ `examples/README.md` - Documentação completa
@@ -43,7 +54,7 @@
   - ✅ `examples/intermediate/01-sales-report-automation.json` - Relatório automatizado
   - ✅ `examples/templates/error-handling-template.json` - Template de erros
 
-### 2. 🟡 MÉDIA: ~~Templates GitHub~~ ✅ CONCLUÍDO!
+### 3. 🟡 MÉDIA: ~~Templates GitHub~~ ✅ CONCLUÍDO!
 - **Status**: COMPLETO em 28/05/2025
 - **Arquivos criados** (todos em PT-BR):
   - ✅ `.github/ISSUE_TEMPLATE/bug_report.yml` - Reportar bugs
@@ -53,7 +64,7 @@
   - ✅ `.github/ISSUE_TEMPLATE/config.yml` - Configuração e links
   - ✅ `.github/pull_request_template.md` - Template para PRs
 
-### 3. 🟡 MÉDIA: ~~GitHub Actions CI/CD~~ ✅ CONCLUÍDO!
+### 4. 🟡 MÉDIA: ~~GitHub Actions CI/CD~~ ✅ CONCLUÍDO!
 - **Status**: COMPLETO em 28/05/2025
 - **Arquivos criados**:
   - ✅ `.github/workflows/ci.yml` - Pipeline completo de CI
@@ -62,7 +73,7 @@
   - ✅ `.github/workflows/dependencies.yml` - Gestão de dependências
   - ✅ `.github/dependabot.yml` - Configuração do Dependabot
 
-### 4. 🟢 BAIXA: ~~Fix Lint Warning~~ ✅ CONCLUÍDO!
+### 5. 🟢 BAIXA: ~~Fix Lint Warning~~ ✅ CONCLUÍDO!
 - **Status**: COMPLETO em 28/05/2025
 - **Arquivo**: `nodes/Hotmart/v1/transport/request.ts:86`
 - **Problema**: `catch (error: any)` - tipado corretamente
