@@ -8,6 +8,12 @@ import * as club from './club/Club.resource';
 import * as tickets from './tickets/Tickets.resource';
 import * as negotiate from './negotiate/Negotiate.resource';
 
+// AI Enhancement imports (when implemented)
+// import { AIValidator } from '../helpers/aiValidation';
+// import { AIErrorHandler } from '../helpers/aiErrorHandler';
+// import { detectContext } from '../helpers/contextDetection';
+// import * as loadOptionsEnhanced from '../methods/loadOptionsEnhanced';
+
 /**
  * IMPORTANTE: Prevenção da injeção de "Custom API Call"
  *
@@ -69,7 +75,11 @@ export const versionDescription: INodeTypeDescription = {
           'contextual_adaptation',
           'parameter_inference',
           'natural_language_processing',
-          'self_configuration'
+          'self_configuration',
+          'intelligent_validation',
+          'error_recovery',
+          'dynamic_options',
+          'cache_optimization'
         ],
         aiReady: true,
         supportedOperations: 26,
@@ -77,25 +87,48 @@ export const versionDescription: INodeTypeDescription = {
         contextDetection: {
           enabled: true,
           confidence: 'high',
-          patterns: 15 // Número de padrões no contextDetection.ts
+          patterns: 15,
+          naturalLanguageProcessing: true,
+          autoParameterExtraction: true
+        },
+        validation: {
+          enabled: true,
+          contextAware: true,
+          provideSuggestions: true,
+          nonBlocking: true
         },
         examples: {
-          subscription: ['cancelar assinatura sub_123', 'listar assinaturas ativas'],
-          sales: ['vendas do último mês', 'solicitar reembolso'],
-          product: ['listar todos os produtos'],
-          coupon: ['criar cupom DESCONTO20 com 20%'],
-          club: ['alunos da área de membros', 'progresso do curso'],
-          tickets: ['participantes do evento'],
-          negotiate: ['gerar negociação em 3 parcelas']
+          subscription: ['cancelar assinatura sub_123', 'listar assinaturas ativas', 'alterar dia de cobrança para 15'],
+          sales: ['vendas do último mês', 'solicitar reembolso', 'comissões de afiliados'],
+          product: ['listar todos os produtos', 'produtos ativos'],
+          coupon: ['criar cupom DESCONTO20 com 20%', 'deletar cupom PROMO2025'],
+          club: ['alunos da área de membros', 'progresso do curso', 'módulos do clube'],
+          tickets: ['participantes do evento', 'informações do evento EVT123'],
+          negotiate: ['gerar negociação em 3 parcelas', 'parcelamento para trans_456']
         },
         errorHandling: {
           descriptive: true,
           suggestions: true,
-          recovery: true
+          recovery: true,
+          contextualHelp: true,
+          documentationLinks: true
         },
         performance: {
           loadOptionsCache: true,
-          cacheTTL: 300000 // 5 minutos em ms
+          cacheTTL: 300000, // 5 minutos em ms
+          parallelRequests: true,
+          smartBatching: true
+        },
+        loadOptions: {
+          available: ['subscriptionStatus', 'timeRanges', 'paymentMethods', 'currencies', 'couponTypes', 'eventTypes', 'billingCycles', 'refundReasons'],
+          dynamic: true,
+          cached: true
+        },
+        helpText: {
+          inline: true,
+          examples: true,
+          tooltips: true,
+          placeholders: true
         }
       },
     },

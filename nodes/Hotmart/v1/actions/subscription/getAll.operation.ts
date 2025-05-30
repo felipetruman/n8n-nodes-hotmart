@@ -68,6 +68,38 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Filtrar por Produto',
+    name: 'productMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar assinaturas de todos os produtos (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as assinaturas por produto?',
+    hint: 'Dica: "Todos os Produtos" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
     displayName: 'Produto',
     name: 'productId',
     type: 'options',
@@ -77,8 +109,53 @@ export const description: INodeProperties[] = [
     default: '',
     required: false,
     noDataExpression: false,
-    description: 'Selecione um produto para filtrar assinaturas. Use a busca para encontrar produtos específicos',
-    hint: 'Filtra assinaturas apenas do produto selecionado. Para usar expressões, clique no ícone de varinha mágica',
+    description: 'Selecione o produto para filtrar as assinaturas',
+    placeholder: 'Digite para buscar...',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        productMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'productIdManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'prod_1234567890',
+    description: 'ID único do produto',
+    hint: 'Formato: prod_xxx | Encontre no painel do Hotmart > Produtos',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        productMode: ['manual'],
+      },
+    },
+  },
+  {
+    displayName: 'Filtrar por Status',
+    name: 'statusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar assinaturas com qualquer status (padrão)',
+      },
+      {
+        name: 'Selecionar Status Específicos',
+        value: 'specific',
+        description: 'Escolher status específicos para filtrar',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as assinaturas por status?',
+    hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -95,13 +172,14 @@ export const description: INodeProperties[] = [
     },
     default: [],
     noDataExpression: false,
-    description: 'Estado atual da assinatura. Selecione um ou mais status para filtrar',
-    placeholder: 'Selecione um ou mais status',
-    hint: 'Deixe vazio para buscar todos os status. Use Ctrl/Cmd + Click para múltipla seleção',
+    description: 'Selecione os status específicos para filtrar',
+    placeholder: 'Selecione os status',
+    hint: 'Escolha um ou mais status para filtrar',
     displayOptions: {
       show: {
         resource: ['subscription'],
         operation: ['getAll'],
+        statusMode: ['specific'],
       },
     },
   },
@@ -261,10 +339,15 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       
-      // Get productId from top level
-      const productId = this.getNodeParameter('productId', i, '') as string;
+      // Get productMode from top level
+      const productMode = this.getNodeParameter('productMode', i, 'all') as string;
       
-      // Get status from top level
+      // Get product values from top level fields
+      const productId = this.getNodeParameter('productId', i, '') as string;
+      const productIdManual = this.getNodeParameter('productIdManual', i, '') as string;
+      
+      // Get status values from top level fields
+      const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       const status = this.getNodeParameter('status', i, []) as string[];
       
       const filters = this.getNodeParameter('filters', i, {}) as {
@@ -284,7 +367,6 @@ export const execute = async function (
 
       // Mapeamento de campos e campos de data
       const fieldMapping = {
-        productId: 'product_id',
         planId: 'plan_id',
         subscriberEmail: 'subscriber_email',
         subscriberCode: 'subscriber_code',
@@ -308,26 +390,29 @@ export const execute = async function (
       // Usar buildQueryParams para campos simples
       const queryParams = buildQueryParams(filters, fieldMapping, dateFields) as SubscriptionQueryParams;
 
-      // Adicionar productId do campo top-level
-      if (productId) {
+      // Processar produto baseado no modo selecionado
+      if (productMode === 'list' && productId) {
         queryParams.product_id = productId;
+      } else if (productMode === 'manual' && productIdManual) {
+        queryParams.product_id = productIdManual;
       }
 
-      // Adicionar status do campo top-level
-      if (status.length > 0) {
+      // Processar status baseado no modo selecionado
+      if (statusMode === 'specific' && status.length > 0) {
         queryParams.status = status.join(',');
       }
+      // Se statusMode === 'all', não adiciona o parâmetro status (busca todos)
 
       // Campos que não precisam de mapeamento
-      if (filters.plan) {
+      if (filters?.plan) {
         queryParams.plan = filters.plan;
       }
 
-      if (filters.transaction) {
+      if (filters?.transaction) {
         queryParams.transaction = filters.transaction;
       }
 
-      if (filters.trial !== undefined) {
+      if (filters?.trial !== undefined) {
         queryParams.trial = filters.trial;
       }
 

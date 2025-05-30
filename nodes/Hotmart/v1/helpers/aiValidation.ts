@@ -1,226 +1,436 @@
+/**
+ * Sistema de Validação Contextual para AI - RFC-009
+ * 
+ * Valida campos baseado no contexto de execução (manual vs AI)
+ * Fornece sugestões inteligentes e alternativas
+ */
+
 import { IExecuteFunctions } from 'n8n-workflow';
 import { ValidationResult } from '../types/ai.types';
 
-/**
- * AI-friendly validation system for field inputs
- * Provides context-aware validation with helpful suggestions for AI agents
- */
-export class AIValidator {
-  private static validators: Record<string, Record<string, Record<string, (value: any) => ValidationResult>>> = {
-    subscription: {
-      cancel: {
-        subscriptionId: (value: any) => {
-          if (!value || typeof value !== 'string') {
-            return {
-              valid: false,
-              error: 'ID da assinatura é obrigatório',
-              suggestion: 'Forneça um ID no formato sub_XXXXXXXXX',
-              alternatives: ['sub_abc123def456', 'sub_xyz789ghi012'],
-            };
-          }
-          
-          const regex = /^sub_[a-zA-Z0-9]{10,}$/;
-          if (!regex.test(value)) {
-            return {
-              valid: false,
-              error: 'Formato de ID inválido',
-              suggestion: 'O ID deve começar com "sub_" seguido de pelo menos 10 caracteres alfanuméricos',
-              alternatives: this.generateSimilarIds(value),
-              aiHint: `Corrija o formato do ID. Exemplo válido: sub_${this.generateRandomId()}`,
-            };
-          }
-          
-          return { valid: true };
-        },
-      },
-      changeBillingDate: {
-        subscriptionId: (value: any) => {
-          // Reutiliza a validação de cancel
-          return AIValidator.validators.subscription.cancel.subscriptionId(value);
-        },
-        dayOfMonth: (value: any) => {
-          const day = parseInt(value, 10);
-          if (isNaN(day) || day < 1 || day > 28) {
-            return {
-              valid: false,
-              error: 'Dia do mês inválido',
-              suggestion: 'Use um valor entre 1 e 28',
-              alternatives: ['5', '10', '15', '20', '25'],
-              aiHint: 'Para evitar problemas com meses de 29-31 dias, use valores até 28',
-            };
-          }
-          return { valid: true };
-        },
-      },
-    },
-    sales: {
-      getHistoricoVendas: {
-        startDate: (value: any) => {
-          if (!value) return { valid: true }; // Campo opcional
-          
-          const date = new Date(value);
-          if (isNaN(date.getTime())) {
-            return {
-              valid: false,
-              error: 'Data inválida',
-              suggestion: 'Use o formato ISO 8601: YYYY-MM-DD',
-              alternatives: [
-                new Date().toISOString().split('T')[0],
-                new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-              ],
-              aiHint: 'Para datas, use o formato YYYY-MM-DD ou selecione um período pré-definido',
-            };
-          }
-          
-          if (date > new Date()) {
-            return {
-              valid: false,
-              error: 'Data no futuro',
-              suggestion: 'A data não pode ser posterior a hoje',
-              alternatives: [new Date().toISOString().split('T')[0]],
-            };
-          }
-          
-          return { valid: true };
-        },
-      },
-    },
-    coupon: {
-      create: {
-        code: (value: any) => {
-          if (!value || typeof value !== 'string') {
-            return {
-              valid: false,
-              error: 'Código do cupom é obrigatório',
-              suggestion: 'Use letras maiúsculas e números, sem espaços',
-              alternatives: ['DESCONTO10', 'PROMO2025', 'BLACKFRIDAY'],
-            };
-          }
-          
-          if (!/^[A-Z0-9]+$/.test(value)) {
-            return {
-              valid: false,
-              error: 'Formato de código inválido',
-              suggestion: 'Use apenas letras maiúsculas e números',
-              alternatives: [value.toUpperCase().replace(/[^A-Z0-9]/g, '')],
-              aiHint: 'Cupons geralmente usam códigos curtos e memoráveis em maiúsculas',
-            };
-          }
-          
-          return { valid: true };
-        },
-        percentage: (value: any) => {
-          const percent = parseFloat(value);
-          if (isNaN(percent) || percent <= 0 || percent > 100) {
-            return {
-              valid: false,
-              error: 'Percentual inválido',
-              suggestion: 'Use um valor entre 0.01 e 100',
-              alternatives: ['5', '10', '15', '20', '25', '50'],
-              aiHint: 'Percentuais de desconto típicos variam de 5% a 50%',
-            };
-          }
-          return { valid: true };
-        },
-      },
-    },
-  };
+interface ValidatorRule {
+  field: string;
+  resource: string;
+  operation: string;
+  validator: (value: any, context: ExecutionContext) => ValidationResult;
+}
 
+interface ValidationConfig {
+  required?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: RegExp;
+  customMessage?: string;
+  aiHints?: string[];
+  commonMistakes?: string[];
+  alternatives?: string[];
+}
+
+export type ExecutionContext = 'manual' | 'ai' | 'webhook' | 'unknown';
+
+export class AIValidator {
+  private static validators = new Map<string, ValidatorRule>();
+  private static config = new Map<string, ValidationConfig>();
+
+  /**
+   * Valida campo baseado no contexto de execução
+   */
   static validateField(
     fieldName: string,
     value: any,
-    context: IExecuteFunctions
+    context: IExecuteFunctions,
+    itemIndex: number = 0
   ): ValidationResult {
     try {
-      const resource = context.getNodeParameter('resource', 0) as string;
-      const operation = context.getNodeParameter('operation', 0) as string;
-      
-      const validator = this.validators[resource]?.[operation]?.[fieldName];
-      
-      if (!validator) {
-        // Sem validador específico, considera válido
-        return { valid: true };
+      const resource = context.getNodeParameter('resource', itemIndex) as string;
+      const operation = context.getNodeParameter('operation', itemIndex) as string;
+      const executionContext = this.detectExecutionContext(context);
+
+      // Buscar validador específico
+      const validatorKey = `${resource}.${operation}.${fieldName}`;
+      const validator = this.validators.get(validatorKey);
+
+      if (validator) {
+        return validator.validator(value, executionContext);
       }
-      
-      const result = validator(value);
-      
-      // Adiciona contexto adicional se inválido
-      if (!result.valid && !result.aiHint) {
-        result.aiHint = `Campo ${fieldName} inválido. ${result.suggestion}`;
+
+      // Validação genérica baseada no tipo de campo
+      return this.validateGeneric(fieldName, value, executionContext);
+    } catch (error) {
+      console.warn(`AIValidator: Erro durante validação de ${fieldName}`, error);
+      return {
+        valid: true, // Em caso de erro, não bloquear
+        error: `Erro interno de validação: ${error instanceof Error ? error.message : 'Desconhecido'}`
+      };
+    }
+  }
+
+  /**
+   * Registra validador específico para campo
+   */
+  static registerValidator(
+    resource: string,
+    operation: string,
+    field: string,
+    validator: (value: any, context: ExecutionContext) => ValidationResult
+  ): void {
+    const key = `${resource}.${operation}.${field}`;
+    this.validators.set(key, {
+      field,
+      resource,
+      operation,
+      validator
+    });
+  }
+
+  /**
+   * Configura validação para campo
+   */
+  static configureField(
+    resource: string,
+    operation: string,
+    field: string,
+    config: ValidationConfig
+  ): void {
+    const key = `${resource}.${operation}.${field}`;
+    this.config.set(key, config);
+  }
+
+  /**
+   * Detecta contexto de execução
+   */
+  private static detectExecutionContext(context: IExecuteFunctions): ExecutionContext {
+    try {
+      // Verificar dados de entrada para padrões AI
+      const inputData = context.getInputData();
+      if (inputData && inputData.length > 0) {
+        const firstItem = inputData[0].json;
+        if (firstItem?.fromAI || firstItem?.__ai_generated || firstItem?.$fromAI) {
+          return 'ai';
+        }
       }
-      
-      return result;
+
+      // Verificar modo de execução
+      const mode = context.getMode();
+      if (mode === 'webhook') {
+        return 'webhook';
+      }
+
+      // Default para manual
+      return 'manual';
     } catch {
-      // Em caso de erro, retorna válido para não bloquear
-      return { valid: true };
+      return 'unknown';
     }
   }
 
   /**
-   * Obtém valores alternativos baseados em similaridade
+   * Validação genérica baseada no nome do campo
    */
-  static getAlternatives(fieldName: string, _invalidValue: any): string[] {
-    // Implementação simplificada - em produção, usar algoritmo de similaridade
-    const commonAlternatives: Record<string, string[]> = {
-      subscriptionId: ['sub_abc123def456', 'sub_xyz789ghi012'],
-      productId: ['prod_123456', 'prod_789012'],
-      couponCode: ['DESCONTO10', 'PROMO2025'],
-      status: ['ACTIVE', 'CANCELED', 'DELAYED'],
+  private static validateGeneric(
+    fieldName: string,
+    value: any,
+    _context: ExecutionContext
+  ): ValidationResult {
+    // Validações específicas por tipo de campo
+    if (fieldName.toLowerCase().includes('id')) {
+      return this.validateId(fieldName, value, _context);
+    }
+
+    if (fieldName.toLowerCase().includes('email')) {
+      return this.validateEmail(value, _context);
+    }
+
+    if (fieldName.toLowerCase().includes('date')) {
+      return this.validateDate(value, _context);
+    }
+
+    if (fieldName.toLowerCase().includes('url') || fieldName.toLowerCase().includes('link')) {
+      return this.validateUrl(value, _context);
+    }
+
+    // Validação padrão
+    return {
+      valid: true
     };
-    
-    return commonAlternatives[fieldName] || [];
   }
 
   /**
-   * Gera IDs similares para sugestão
+   * Valida IDs (subscription, product, etc.)
    */
-  private static generateSimilarIds(invalidId: string): string[] {
-    const suggestions: string[] = [];
-    
-    // Se não tem prefixo, adiciona
-    if (!invalidId.startsWith('sub_')) {
-      suggestions.push(`sub_${invalidId}`);
+  private static validateId(
+    fieldName: string,
+    value: any,
+    _context: ExecutionContext
+  ): ValidationResult {
+    if (!value || value === '') {
+      return {
+        valid: false,
+        error: `${fieldName} é obrigatório`,
+        suggestion: 'Forneça um ID válido',
+        aiHint: 'Use loadOptions para buscar IDs válidos ou verifique o formato'
+      };
     }
-    
-    // Se tem espaços ou caracteres especiais, limpa
-    const cleaned = invalidId.replace(/[^a-zA-Z0-9_]/g, '');
-    if (cleaned !== invalidId) {
-      suggestions.push(cleaned.startsWith('sub_') ? cleaned : `sub_${cleaned}`);
+
+    const stringValue = String(value).trim();
+
+    // Validação específica para subscription ID
+    if (fieldName.toLowerCase().includes('subscription')) {
+      if (!stringValue.startsWith('sub_')) {
+        return {
+          valid: false,
+          error: 'ID de assinatura deve começar com "sub_"',
+          suggestion: 'Use formato: sub_XXXXX',
+          alternatives: ['sub_abc123def456', 'sub_xyz789ghi012'],
+          aiHint: 'Procure por IDs que começam com "sub_" nos dados de entrada'
+        };
+      }
+
+      if (stringValue.length < 8) {
+        return {
+          valid: false,
+          error: 'ID de assinatura muito curto',
+          suggestion: 'ID deve ter pelo menos 8 caracteres',
+          aiHint: 'IDs de assinatura típicos têm 15-20 caracteres'
+        };
+      }
     }
-    
-    // Adiciona exemplo genérico
-    suggestions.push(`sub_${this.generateRandomId()}`);
-    
-    return suggestions.slice(0, 3);
-  }
 
-  /**
-   * Gera ID aleatório para exemplos
-   */
-  private static generateRandomId(): string {
-    return Math.random().toString(36).substring(2, 15);
-  }
+    // Validação específica para product ID
+    if (fieldName.toLowerCase().includes('product')) {
+      const isNumeric = /^\d+$/.test(stringValue);
+      if (!isNumeric) {
+        return {
+          valid: false,
+          error: 'ID de produto deve ser numérico',
+          suggestion: 'Use apenas números',
+          alternatives: ['123456', '789012'],
+          aiHint: 'IDs de produto na Hotmart são sempre números'
+        };
+      }
 
-  /**
-   * Valida múltiplos campos de uma vez
-   */
-  static validateFields(
-    fields: Record<string, any>,
-    context: IExecuteFunctions
-  ): Record<string, ValidationResult> {
-    const results: Record<string, ValidationResult> = {};
-    
-    for (const [fieldName, value] of Object.entries(fields)) {
-      results[fieldName] = this.validateField(fieldName, value, context);
+      if (stringValue.length < 4 || stringValue.length > 10) {
+        return {
+          valid: false,
+          error: 'ID de produto deve ter entre 4 e 10 dígitos',
+          suggestion: 'Verifique se o ID está completo',
+          aiHint: 'IDs de produto típicos têm 6-8 dígitos'
+        };
+      }
     }
-    
-    return results;
+
+    return { valid: true };
   }
 
   /**
-   * Verifica se todos os campos são válidos
+   * Valida endereços de email
    */
-  static allValid(validationResults: Record<string, ValidationResult>): boolean {
-    return Object.values(validationResults).every(result => result.valid);
+  private static validateEmail(value: any, context: ExecutionContext): ValidationResult {
+    if (!value || value === '') {
+      return {
+        valid: context === 'ai', // AI pode deixar vazio para preenchimento posterior
+        error: 'Email é obrigatório',
+        suggestion: 'Forneça um endereço de email válido',
+        aiHint: 'Use formato: nome@dominio.com'
+      };
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const stringValue = String(value).trim();
+
+    if (!emailRegex.test(stringValue)) {
+      return {
+        valid: false,
+        error: 'Formato de email inválido',
+        suggestion: 'Use formato: nome@dominio.com',
+        alternatives: ['user@example.com', 'cliente@hotmart.com'],
+        aiHint: 'Certifique-se de incluir @ e um domínio válido'
+      };
+    }
+
+    return { valid: true };
+  }
+
+  /**
+   * Valida datas
+   */
+  private static validateDate(value: any, context: ExecutionContext): ValidationResult {
+    if (!value || value === '') {
+      return {
+        valid: context === 'ai',
+        error: 'Data é obrigatória',
+        suggestion: 'Use formato ISO: YYYY-MM-DD',
+        aiHint: 'Aceita formatos: 2025-01-01, 2025-01-01T10:00:00Z'
+      };
+    }
+
+    const stringValue = String(value).trim();
+
+    // Tentar parsear como data
+    const date = new Date(stringValue);
+    if (isNaN(date.getTime())) {
+      return {
+        valid: false,
+        error: 'Formato de data inválido',
+        suggestion: 'Use formato ISO: YYYY-MM-DD',
+        alternatives: ['2025-01-01', '2025-12-31T23:59:59Z'],
+        aiHint: 'Formato ISO 8601 é o mais compatível'
+      };
+    }
+
+    // Verificar se data não é muito antiga ou muito futura
+    const now = new Date();
+    const minDate = new Date('1900-01-01');
+    const maxDate = new Date();
+    maxDate.setFullYear(now.getFullYear() + 10);
+
+    if (date < minDate || date > maxDate) {
+      return {
+        valid: false,
+        error: 'Data fora do intervalo válido',
+        suggestion: 'Use data entre 1900 e ' + maxDate.getFullYear(),
+        aiHint: 'Verifique se o ano está correto'
+      };
+    }
+
+    return { valid: true };
+  }
+
+  /**
+   * Valida URLs
+   */
+  private static validateUrl(value: any, context: ExecutionContext): ValidationResult {
+    if (!value || value === '') {
+      return {
+        valid: context === 'ai',
+        error: 'URL é obrigatória',
+        suggestion: 'Forneça uma URL válida',
+        aiHint: 'Use formato: https://exemplo.com'
+      };
+    }
+
+    const stringValue = String(value).trim();
+
+    try {
+      new URL(stringValue);
+      return { valid: true };
+    } catch {
+      return {
+        valid: false,
+        error: 'URL inválida',
+        suggestion: 'Use formato completo: https://exemplo.com',
+        alternatives: ['https://hotmart.com', 'https://exemplo.com.br'],
+        aiHint: 'Certifique-se de incluir http:// ou https://'
+      };
+    }
+  }
+
+  /**
+   * Obtém sugestões baseadas em valor inválido
+   */
+  static getAlternatives(fieldName: string, invalidValue: any): string[] {
+    const stringValue = String(invalidValue).toLowerCase();
+
+    // Sugestões baseadas em similaridade para campos comuns
+    const commonSuggestions: Record<string, string[]> = {
+      subscription_id: ['sub_abc123def456', 'sub_xyz789ghi012', 'sub_123456789abc'],
+      product_id: ['123456', '789012', '456789'],
+      email: ['user@example.com', 'cliente@hotmart.com', 'admin@empresa.com'],
+      status: ['ACTIVE', 'CANCELED', 'SUSPENDED'],
+      currency: ['BRL', 'USD', 'EUR'],
+      payment_method: ['CREDIT_CARD', 'BILLET', 'PIX']
+    };
+
+    // Buscar por campo específico
+    for (const [field, suggestions] of Object.entries(commonSuggestions)) {
+      if (fieldName.toLowerCase().includes(field.toLowerCase())) {
+        return suggestions;
+      }
+    }
+
+    // Sugestões genéricas baseadas no valor
+    if (stringValue.includes('@') && !stringValue.includes('.')) {
+      return ['user@example.com', 'user@hotmart.com'];
+    }
+
+    if (stringValue.includes('sub') && !stringValue.startsWith('sub_')) {
+      return ['sub_' + stringValue.replace('sub', '').replace('_', '')];
+    }
+
+    return [];
+  }
+
+  /**
+   * Limpa configurações (útil para testes)
+   */
+  static clearValidators(): void {
+    this.validators.clear();
+    this.config.clear();
+  }
+
+  /**
+   * Obtém estatísticas de validação
+   */
+  static getStats(): {
+    totalValidators: number;
+    configuredFields: number;
+    supportedResources: string[];
+  } {
+    const resources = new Set<string>();
+    
+    for (const validator of this.validators.values()) {
+      resources.add(validator.resource);
+    }
+
+    return {
+      totalValidators: this.validators.size,
+      configuredFields: this.config.size,
+      supportedResources: Array.from(resources)
+    };
   }
 }
+
+// Registrar validadores padrão para Hotmart
+AIValidator.registerValidator('subscription', 'cancel', 'subscriptionId', (value, context) => {
+  return AIValidator['validateId']('subscriptionId', value, context);
+});
+
+AIValidator.registerValidator('subscription', 'reactivate', 'subscriptionId', (value, context) => {
+  return AIValidator['validateId']('subscriptionId', value, context);
+});
+
+AIValidator.registerValidator('product', 'getAll', 'productId', (value, context) => {
+  return AIValidator['validateId']('productId', value, context);
+});
+
+AIValidator.registerValidator('coupon', 'create', 'couponCode', (value, _context) => {
+  if (!value || value === '') {
+    return {
+      valid: false,
+      error: 'Código do cupom é obrigatório',
+      suggestion: 'Use formato: DESCONTO20',
+      aiHint: 'Códigos de cupom geralmente contêm letras maiúsculas e números'
+    };
+  }
+
+  const stringValue = String(value).trim().toUpperCase();
+
+  if (stringValue.length < 3 || stringValue.length > 20) {
+    return {
+      valid: false,
+      error: 'Código deve ter entre 3 e 20 caracteres',
+      suggestion: 'Use código mais curto ou mais longo',
+      alternatives: ['DESCONTO10', 'PROMO2025', 'BLACK50']
+    };
+  }
+
+  if (!/^[A-Z0-9_-]+$/.test(stringValue)) {
+    return {
+      valid: false,
+      error: 'Código deve conter apenas letras maiúsculas, números, _ e -',
+      suggestion: 'Remova caracteres especiais',
+      alternatives: ['DESCONTO_20', 'PROMO-2025', 'BLACK50']
+    };
+  }
+
+  return { valid: true };
+});

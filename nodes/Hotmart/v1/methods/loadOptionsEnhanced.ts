@@ -1,50 +1,7 @@
 import { ILoadOptionsFunctions, INodePropertyOptions } from 'n8n-workflow';
-import { CacheEntry } from '../types/ai.types';
 
-/**
- * Cache system for LoadOptions to improve performance
- */
-export class LoadOptionsCache {
-  private static cache = new Map<string, CacheEntry>();
-  private static DEFAULT_TTL = 5 * 60 * 1000; // 5 minutes
-
-  /**
-   * Get cached data or fetch if expired
-   */
-  static async get<T>(
-    key: string,
-    fetcher: () => Promise<T>,
-    ttl: number = this.DEFAULT_TTL
-  ): Promise<T> {
-    const cached = this.cache.get(key);
-    
-    if (cached && Date.now() - cached.timestamp < ttl) {
-      return cached.data as T;
-    }
-
-    const data = await fetcher();
-    this.cache.set(key, {
-      data,
-      timestamp: Date.now()
-    });
-
-    return data;
-  }
-
-  /**
-   * Clear specific cache entry
-   */
-  static clear(key: string): void {
-    this.cache.delete(key);
-  }
-
-  /**
-   * Clear all cache
-   */
-  static clearAll(): void {
-    this.cache.clear();
-  }
-}
+// Importar o sistema de cache avançado
+import { LoadOptionsCache } from '../helpers/loadOptionsCache';
 
 /**
  * Get subscription status options
@@ -61,9 +18,9 @@ export async function getSubscriptionStatuses(
         description: 'Assinatura está ativa e pagamentos em dia' 
       },
       { 
-        name: 'Cancelada', 
-        value: 'CANCELED', 
-        description: 'Assinatura foi cancelada pelo cliente ou administrador' 
+        name: 'Inativa', 
+        value: 'INACTIVE', 
+        description: 'Assinatura criada mas nunca ativada' 
       },
       { 
         name: 'Atrasada', 
@@ -71,24 +28,29 @@ export async function getSubscriptionStatuses(
         description: 'Pagamento em atraso mas ainda recuperável' 
       },
       { 
-        name: 'Expirada', 
-        value: 'EXPIRED', 
-        description: 'Assinatura expirou e não pode ser renovada' 
+        name: 'Cancelada pelo Cliente', 
+        value: 'CANCELLED_BY_CUSTOMER', 
+        description: 'Assinatura foi cancelada pelo próprio cliente' 
       },
       { 
-        name: 'Suspensa', 
-        value: 'SUSPENDED', 
-        description: 'Temporariamente suspensa (ex: aguardando pagamento)' 
+        name: 'Cancelada pelo Vendedor', 
+        value: 'CANCELLED_BY_SELLER', 
+        description: 'Assinatura foi cancelada pelo vendedor' 
       },
       { 
-        name: 'Inativa', 
-        value: 'INACTIVE', 
-        description: 'Assinatura criada mas nunca ativada' 
+        name: 'Cancelada pelo Admin', 
+        value: 'CANCELLED_BY_ADMIN', 
+        description: 'Assinatura foi cancelada pelo administrador' 
       },
       { 
-        name: 'Teste', 
-        value: 'TRIAL', 
-        description: 'Período de teste gratuito' 
+        name: 'Iniciada', 
+        value: 'STARTED', 
+        description: 'Assinatura foi iniciada' 
+      },
+      { 
+        name: 'Vencida', 
+        value: 'OVERDUE', 
+        description: 'Assinatura está vencida' 
       }
     ];
   });
