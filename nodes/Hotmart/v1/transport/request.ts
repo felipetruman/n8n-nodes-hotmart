@@ -46,11 +46,34 @@ export async function hotmartApiRequest<T>(
       ? 'https://developers.hotmart.com'
       : 'https://sandbox.hotmart.com';
 
+  // Processar query params manualmente para arrays
+  let finalUrl = `${baseUrl}${endpoint}`;
+  const processedQuery: IDataObject = {};
+  const arrayParams: string[] = [];
+
+  // Separar arrays dos outros parâmetros
+  Object.entries(query).forEach(([key, value]) => {
+    if (Array.isArray(value)) {
+      // Para arrays, criar múltiplos parâmetros
+      value.forEach(v => {
+        arrayParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(v))}`);
+      });
+    } else {
+      processedQuery[key] = value;
+    }
+  });
+
+  // Se houver parâmetros de array, adicionar à URL
+  if (arrayParams.length > 0) {
+    const separator = finalUrl.includes('?') ? '&' : '?';
+    finalUrl += separator + arrayParams.join('&');
+  }
+
   const options: IHttpRequestOptions = {
     method: method as IHttpRequestMethods,
-    url: `${baseUrl}${endpoint}`,
-    qs: query as IDataObject,
-    returnFullResponse: true, // Adiciona esta opção para receber o status code
+    url: finalUrl,
+    qs: processedQuery as IDataObject, // Apenas parâmetros não-array
+    returnFullResponse: true,
   };
 
   if (Object.keys(body).length > 0) {
@@ -65,7 +88,8 @@ export async function hotmartApiRequest<T>(
     this.logger.debug('\n[Hotmart API Request]', {
       url: options.url,
       method: options.method,
-      queryParams: options.qs,
+      queryParams: query, // Log original params
+      processedParams: options.qs,
       body: options.body || undefined
     });
 
