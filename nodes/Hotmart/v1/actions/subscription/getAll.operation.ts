@@ -766,6 +766,7 @@ export const execute = async function (
       if (statusMode === 'specific' && status) {
         // Mapeamento de linguagem natural para valores da API
         const statusMapping: Record<string, string> = {
+          // Variações básicas
           'ativa': 'ACTIVE',
           'ativas': 'ACTIVE',
           'ativo': 'ACTIVE',
@@ -786,6 +787,23 @@ export const execute = async function (
           'vencidas': 'OVERDUE',
           'vencido': 'OVERDUE',
           'vencidos': 'OVERDUE',
+          'iniciada': 'STARTED',
+          'iniciadas': 'STARTED',
+          'iniciado': 'STARTED',
+          'iniciados': 'STARTED',
+          // Mapeamento dos nomes completos do loadOptions
+          'cancelada pelo cliente': 'CANCELLED_BY_CUSTOMER',
+          'cancelada pelo vendedor': 'CANCELLED_BY_SELLER',
+          'cancelada pelo admin': 'CANCELLED_BY_ADMIN',
+          // Mapeamento direto de valores em inglês (caso venham assim)
+          'active': 'ACTIVE',
+          'inactive': 'INACTIVE',
+          'delayed': 'DELAYED',
+          'cancelled_by_customer': 'CANCELLED_BY_CUSTOMER',
+          'cancelled_by_seller': 'CANCELLED_BY_SELLER',
+          'cancelled_by_admin': 'CANCELLED_BY_ADMIN',
+          'started': 'STARTED',
+          'overdue': 'OVERDUE',
         };
 
         // Função auxiliar para converter um status
