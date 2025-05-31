@@ -33,14 +33,14 @@ describe('🧪 Validação LoadOptions - Status da Assinatura', () => {
   });
 
   describe('✅ Teste 1: Funcionamento Básico', () => {
-    it('deve retornar 7 status de assinatura com descriptions', async () => {
+    it('deve retornar 8 status de assinatura com descriptions', async () => {
       // Act
       const result = await getSubscriptionStatuses.call(mockLoadOptionsFunctions);
 
       // Assert
       expect(result).toBeDefined();
       expect(Array.isArray(result)).toBe(true);
-      expect(result).toHaveLength(7);
+      expect(result).toHaveLength(8);
 
       // Verificar estrutura padrão do loadOptions
       result.forEach((option: INodePropertyOptions) => {
@@ -58,7 +58,7 @@ describe('🧪 Validação LoadOptions - Status da Assinatura', () => {
       const result = await getSubscriptionStatuses.call(mockLoadOptionsFunctions);
 
       // Assert - Status obrigatórios conforme documentação Hotmart
-      const expectedStatuses = ['ACTIVE', 'CANCELED', 'DELAYED', 'EXPIRED', 'SUSPENDED', 'INACTIVE', 'TRIAL'];
+      const expectedStatuses = ['ACTIVE', 'INACTIVE', 'DELAYED', 'CANCELLED_BY_CUSTOMER', 'CANCELLED_BY_SELLER', 'CANCELLED_BY_ADMIN', 'STARTED', 'OVERDUE'];
       const actualValues = result.map((option: INodePropertyOptions) => option.value);
 
       expectedStatuses.forEach(status => {

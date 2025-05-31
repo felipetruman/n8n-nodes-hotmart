@@ -61,10 +61,12 @@ describe('Subscription - Get All Operation', () => {
     it('should process subscriptions with filters', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'returnAll') return false;
-        if (param === 'filters') return {
-          status: ['ACTIVE'],
-          productId: 'PROD123'
-        };
+        if (param === 'productMode') return 'manual';
+        if (param === 'productId') return '';
+        if (param === 'productIdManual') return 'PROD123';
+        if (param === 'statusMode') return 'specific';
+        if (param === 'status') return ['ACTIVE'];
+        if (param === 'filters') return {};
         if (param === 'limit') return 5;
         return defaultValue;
       });
@@ -86,7 +88,7 @@ describe('Subscription - Get All Operation', () => {
         {},
         expect.objectContaining({
           max_results: 5,
-          status: 'ACTIVE',
+          status: ['ACTIVE'],
           product_id: 'PROD123'
         })
       );

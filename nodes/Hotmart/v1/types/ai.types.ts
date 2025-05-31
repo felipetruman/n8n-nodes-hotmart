@@ -120,9 +120,17 @@ export interface AIFieldContext {
   dateFormats?: string[];
 }
 
-// Extensão da interface INodeProperties para incluir aiContext
-import type { INodeProperties } from 'n8n-workflow';
+// Extensão das interfaces n8n para incluir aiContext
+import type { INodeProperties, INodePropertyOptions, INodePropertyCollection } from 'n8n-workflow';
 
 export interface INodePropertiesWithAI extends INodeProperties {
+  aiContext?: AIFieldContext;
+}
+
+export interface INodePropertyOptionsWithAI extends INodePropertyOptions {
+  aiContext?: AIFieldContext;
+}
+
+export interface INodePropertyCollectionWithAI extends INodePropertyCollection {
   aiContext?: AIFieldContext;
 }

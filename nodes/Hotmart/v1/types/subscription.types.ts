@@ -99,7 +99,7 @@ export interface SubscriptionQueryParams extends IDataObject {
   accession_date_end?: string | number;
   end_accession_date?: string | number;
   request_date?: string | number;
-  status?: 'ACTIVE' | 'CANCELED' | 'DELAYED' | 'EXPIRED' | 'TRIAL_PERIOD' | string;
+  status?: 'ACTIVE' | 'CANCELED' | 'DELAYED' | 'EXPIRED' | 'TRIAL_PERIOD' | string | string[];
   date_next_charge?: string | number;
   transaction?: string;
   page?: string;
