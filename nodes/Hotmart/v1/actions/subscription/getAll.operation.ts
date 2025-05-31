@@ -764,13 +764,46 @@ export const execute = async function (
 
       // Processar status baseado no modo selecionado
       if (statusMode === 'specific' && status) {
+        // Mapeamento de linguagem natural para valores da API
+        const statusMapping: Record<string, string> = {
+          'ativa': 'ACTIVE',
+          'ativas': 'ACTIVE',
+          'ativo': 'ACTIVE',
+          'ativos': 'ACTIVE',
+          'cancelada': 'CANCELLED_BY_CUSTOMER',
+          'canceladas': 'CANCELLED_BY_CUSTOMER',
+          'cancelado': 'CANCELLED_BY_CUSTOMER',
+          'cancelados': 'CANCELLED_BY_CUSTOMER',
+          'atrasada': 'DELAYED',
+          'atrasadas': 'DELAYED',
+          'atrasado': 'DELAYED',
+          'atrasados': 'DELAYED',
+          'inativa': 'INACTIVE',
+          'inativas': 'INACTIVE',
+          'inativo': 'INACTIVE',
+          'inativos': 'INACTIVE',
+          'vencida': 'OVERDUE',
+          'vencidas': 'OVERDUE',
+          'vencido': 'OVERDUE',
+          'vencidos': 'OVERDUE',
+        };
+
+        // Função auxiliar para converter um status
+        const convertStatus = (s: string): string => {
+          const normalized = s.trim().toLowerCase();
+          return statusMapping[normalized] || s.trim().toUpperCase();
+        };
+
         // Status pode vir como string (do MCP) ou array (do n8n UI)
         if (typeof status === 'string') {
           // Se vier como string com vírgulas, converter para array
-          queryParams.status = status.includes(',') ? status.split(',').map(s => s.trim()) : status;
+          const statusArray = status.includes(',') 
+            ? status.split(',').map(s => convertStatus(s))
+            : [convertStatus(status)];
+          queryParams.status = statusArray;
         } else if (Array.isArray(status) && status.length > 0) {
-          // API Hotmart espera array para múltiplos valores, não string com vírgulas
-          queryParams.status = status;
+          // Converter cada status no array
+          queryParams.status = status.map(s => convertStatus(s));
         }
       }
       // Se statusMode === 'all', não adiciona o parâmetro status (busca todos)
@@ -848,8 +881,32 @@ export const execute = async function (
 
         allReturnData.push(...executionData);
       } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        queryParams.max_results = limit;
+        const limit = this.getNodeParameter('limit', i, 50) as number | string;
+        
+        // Mapeamento de números em português
+        const numberMapping: Record<string, number> = {
+          'dez': 10,
+          'vinte': 20,
+          'trinta': 30,
+          'quarenta': 40,
+          'cinquenta': 50,
+          'cem': 100,
+          'duzentos': 200,
+          'quinhentos': 500,
+          'máximo': 500,
+          'max': 500,
+        };
+        
+        // Converter limite se vier em português
+        let limitNumber: number;
+        if (typeof limit === 'string') {
+          const normalized = limit.trim().toLowerCase();
+          limitNumber = numberMapping[normalized] || parseInt(limit) || 50;
+        } else {
+          limitNumber = limit;
+        }
+        
+        queryParams.max_results = limitNumber;
         this.logger.debug('Query params finais:', queryParams);
 
         const response = await hotmartApiRequestTyped<SubscriptionListResponse>(
