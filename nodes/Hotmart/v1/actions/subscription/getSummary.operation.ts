@@ -46,6 +46,7 @@ export const description: INodeProperties[] = [
       show: {
         resource: ['subscription'],
         operation: ['getSummary'],
+        returnAll: [false],
       },
     },
   },
