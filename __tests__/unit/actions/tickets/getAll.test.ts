@@ -45,6 +45,7 @@ describe('Tickets - getAll', () => {
 	describe('Operações Básicas', () => {
 		it('should get tickets successfully', async () => {
 			mockThis.getNodeParameter = jest.fn()
+				.mockReturnValueOnce('list') // eventMode
 				.mockReturnValueOnce('evt_123') // event_id
 				.mockReturnValueOnce(false) // returnAll
 				.mockReturnValueOnce({}) // filters
@@ -78,6 +79,7 @@ describe('Tickets - getAll', () => {
 
 		it('should handle returnAll with pagination', async () => {
 			mockThis.getNodeParameter = jest.fn()
+				.mockReturnValueOnce('list') // eventMode
 				.mockReturnValueOnce('evt_456') // event_id
 				.mockReturnValueOnce(true) // returnAll
 				.mockReturnValueOnce({}); // filters

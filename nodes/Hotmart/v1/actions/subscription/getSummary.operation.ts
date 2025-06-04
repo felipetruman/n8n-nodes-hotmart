@@ -50,6 +50,80 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Filtrar por Produto',
+    name: 'productMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar sumário de todos os produtos (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar o sumário por produto?',
+    hint: 'Dica: "Todos os Produtos" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getSummary'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'productId',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    required: false,
+    noDataExpression: false,
+    description: 'Selecione o produto para filtrar o sumário. IMPORTANTE: O valor enviado será o ID numérico do produto.',
+    placeholder: 'Digite para buscar...',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getSummary'],
+        productMode: ['list'],
+      },
+    },
+    hint: 'AI AGENTS: Este campo retorna o ID numérico (value) do produto, não o nome (name).',
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'productIdManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: '1234567',
+    description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
+    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getSummary'],
+        productMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
+    },
+  },
+  {
     displayName: 'Filtros do Sumário',
     name: 'filters',
     type: 'collection',
@@ -64,18 +138,6 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      {
-        displayName: 'ID do Produto',
-        name: 'productId',
-        type: 'options',
-        default: '',
-        description:
-          'Selecione o produto ou especifique um ID usando <a href="https://docs.n8n.io/code-examples/expressions/">expressão</a>',
-        hint: 'Filtra sumário apenas do produto selecionado',
-        typeOptions: {
-          loadOptionsMethod: 'getProducts',
-        },
-      },
       {
         displayName: 'Código do Assinante',
         name: 'subscriberCode',
@@ -141,8 +203,23 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+      
+      // Processar filtro de produto com padrão 3 níveis
+      const productMode = this.getNodeParameter('productMode', i, 'all') as string;
+      let productId: string | undefined;
+      
+      if (productMode === 'list') {
+        productId = this.getNodeParameter('productId', i) as string;
+      } else if (productMode === 'manual') {
+        productId = this.getNodeParameter('productIdManual', i) as string;
+        // Validação adicional para ID manual
+        if (productId && !/^\d+$/.test(productId)) {
+          throw new Error(`ID do produto inválido: "${productId}". Deve conter apenas números.`);
+        }
+      }
+      // Se productMode === 'all', productId fica undefined
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
-        productId?: string;
         subscriberCode?: string;
         accessionDate?: string;
         endAccessionDate?: string;
@@ -151,7 +228,6 @@ export const execute = async function (
 
       // Usar a utility para construir os query parameters
       const mapping = {
-        productId: 'product_id',
         subscriberCode: 'subscriber_code',
         accessionDate: 'accession_date',
         endAccessionDate: 'end_accession_date',
@@ -162,9 +238,9 @@ export const execute = async function (
       
       const qs = buildQueryParams(filters, mapping, dateFields) as SubscriptionQueryParams;
       
-      // Tratamento especial para productId que precisa ser número
-      if (qs.product_id && typeof qs.product_id === 'string') {
-        qs.product_id = parseInt(qs.product_id, 10);
+      // Adicionar productId se foi definido
+      if (productId) {
+        qs.product_id = parseInt(productId, 10);
       }
 
       let responseData;
