@@ -385,3 +385,275 @@ export async function getRefundReasons(
     ];
   });
 }
+
+/**
+ * Get billing types for subscription transactions
+ * Types of charges in Hotmart subscriptions
+ */
+export async function getBillingTypes(
+  this: ILoadOptionsFunctions
+): Promise<INodePropertyOptions[]> {
+  return LoadOptionsCache.get('billing_types', async () => {
+    return [
+      { 
+        name: 'Assinatura', 
+        value: 'SUBSCRIPTION',
+        description: 'Pagamento recorrente de assinatura regular' 
+      },
+      { 
+        name: 'Parcelamento Inteligente', 
+        value: 'SMART_INSTALLMENT',
+        description: 'Cobrança de parcelamento inteligente' 
+      },
+      { 
+        name: 'Recuperação Inteligente', 
+        value: 'SMART_RECOVERY',
+        description: 'Cobrança de recuperação de assinatura' 
+      },
+    ];
+  });
+}
+
+/**
+ * Get recurrency status options
+ * Status of recurring payments
+ */
+export async function getRecurrencyStatuses(
+  this: ILoadOptionsFunctions
+): Promise<INodePropertyOptions[]> {
+  return LoadOptionsCache.get('recurrency_statuses', async () => {
+    return [
+      { 
+        name: 'Pago', 
+        value: 'PAID',
+        description: 'Cobrança recorrente realizada com sucesso' 
+      },
+      { 
+        name: 'Não Pago', 
+        value: 'NOT_PAID',
+        description: 'Cobrança recorrente ainda não foi paga' 
+      },
+      { 
+        name: 'Contestado', 
+        value: 'CLAIMED',
+        description: 'Cobrança foi contestada pelo cliente' 
+      },
+      { 
+        name: 'Reembolsado', 
+        value: 'REFUNDED',
+        description: 'Cobrança foi reembolsada' 
+      },
+      { 
+        name: 'Chargeback', 
+        value: 'CHARGEBACK',
+        description: 'Chargeback foi solicitado pelo banco' 
+      },
+    ];
+  });
+}
+
+/**
+ * Get purchase status options  
+ * Status of purchase transactions
+ */
+export async function getPurchaseStatuses(
+  this: ILoadOptionsFunctions
+): Promise<INodePropertyOptions[]> {
+  return LoadOptionsCache.get('purchase_statuses', async () => {
+    return [
+      { 
+        name: 'Aprovada', 
+        value: 'APPROVED',
+        description: 'Compra aprovada e processada com sucesso' 
+      },
+      { 
+        name: 'Bloqueada', 
+        value: 'BLOCKED',
+        description: 'Compra foi bloqueada por segurança' 
+      },
+      { 
+        name: 'Cancelada', 
+        value: 'CANCELLED',
+        description: 'Compra foi cancelada' 
+      },
+      { 
+        name: 'Chargeback', 
+        value: 'CHARGEBACK',
+        description: 'Chargeback foi solicitado' 
+      },
+      { 
+        name: 'Completa', 
+        value: 'COMPLETE',
+        description: 'Compra finalizada completamente' 
+      },
+      { 
+        name: 'Expirada', 
+        value: 'EXPIRED',
+        description: 'Compra expirou sem pagamento' 
+      },
+      { 
+        name: 'Sem Fundos', 
+        value: 'NO_FUNDS',
+        description: 'Pagamento recusado por falta de fundos' 
+      },
+      { 
+        name: 'Vencida', 
+        value: 'OVERDUE',
+        description: 'Pagamento está em atraso' 
+      },
+      { 
+        name: 'Parcialmente Reembolsada', 
+        value: 'PARTIALLY_REFUNDED',
+        description: 'Parte do valor foi reembolsado' 
+      },
+      { 
+        name: 'Pré-Pedido', 
+        value: 'PRE_ORDER',
+        description: 'Pedido criado antes do lançamento' 
+      },
+      { 
+        name: 'Boleto Impresso', 
+        value: 'PRINTED_BILLET',
+        description: 'Boleto foi gerado e impresso' 
+      },
+      { 
+        name: 'Processando Transação', 
+        value: 'PROCESSING_TRANSACTION',
+        description: 'Transação está sendo processada' 
+      },
+      { 
+        name: 'Contestada', 
+        value: 'PROTESTED',
+        description: 'Pagamento foi contestado' 
+      },
+      { 
+        name: 'Reembolsada', 
+        value: 'REFUNDED',
+        description: 'Compra foi totalmente reembolsada' 
+      },
+      { 
+        name: 'Iniciada', 
+        value: 'STARTED',
+        description: 'Compra foi iniciada' 
+      },
+      { 
+        name: 'Em Análise', 
+        value: 'UNDER_ANALISYS',
+        description: 'Compra está em análise antifraude' 
+      },
+      { 
+        name: 'Aguardando Pagamento', 
+        value: 'WAITING_PAYMENT',
+        description: 'Aguardando confirmação do pagamento' 
+      },
+      { 
+        name: 'Disputa', 
+        value: 'DISPUTE',
+        description: 'Compra está em disputa' 
+      },
+    ];
+  });
+}
+
+/**
+ * Get payment types for transactions
+ * Payment methods available in Hotmart
+ */
+export async function getPaymentTypes(
+  this: ILoadOptionsFunctions
+): Promise<INodePropertyOptions[]> {
+  return LoadOptionsCache.get('payment_types', async () => {
+    return [
+      { 
+        name: 'Boleto', 
+        value: 'BILLET',
+        description: 'Boleto bancário para pagamento' 
+      },
+      { 
+        name: 'Pagamento à Vista', 
+        value: 'CASH_PAYMENT',
+        description: 'Pagamento à vista em dinheiro' 
+      },
+      { 
+        name: 'Cartão de Crédito', 
+        value: 'CREDIT_CARD',
+        description: 'Pagamento com cartão de crédito' 
+      },
+      { 
+        name: 'Transferência Bancária', 
+        value: 'DIRECT_BANK_TRANSFER',
+        description: 'Transferência direta entre bancos' 
+      },
+      { 
+        name: 'Débito Direto', 
+        value: 'DIRECT_DEBIT',
+        description: 'Débito automático em conta' 
+      },
+      { 
+        name: 'Boleto Financiado', 
+        value: 'FINANCED_BILLET',
+        description: 'Boleto com financiamento' 
+      },
+      { 
+        name: 'Parcelamento Financiado', 
+        value: 'FINANCED_INSTALLMENT',
+        description: 'Pagamento parcelado financiado' 
+      },
+      { 
+        name: 'Google Pay', 
+        value: 'GOOGLE_PAY',
+        description: 'Pagamento via Google Pay' 
+      },
+      { 
+        name: 'Hotcard', 
+        value: 'HOTCARD',
+        description: 'Cartão pré-pago da Hotmart' 
+      },
+      { 
+        name: 'Híbrido', 
+        value: 'HYBRID',
+        description: 'Combinação de métodos de pagamento' 
+      },
+      { 
+        name: 'Transferência Manual', 
+        value: 'MANUAL_TRANSFER',
+        description: 'Transferência manual entre contas' 
+      },
+      { 
+        name: 'PayPal', 
+        value: 'PAYPAL',
+        description: 'Pagamento via PayPal nacional' 
+      },
+      { 
+        name: 'PayPal Internacional', 
+        value: 'PAYPAL_INTERNACIONAL',
+        description: 'Pagamento via PayPal internacional' 
+      },
+      { 
+        name: 'PicPay', 
+        value: 'PICPAY',
+        description: 'Pagamento via carteira digital PicPay' 
+      },
+      { 
+        name: 'PIX', 
+        value: 'PIX',
+        description: 'Pagamento instantâneo via PIX' 
+      },
+      { 
+        name: 'Samsung Pay', 
+        value: 'SAMSUNG_PAY',
+        description: 'Pagamento via Samsung Pay' 
+      },
+      { 
+        name: 'Wallet', 
+        value: 'WALLET',
+        description: 'Carteira digital genérica' 
+      },
+      { 
+        name: 'Saldo Hotmart', 
+        value: 'BALANCE_HOTMART',
+        description: 'Pagamento com saldo da conta Hotmart' 
+      },
+    ];
+  });
+}
