@@ -21,6 +21,8 @@ describe('Subscription - Get All Operation', () => {
       },
       logger: {
         debug: jest.fn(),
+        info: jest.fn(),
+        error: jest.fn(),
       },
       continueOnFail: jest.fn().mockReturnValue(false),
     } as unknown as IExecuteFunctions;
@@ -63,7 +65,7 @@ describe('Subscription - Get All Operation', () => {
         if (param === 'returnAll') return false;
         if (param === 'productMode') return 'manual';
         if (param === 'productId') return '';
-        if (param === 'productIdManual') return 'PROD123';
+        if (param === 'productIdManual') return '1234567';
         if (param === 'statusMode') return 'specific';
         if (param === 'status') return ['ACTIVE'];
         if (param === 'filters') return {};
@@ -89,7 +91,7 @@ describe('Subscription - Get All Operation', () => {
         expect.objectContaining({
           max_results: 5,
           status: ['ACTIVE'],
-          product_id: 'PROD123'
+          product_id: '1234567'
         })
       );
     });

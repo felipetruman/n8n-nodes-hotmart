@@ -12,7 +12,9 @@ const { execSync } = require('child_process');
 const REQUIRED_FILES = [
   'dist/nodes/Hotmart/Hotmart.node.js',
   'dist/nodes/Hotmart/HotmartTrigger.node.js',
+  'dist/nodes/Hotmart/HotmartTool.node.js',
   'dist/nodes/Hotmart/v1/HotmartV1.node.js',
+  'dist/nodes/Hotmart/v1/HotmartToolV1.node.js',
   'dist/credentials/HotmartOAuth2Api.credentials.js',
   'dist/nodes/Hotmart/hotmart.svg',
 ];

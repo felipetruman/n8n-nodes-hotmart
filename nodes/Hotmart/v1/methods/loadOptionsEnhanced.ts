@@ -12,46 +12,14 @@ export async function getSubscriptionStatuses(
 ): Promise<INodePropertyOptions[]> {
   return LoadOptionsCache.get('subscription_statuses', async () => {
     return [
-      { 
-        name: 'Ativa', 
-        value: 'ACTIVE', 
-        description: 'Assinatura está ativa e pagamentos em dia' 
-      },
-      { 
-        name: 'Inativa', 
-        value: 'INACTIVE', 
-        description: 'Assinatura criada mas nunca ativada' 
-      },
-      { 
-        name: 'Atrasada', 
-        value: 'DELAYED', 
-        description: 'Pagamento em atraso mas ainda recuperável' 
-      },
-      { 
-        name: 'Cancelada pelo Cliente', 
-        value: 'CANCELLED_BY_CUSTOMER', 
-        description: 'Assinatura foi cancelada pelo próprio cliente' 
-      },
-      { 
-        name: 'Cancelada pelo Vendedor', 
-        value: 'CANCELLED_BY_SELLER', 
-        description: 'Assinatura foi cancelada pelo vendedor' 
-      },
-      { 
-        name: 'Cancelada pelo Admin', 
-        value: 'CANCELLED_BY_ADMIN', 
-        description: 'Assinatura foi cancelada pelo administrador' 
-      },
-      { 
-        name: 'Iniciada', 
-        value: 'STARTED', 
-        description: 'Assinatura foi iniciada' 
-      },
-      { 
-        name: 'Vencida', 
-        value: 'OVERDUE', 
-        description: 'Assinatura está vencida' 
-      }
+      { name: 'Ativa', value: 'ACTIVE' },
+      { name: 'Inativa (Nunca Iniciada)', value: 'INACTIVE' },
+      { name: 'Pagamento Atrasado', value: 'DELAYED' },
+      { name: 'Cancelada pelo Cliente', value: 'CANCELLED_BY_CUSTOMER' },
+      { name: 'Cancelada pelo Vendedor', value: 'CANCELLED_BY_SELLER' },
+      { name: 'Cancelada pelo Admin', value: 'CANCELLED_BY_ADMIN' },
+      { name: 'Iniciada', value: 'STARTED' },
+      { name: 'Vencida', value: 'OVERDUE' }
     ];
   });
 }

@@ -5,27 +5,25 @@
 
 ## 🚧 Em Progresso
 
-### 🤖 Implementação Padrão Ouro AI (RFC-009)
+### 🤖 Implementação Padrão Oficial n8n (Baseado em pesquisa)
 - **Branch**: `feat/padrao-ouro-ai-nodes` 
-- **Status**: Sprint 1 - Fase 1 (aiContext) COMPLETA em subscription/getAll
+- **Status**: REFATORAÇÃO COMPLETA - Removendo conversão de linguagem natural
 - **Progresso**: 
-  - ✅ Sistema de filtros híbridos (Produto + Status)
-  - ✅ aiContext implementado em TODOS os 15 campos de getAll
-  - ✅ Interface INodePropertiesWithAI criada
-  - ✅ 100% dos campos com mapeamento de linguagem natural
-- **Aguardando**: Validação do getAll antes de prosseguir
-- **Próximo**: Fase 2 - LoadOptions expandidos (após validação)
+  - ✅ Pesquisa completa sobre padrão oficial n8n documentada
+  - ✅ Descoberta: n8n NÃO faz conversão de linguagem natural
+  - ✅ Removido TODO aiContext e conversões manuais de getAll
+  - ✅ Implementado padrão oficial: AI seleciona VALUES do loadOptions
+- **Aguardando**: Teste com AI Agent real no n8n
+- **Próximo**: Instalar node e validar com AI Agent
 
 ## 📅 Próximas Tarefas (Por Prioridade)
 
-### 🔴 ALTA: Continuar Sprint 1 - Padrão Ouro AI (subscription/getAll)
-1. **[AGUARDANDO VALIDAÇÃO]** Fase 1 - aiContext em todos os campos
-2. **[PRÓXIMO]** Fase 2 - Expandir LoadOptions (getTimeRangePresets, getPlans)
-3. **[PRÓXIMO]** Fase 3 - Validação contextual não-bloqueante
-4. **[PRÓXIMO]** Fase 4 - Documentação inline expandida
-5. **[PRÓXIMO]** Fase 5 - Melhorias UX (placeholders, hints)
-6. **[PRÓXIMO]** Fase 6 - Subtítulo dinâmico inteligente
-7. **[PRÓXIMO]** Fase 7 - Erros AI-friendly
+### 🔴 ALTA: Testar Padrão Oficial n8n com AI Agent
+1. **[IMEDIATO]** Instalar node no n8n local
+2. **[IMEDIATO]** Testar com AI Agent real (português)
+3. **[PRÓXIMO]** Documentar resultados dos testes
+4. **[PRÓXIMO]** Se funcionar: expandir para outras operações
+5. **[PRÓXIMO]** Se não funcionar: revisar abordagem
 
 ### 🟡 MÉDIA: Expandir para outras operações (Após getAll perfeito)
 1. **Expandir modelo getAll** para sales (getHistoricoVendas, etc)

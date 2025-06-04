@@ -29,7 +29,8 @@
     ],
     "nodes": [
       "dist/nodes/Hotmart/Hotmart.node.js",
-      "dist/nodes/Hotmart/HotmartTrigger.node.js"
+      "dist/nodes/Hotmart/HotmartTrigger.node.js",
+      "dist/nodes/Hotmart/HotmartTool.node.js"
     ]
   },
   "files": [

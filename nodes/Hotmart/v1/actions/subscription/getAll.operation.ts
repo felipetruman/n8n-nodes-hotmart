@@ -4,8 +4,7 @@
  * @description Retrieves subscriptions from Hotmart with AI-enhanced filtering options
  */
 
-import type { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
-import type { INodePropertiesWithAI } from '../../types/ai.types';
+import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
 import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import type { SubscriptionQueryParams, SubscriptionItem } from '../../types';
 import {
@@ -19,11 +18,11 @@ import { buildQueryParams } from '../../helpers/queryBuilder';
 type SubscriptionListResponse = { items: SubscriptionItem[]; page_info?: { next_page_token?: string } };
 
 /**
- * AI-Enhanced operation description for the UI
- * @type {INodePropertiesWithAI[]}
- * @description Defines properties and filters with complete AI context
+ * Operation description for the UI
+ * @type {INodeProperties[]}
+ * @description Defines properties and filters for subscription retrieval
  */
-export const description: INodePropertiesWithAI[] = [
+export const description: INodeProperties[] = [
   {
     ...returnAllOption,
     default: false,
@@ -35,26 +34,7 @@ export const description: INodePropertiesWithAI[] = [
         operation: ['getAll'],
       },
     },
-    aiContext: {
-      naturalLanguageMap: {
-        'todas': true,
-        'todas as assinaturas': true,
-        'tudo': true,
-        'completo': true,
-        'apenas algumas': false,
-        'limitado': false,
-        'primeiras': false,
-        'paginado': false,
-      },
-      examples: [
-        { input: 'buscar todas as assinaturas ativas', value: true },
-        { input: 'apenas as primeiras 10 assinaturas', value: false },
-        { input: 'listar tudo', value: true },
-        { input: 'resultado paginado', value: false },
-      ],
-      recommendation: 'Use false para grandes volumes de dados (>1000 registros)',
-      decisionHint: 'Se não houver menção específica sobre quantidade, use false para melhor performance',
-    },
+    // AI will understand based on description and user context
   },
   {
     ...limitOption,
@@ -71,24 +51,7 @@ export const description: INodePropertiesWithAI[] = [
         returnAll: [false],
       },
     },
-    aiContext: {
-      naturalLanguageMap: {
-        'dez': 10,
-        'vinte': 20,
-        'cinquenta': 50,
-        'cem': 100,
-        'duzentos': 200,
-        'quinhentos': 500,
-        'máximo': 500,
-      },
-      examples: [
-        { input: 'primeiras 10 assinaturas', value: 10 },
-        { input: 'top 100', value: 100 },
-        { input: 'limite máximo', value: 500 },
-      ],
-      defaultChoice: 50,
-      recommendation: 'Use 50-100 para análises rápidas, 500 para exports',
-    },
+    // AI will provide numeric value directly
   },
   {
     ...maxResultsOption,
@@ -105,15 +68,7 @@ export const description: INodePropertiesWithAI[] = [
         returnAll: [false],
       },
     },
-    aiContext: {
-      naturalLanguageMap: {
-        'página pequena': 50,
-        'página média': 100,
-        'página grande': 500,
-      },
-      defaultChoice: 100,
-      recommendation: 'Use 100 para balancear performance e quantidade de dados',
-    },
+    // AI will provide numeric value directly
   },
   {
     displayName: 'Filtrar por Produto',
@@ -146,26 +101,7 @@ export const description: INodePropertiesWithAI[] = [
         operation: ['getAll'],
       },
     },
-    aiContext: {
-      naturalLanguageMap: {
-        'todos os produtos': 'all',
-        'qualquer produto': 'all',
-        'sem filtro de produto': 'all',
-        'produto específico': 'list',
-        'escolher produto': 'list',
-        'selecionar produto': 'list',
-        'digitar id': 'manual',
-        'id manual': 'manual',
-        'inserir id': 'manual',
-      },
-      defaultChoice: 'all',
-      decisionHint: 'Use "all" se não houver menção específica de produto',
-      examples: [
-        { input: 'assinaturas do produto X', value: 'list' },
-        { input: 'todas as assinaturas', value: 'all' },
-        { input: 'produto prod_123', value: 'manual' },
-      ],
-    },
+    // AI will select from available options based on user intent
   },
   {
     displayName: 'Produto',
@@ -177,7 +113,7 @@ export const description: INodePropertiesWithAI[] = [
     default: '',
     required: false,
     noDataExpression: false,
-    description: 'Selecione o produto para filtrar as assinaturas',
+    description: 'Selecione o produto para filtrar as assinaturas. IMPORTANTE: O valor enviado será o ID numérico do produto (ex: 1234567), não o nome.',
     placeholder: 'Digite para buscar...',
     displayOptions: {
       show: {
@@ -186,21 +122,8 @@ export const description: INodePropertiesWithAI[] = [
         productMode: ['list'],
       },
     },
-    aiContext: {
-      extractionPatterns: [
-        /produto\s+["']([^"']+)["']/i,
-        /\bprod_[a-zA-Z0-9]+\b/,
-        /produto\s+(\w+)/i,
-      ],
-      commonValues: {
-        'curso': 'prod_curso_principal',
-        'ebook': 'prod_ebook_bonus',
-        'mentoria': 'prod_mentoria_vip',
-        'combo': 'prod_combo_completo',
-      },
-      fallbackStrategy: 'Se não encontrar o produto mencionado, use o primeiro produto da lista',
-      extractionHint: 'Procure por menções a nomes de produtos ou IDs que começam com "prod_"',
-    },
+    hint: 'AI AGENTS: Este campo retorna o ID numérico (value) do produto, não o nome (name). O ID é um número de 7 dígitos.',
+    // AI will select from loadOptions values - returns numeric ID
   },
   {
     displayName: 'ID do Produto',
@@ -208,9 +131,9 @@ export const description: INodePropertiesWithAI[] = [
     type: 'string',
     default: '',
     noDataExpression: false,
-    placeholder: 'prod_1234567890',
-    description: 'ID único do produto',
-    hint: 'Formato: prod_xxx | Encontre no painel do Hotmart > Produtos',
+    placeholder: '1234567',
+    description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
+    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -218,18 +141,11 @@ export const description: INodePropertiesWithAI[] = [
         productMode: ['manual'],
       },
     },
-    aiContext: {
-      extractionPatterns: [
-        /\bprod_[a-zA-Z0-9_]+\b/,
-        /produto\s+id\s*[:\s]\s*([a-zA-Z0-9_]+)/i,
-      ],
-      examples: [
-        { input: 'produto prod_abc123', value: 'prod_abc123' },
-        { input: 'ID: prod_curso_2024', value: 'prod_curso_2024' },
-      ],
-      commonMistakes: ['123456', 'abc123', 'produto123', 'id_produto'],
-      validationHelp: 'O ID sempre começa com "prod_" seguido de letras, números ou underscore',
+    typeOptions: {
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
     },
+    // AI will provide numeric string value directly - MUST be digits only
   },
   {
     displayName: 'Filtrar por Status',
@@ -257,23 +173,7 @@ export const description: INodePropertiesWithAI[] = [
         operation: ['getAll'],
       },
     },
-    aiContext: {
-      naturalLanguageMap: {
-        'todos os status': 'all',
-        'qualquer status': 'all',
-        'sem filtro de status': 'all',
-        'status específico': 'specific',
-        'apenas alguns status': 'specific',
-        'filtrar por status': 'specific',
-      },
-      defaultChoice: 'all',
-      decisionHint: 'Use "specific" apenas se houver menção explícita de status como ativa, cancelada, etc',
-      examples: [
-        { input: 'assinaturas ativas', value: 'specific' },
-        { input: 'todas as assinaturas', value: 'all' },
-        { input: 'apenas canceladas', value: 'specific' },
-      ],
-    },
+    // AI will select from available options based on user intent
   },
   {
     displayName: 'Status da Assinatura',
@@ -284,9 +184,8 @@ export const description: INodePropertiesWithAI[] = [
     },
     default: [],
     noDataExpression: false,
-    description: 'Selecione os status específicos para filtrar',
-    placeholder: 'Selecione os status',
-    hint: 'Escolha um ou mais status para filtrar',
+    description: 'Select subscription status to filter by',
+    placeholder: 'Choose status',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -294,37 +193,7 @@ export const description: INodePropertiesWithAI[] = [
         statusMode: ['specific'],
       },
     },
-    aiContext: {
-      naturalLanguageMap: {
-        'ativa': 'ACTIVE',
-        'ativas': 'ACTIVE',
-        'ativo': 'ACTIVE',
-        'ativos': 'ACTIVE',
-        'cancelada': 'CANCELLED_BY_CUSTOMER',
-        'canceladas': 'CANCELLED_BY_CUSTOMER',
-        'cancelado': 'CANCELLED_BY_CUSTOMER',
-        'cancelados': 'CANCELLED_BY_CUSTOMER',
-        'atrasada': 'DELAYED',
-        'atrasadas': 'DELAYED',
-        'atrasado': 'DELAYED',
-        'atrasados': 'DELAYED',
-        'inativa': 'INACTIVE',
-        'inativas': 'INACTIVE',
-        'inativo': 'INACTIVE',
-        'inativos': 'INACTIVE',
-        'vencida': 'OVERDUE',
-        'vencidas': 'OVERDUE',
-        'vencido': 'OVERDUE',
-        'vencidos': 'OVERDUE',
-      },
-      examples: [
-        { input: 'assinaturas ativas e atrasadas', value: ['ACTIVE', 'DELAYED'] },
-        { input: 'apenas canceladas', value: ['CANCELLED_BY_CUSTOMER'] },
-        { input: 'ativas', value: ['ACTIVE'] },
-      ],
-      extractionHint: 'Procure por palavras como: ativa, cancelada, atrasada, inativa, vencida',
-      fallbackStrategy: 'Se não identificar status específicos, retorne array vazio',
-    },
+    // AI will select from loadOptions values which already have descriptions
   },
   {
     displayName: 'Filtros Adicionais',
@@ -711,6 +580,16 @@ export const execute = async function (
       const productId = this.getNodeParameter('productId', i, '') as string;
       const productIdManual = this.getNodeParameter('productIdManual', i, '') as string;
       
+      // Debug log para rastrear valores recebidos do AI Agent
+      if (productId || productIdManual) {
+        this.logger.info('Product ID parameters received', {
+          productMode,
+          productId,
+          productIdManual,
+          source: 'subscription.getAll'
+        });
+      }
+      
       // Get status values from top level fields
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       const status = this.getNodeParameter('status', i, []) as string | string[];
@@ -757,72 +636,64 @@ export const execute = async function (
 
       // Processar produto baseado no modo selecionado
       if (productMode === 'list' && productId) {
-        queryParams.product_id = productId;
+        // Log para debug
+        this.logger.debug('Product ID from list:', { productId, type: typeof productId });
+        
+        // Garantir que é string e não contém texto
+        const productIdStr = String(productId).trim();
+        
+        // Validar se é numérico
+        if (!/^\d+$/.test(productIdStr)) {
+          // Log detalhado do erro para ajudar AI Agents
+          this.logger.error('Product ID validation failed', { 
+            received: productIdStr,
+            expected: 'numeric string (e.g., 1234567)',
+            hint: 'Use the numeric ID from loadOptions value, not the display name'
+          });
+          throw new Error(`ID do produto inválido: "${productIdStr}". Deve conter apenas números. Se você tem o nome do produto (ex: "Escola de Automação"), use o ID numérico correspondente.`);
+        }
+        
+        queryParams.product_id = productIdStr;
       } else if (productMode === 'manual' && productIdManual) {
-        queryParams.product_id = productIdManual;
+        // Log para debug
+        this.logger.debug('Product ID manual:', { productIdManual, type: typeof productIdManual });
+        
+        // Garantir que é string e não contém texto
+        const productIdStr = String(productIdManual).trim();
+        
+        // Validar se é numérico
+        if (!/^\d+$/.test(productIdStr)) {
+          // Log detalhado do erro para ajudar AI Agents
+          this.logger.error('Product ID validation failed', { 
+            received: productIdStr,
+            expected: 'numeric string (e.g., 1234567)',
+            hint: 'Use the numeric ID from loadOptions value, not the display name'
+          });
+          throw new Error(`ID do produto inválido: "${productIdStr}". Deve conter apenas números. Se você tem o nome do produto (ex: "Escola de Automação"), use o ID numérico correspondente.`);
+        }
+        
+        queryParams.product_id = productIdStr;
       }
 
       // Processar status baseado no modo selecionado
       if (statusMode === 'specific' && status) {
-        // Mapeamento de linguagem natural para valores da API
-        const statusMapping: Record<string, string> = {
-          // Variações básicas
-          'ativa': 'ACTIVE',
-          'ativas': 'ACTIVE',
-          'ativo': 'ACTIVE',
-          'ativos': 'ACTIVE',
-          'cancelada': 'CANCELLED_BY_CUSTOMER',
-          'canceladas': 'CANCELLED_BY_CUSTOMER',
-          'cancelado': 'CANCELLED_BY_CUSTOMER',
-          'cancelados': 'CANCELLED_BY_CUSTOMER',
-          'atrasada': 'DELAYED',
-          'atrasadas': 'DELAYED',
-          'atrasado': 'DELAYED',
-          'atrasados': 'DELAYED',
-          'inativa': 'INACTIVE',
-          'inativas': 'INACTIVE',
-          'inativo': 'INACTIVE',
-          'inativos': 'INACTIVE',
-          'vencida': 'OVERDUE',
-          'vencidas': 'OVERDUE',
-          'vencido': 'OVERDUE',
-          'vencidos': 'OVERDUE',
-          'iniciada': 'STARTED',
-          'iniciadas': 'STARTED',
-          'iniciado': 'STARTED',
-          'iniciados': 'STARTED',
-          // Mapeamento dos nomes completos do loadOptions
-          'cancelada pelo cliente': 'CANCELLED_BY_CUSTOMER',
-          'cancelada pelo vendedor': 'CANCELLED_BY_SELLER',
-          'cancelada pelo admin': 'CANCELLED_BY_ADMIN',
-          // Mapeamento direto de valores em inglês (caso venham assim)
-          'active': 'ACTIVE',
-          'inactive': 'INACTIVE',
-          'delayed': 'DELAYED',
-          'cancelled_by_customer': 'CANCELLED_BY_CUSTOMER',
-          'cancelled_by_seller': 'CANCELLED_BY_SELLER',
-          'cancelled_by_admin': 'CANCELLED_BY_ADMIN',
-          'started': 'STARTED',
-          'overdue': 'OVERDUE',
-        };
-
-        // Função auxiliar para converter um status
-        const convertStatus = (s: string): string => {
-          const normalized = s.trim().toLowerCase();
-          return statusMapping[normalized] || s.trim().toUpperCase();
-        };
-
+        // Log para debug do status recebido
+        this.logger.debug('Status recebido:', { status, type: typeof status });
+        
         // Status pode vir como string (do MCP) ou array (do n8n UI)
         if (typeof status === 'string') {
           // Se vier como string com vírgulas, converter para array
           const statusArray = status.includes(',') 
-            ? status.split(',').map(s => convertStatus(s))
-            : [convertStatus(status)];
+            ? status.split(',').map(s => s.trim())
+            : [status.trim()];
           queryParams.status = statusArray;
         } else if (Array.isArray(status) && status.length > 0) {
-          // Converter cada status no array
-          queryParams.status = status.map(s => convertStatus(s));
+          // Usar status diretamente como veio da AI/loadOptions
+          queryParams.status = status;
         }
+        
+        // Log para debug do status processado
+        this.logger.debug('Status processado:', { status: queryParams.status });
       }
       // Se statusMode === 'all', não adiciona o parâmetro status (busca todos)
 
@@ -835,8 +706,10 @@ export const execute = async function (
         queryParams.transaction = filters.transaction;
       }
 
-      if (filters?.trial !== undefined) {
-        queryParams.trial = filters.trial;
+      // Só adicionar trial se for explicitamente true
+      // (default false não deve adicionar o parâmetro)
+      if (filters?.trial === true) {
+        queryParams.trial = true;
       }
 
       this.logger.debug('Query params finais:', queryParams);
