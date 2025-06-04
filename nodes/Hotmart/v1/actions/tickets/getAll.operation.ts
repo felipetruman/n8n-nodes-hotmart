@@ -22,23 +22,73 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'ID do Evento',
-    name: 'event_id',
+    displayName: 'Filtrar por Evento',
+    name: 'eventMode',
     type: 'options',
-    required: true,
-    default: '',
-    placeholder: 'Ex: evt_abc123xyz',
-    description:
-      'Selecione o evento ou especifique um ID usando uma <a href="https://docs.n8n.io/code-examples/expressions/">expressão</a>',
-    hint: 'Escolha o evento para listar os participantes. O ID do evento pode ser obtido na operação "Informações do Evento" ou no dashboard da Hotmart',
-    typeOptions: {
-      loadOptionsMethod: 'getEventProducts',
-    },
+    options: [
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um evento específico da lista',
+      },
+      {
+        name: 'Inserir ID do Evento',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do evento',
+      },
+    ],
+    default: 'list',
+    noDataExpression: false,
+    description: 'Como você deseja selecionar o evento?',
+    hint: 'Selecione o evento para listar os participantes',
     displayOptions: {
       show: {
         resource: ['tickets'],
         operation: ['getAll'],
       },
+    },
+  },
+  {
+    displayName: 'Evento',
+    name: 'event_id',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getEventProducts',
+    },
+    default: '',
+    required: true,
+    noDataExpression: false,
+    description: 'Selecione o evento para listar os participantes. IMPORTANTE: O valor enviado será o ID do evento.',
+    placeholder: 'Selecione um evento...',
+    hint: 'AI AGENTS: Este campo retorna o ID do evento (value), não o nome (name)',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        eventMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Evento',
+    name: 'eventIdManual',
+    type: 'string',
+    default: '',
+    required: true,
+    noDataExpression: false,
+    placeholder: '1234567',
+    description: 'ID numérico do evento (7 dígitos). ATENÇÃO: Use apenas o ID numérico!',
+    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Você pode obter o ID na operação "Informações do Evento" ou no dashboard',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        eventMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Use apenas números. O ID do evento deve conter apenas dígitos (ex: 1234567)',
     },
   },
   {
@@ -189,7 +239,20 @@ export const execute = async function (
 
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
-      const eventId = this.getNodeParameter('event_id', i) as string;
+      // Processar evento com padrão 2 níveis (não tem opção "todos" para tickets)
+      const eventMode = this.getNodeParameter('eventMode', i) as string;
+      let eventId: string;
+      
+      if (eventMode === 'list') {
+        eventId = this.getNodeParameter('event_id', i) as string;
+      } else {
+        eventId = this.getNodeParameter('eventIdManual', i) as string;
+        // Validação adicional para ID manual
+        if (!/^\d+$/.test(eventId)) {
+          throw new Error(`ID do evento inválido: "${eventId}". Deve conter apenas números.`);
+        }
+      }
+      
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       const filters = this.getNodeParameter('filters', i, {}) as {
         buyer_email?: string;
