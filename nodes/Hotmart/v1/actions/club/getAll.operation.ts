@@ -53,19 +53,73 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Subdomínio',
-    name: 'subdomain',
-    type: 'string',
-    required: true,
-    default: '',
-    placeholder: 'minha-area-de-membros',
-    hint: 'Nome do subdomínio da sua Área de Membros na Hotmart. Ex: Se sua área é "minha-area.club.hotmart.com", use "minha-area"',
-    description: 'Subdomínio da Área de Membros onde os alunos estão cadastrados',
+    displayName: 'Filtrar por Área de Membros',
+    name: 'subdomainMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher uma área de membros específica da lista',
+      },
+      {
+        name: 'Inserir Subdomínio',
+        value: 'manual',
+        description: 'Digitar manualmente o subdomínio',
+      },
+    ],
+    default: 'list',
+    noDataExpression: false,
+    description: 'Como você deseja selecionar a área de membros?',
+    hint: 'Selecione a área de membros onde os alunos estão cadastrados',
     displayOptions: {
       show: {
         resource: ['club'],
         operation: ['getAll'],
       },
+    },
+  },
+  {
+    displayName: 'Área de Membros',
+    name: 'subdomain',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getClubSubdomains',
+    },
+    default: '',
+    required: true,
+    noDataExpression: false,
+    description: 'Selecione a área de membros para buscar os alunos',
+    placeholder: 'Selecione uma área...',
+    hint: 'AI AGENTS: Este campo retorna o subdomínio (value), não o nome (name)',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getAll'],
+        subdomainMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Subdomínio',
+    name: 'subdomainManual',
+    type: 'string',
+    default: '',
+    required: true,
+    noDataExpression: false,
+    placeholder: 'minha-area-de-membros',
+    description: 'Subdomínio da área de membros. Ex: Se sua área é "minha-area.club.hotmart.com", use apenas "minha-area"',
+    hint: 'APENAS o subdomínio, sem ".club.hotmart.com"',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getAll'],
+        subdomainMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[a-z0-9-]+$',
+      validationMessage: 'Use apenas letras minúsculas, números e hífens (ex: minha-area-membros)',
     },
   },
   {
@@ -120,7 +174,21 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      const subdomain = this.getNodeParameter('subdomain', i) as string;
+      
+      // Processar subdomínio com padrão 2 níveis (não tem opção "todos" para club)
+      const subdomainMode = this.getNodeParameter('subdomainMode', i) as string;
+      let subdomain: string;
+      
+      if (subdomainMode === 'list') {
+        subdomain = this.getNodeParameter('subdomain', i) as string;
+      } else {
+        subdomain = this.getNodeParameter('subdomainManual', i) as string;
+        // Validação adicional para subdomínio manual
+        if (!/^[a-z0-9-]+$/.test(subdomain)) {
+          throw new Error(`Subdomínio inválido: "${subdomain}". Use apenas letras minúsculas, números e hífens.`);
+        }
+      }
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         email?: string;
       };

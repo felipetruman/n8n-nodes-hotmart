@@ -48,6 +48,33 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
   return returnData;
 }
 
+export async function getClubSubdomains(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+  // Por enquanto, retornar opções estáticas comuns
+  // Em uma implementação futura, isso poderia buscar da API Hotmart
+  return [
+    {
+      name: 'Área Principal',
+      value: 'area-principal',
+      description: 'Sua área de membros principal',
+    },
+    {
+      name: 'Área Premium',
+      value: 'area-premium',
+      description: 'Área de membros premium/VIP',
+    },
+    {
+      name: 'Área de Testes',
+      value: 'area-testes',
+      description: 'Área de membros para testes',
+    },
+    {
+      name: 'Digite Manualmente',
+      value: 'manual',
+      description: 'Use a opção "Inserir Subdomínio" para digitar um subdomínio customizado',
+    },
+  ];
+}
+
 // Método específico para buscar apenas produtos do tipo ETICKET (eventos)
 export async function getEventProducts(
   this: ILoadOptionsFunctions
