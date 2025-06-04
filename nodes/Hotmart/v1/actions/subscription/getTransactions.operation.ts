@@ -9,7 +9,6 @@ import {
   returnAllOption,
   limitOption,
   maxResultsOption,
-  subscriptionStatusOptions,
 } from '../common.descriptions';
 import { billingTypeOptions, recurrencyStatusOptions, paymentTypeOptions } from './constants';
 
@@ -133,6 +132,53 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Filtrar por Status',
+    name: 'statusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar transações com qualquer status (padrão)',
+      },
+      {
+        name: 'Selecionar Status Específicos',
+        value: 'specific',
+        description: 'Escolher status específicos para filtrar',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as transações por status?',
+    hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Assinatura',
+    name: 'status',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getSubscriptionStatuses',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status da assinatura para filtrar. NOTA: A API de transações aceita apenas UM status por vez',
+    placeholder: 'Escolha um status',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        statusMode: ['specific'],
+      },
+    },
+    hint: 'Diferente de outras operações, transações aceita apenas um status por vez',
+  },
+  {
     displayName: 'Filtros de Transação',
     name: 'filters',
     type: 'collection',
@@ -186,15 +232,6 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Filtra pelo tipo de cobrança da transação',
         hint: 'RECORRÊNCIA: Pagamento recorrente | PRIMEIRA: Primeira cobrança',
-      },
-      {
-        displayName: 'Status da Assinatura',
-        name: 'subscription_status',
-        type: 'options',
-        options: subscriptionStatusOptions,
-        default: '',
-        description: 'Status atual da assinatura relacionada',
-        hint: 'Filtra transações baseado no status atual da assinatura',
       },
       {
         displayName: 'Status da Recorrência',
@@ -305,6 +342,10 @@ export const execute = async function (
       }
       // Se productMode === 'all', productId fica undefined
       
+      // Processar filtro de status
+      const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
+      const status = this.getNodeParameter('status', i, []) as string | string[];
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         transaction?: string;
         subscriber_name?: string;
@@ -326,6 +367,31 @@ export const execute = async function (
       if (productId) {
         queryParams.product_id = productId;
       }
+      
+      // Processar status baseado no modo selecionado
+      // IMPORTANTE: Para transações, o parâmetro correto é subscription_status, não status
+      // E a API aceita apenas UM status por vez, não múltiplos
+      if (statusMode === 'specific' && status) {
+        let selectedStatus: string;
+        
+        if (typeof status === 'string') {
+          selectedStatus = status.trim();
+        } else if (Array.isArray(status) && status.length > 0) {
+          // Se múltiplos status foram selecionados, pegar apenas o primeiro
+          // (limitação da API de transações)
+          selectedStatus = status[0];
+          if (status.length > 1) {
+            this.logger.warn('API de transações suporta apenas um status por vez. Usando o primeiro: ' + selectedStatus);
+          }
+        } else {
+          selectedStatus = '';
+        }
+        
+        if (selectedStatus) {
+          queryParams.subscription_status = selectedStatus;
+        }
+      }
+      // Se statusMode === 'all', não adiciona o parâmetro subscription_status (busca todos)
 
       // Mapear os filtros diretamente para os parâmetros da API
       Object.entries(filters).forEach(([key, value]) => {

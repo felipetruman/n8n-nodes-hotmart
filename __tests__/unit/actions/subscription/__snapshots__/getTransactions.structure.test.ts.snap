@@ -1,0 +1,76 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`getTransactions Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "returnAll",
+    "required": false,
+    "type": "boolean",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "limit",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "maxResults",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "productMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "productId",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "productIdManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "statusMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "status",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "conditional": true,
+    "hasOptions": 11,
+    "name": "filters",
+    "required": false,
+    "type": "collection",
+  },
+  {
+    "conditional": true,
+    "hasOptions": undefined,
+    "name": "transactionInfo",
+    "required": false,
+    "type": "notice",
+  },
+]
+`;

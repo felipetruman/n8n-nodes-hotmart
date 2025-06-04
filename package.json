@@ -89,7 +89,12 @@
     "guardiao:status": "bash scripts/guardiao-status.sh",
     "coderabbit": "bash scripts/coderabbit",
     "coderabbit:pr": "bash scripts/coderabbit-final.sh",
-    "coderabbit:list": "bash scripts/list-prs.sh"
+    "coderabbit:list": "bash scripts/list-prs.sh",
+    "test:structure": "jest --selectProjects=structure",
+    "test:contract": "jest --selectProjects=contract",
+    "test:quality-report": "node scripts/test-quality-report.js",
+    "test:generate": "node scripts/generate-test.js",
+    "test:missing": "node scripts/find-missing-tests.js"
   },
   "dependencies": {
     "n8n-core": "^1.92.0",

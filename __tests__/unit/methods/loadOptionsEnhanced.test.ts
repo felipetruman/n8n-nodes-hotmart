@@ -460,8 +460,8 @@ describe('8 Novos LoadOptions Methods - RFC-009', () => {
       const active = result.find((r: INodePropertyOptions) => r.value === 'ACTIVE');
       expect(active?.name).toBe('Ativa');
       
-      const canceled = result.find((r: INodePropertyOptions) => r.value === 'CANCELED');
-      expect(canceled?.name).toBe('Cancelada');
+      const canceled = result.find((r: INodePropertyOptions) => r.value === 'CANCELLED_BY_CUSTOMER');
+      expect(canceled?.name).toBe('Cancelada pelo Cliente');
     });
 
     test('payment methods devem usar termos brasileiros', async () => {
