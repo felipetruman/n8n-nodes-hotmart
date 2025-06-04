@@ -18,7 +18,11 @@ import {
   getCouponTypes,
   getEventTypes,
   getBillingCycles,
-  getRefundReasons
+  getRefundReasons,
+  getBillingTypes,
+  getRecurrencyStatuses,
+  getPurchaseStatuses,
+  getPaymentTypes
 } from './methods/loadOptions';
 
 /**
@@ -66,6 +70,10 @@ export class HotmartV1 implements INodeType {
       getEventTypes,
       getBillingCycles,
       getRefundReasons,
+      getBillingTypes,
+      getRecurrencyStatuses,
+      getPurchaseStatuses,
+      getPaymentTypes,
     },
   };
 

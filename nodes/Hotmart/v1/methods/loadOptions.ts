@@ -9,7 +9,11 @@ export {
   getCouponTypes,
   getEventTypes,
   getBillingCycles,
-  getRefundReasons
+  getRefundReasons,
+  getBillingTypes,
+  getRecurrencyStatuses,
+  getPurchaseStatuses,
+  getPaymentTypes
 } from './loadOptionsEnhanced';
 
 export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {

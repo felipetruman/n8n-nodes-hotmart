@@ -204,13 +204,305 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Filtros de Transação',
-    name: 'filters',
+    displayName: 'Filtrar por Tipo de Cobrança',
+    name: 'billingTypeMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Tipos',
+        value: 'all',
+        description: 'Buscar transações com qualquer tipo de cobrança (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um tipo específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do tipo',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as transações por tipo de cobrança?',
+    hint: 'Dica: "Todos os Tipos" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Cobrança',
+    name: 'billing_type',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getBillingTypes',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o tipo de cobrança para filtrar',
+    placeholder: 'Escolha um tipo',
+    hint: 'ASSINATURA: Pagamento recorrente | PARCELAMENTO: Smart Installment | RECUPERAÇÃO: Smart Recovery',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        billingTypeMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Cobrança',
+    name: 'billingTypeManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'SUBSCRIPTION',
+    description: 'Código do tipo de cobrança em maiúsculas',
+    hint: 'Exemplos: SUBSCRIPTION, SMART_INSTALLMENT, SMART_RECOVERY. Use o código exato da API.',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        billingTypeMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: SUBSCRIPTION, SMART_INSTALLMENT)',
+    },
+  },
+  {
+    displayName: 'Filtrar por Status da Recorrência',
+    name: 'recurrencyStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar transações com qualquer status de recorrência (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as transações por status da recorrência?',
+    hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Recorrência',
+    name: 'recurrency_status',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getRecurrencyStatuses',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status do pagamento recorrente para filtrar',
+    placeholder: 'Escolha um status',
+    hint: 'PAGO: Cobrança realizada | NÃO PAGO: Aguardando pagamento | CONTESTADO: Chargeback',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        recurrencyStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Recorrência',
+    name: 'recurrencyStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'PAID',
+    description: 'Código do status da recorrência em maiúsculas',
+    hint: 'Exemplos: PAID, NOT_PAID, CLAIMED, REFUNDED, CHARGEBACK. Use o código exato da API.',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        recurrencyStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: PAID, NOT_PAID)',
+    },
+  },
+  {
+    displayName: 'Filtrar por Status da Compra',
+    name: 'purchaseStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar transações com qualquer status de compra (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as transações por status da compra?',
+    hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Compra',
+    name: 'purchase_status',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getPurchaseStatuses',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status da transação de compra para filtrar',
+    placeholder: 'Escolha um status',
+    hint: 'APROVADA: Compra aprovada | REEMBOLSADA: Compra reembolsada | CANCELADA: Compra cancelada',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        purchaseStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Compra',
+    name: 'purchaseStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'APPROVED',
+    description: 'Código do status da compra em maiúsculas',
+    hint: 'Exemplos: APPROVED, REFUNDED, CANCELLED, CHARGEBACK, COMPLETE. Use o código exato da API.',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        purchaseStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED, REFUNDED)',
+    },
+  },
+  {
+    displayName: 'Filtrar por Tipo de Pagamento',
+    name: 'paymentTypeMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Tipos',
+        value: 'all',
+        description: 'Buscar transações com qualquer tipo de pagamento (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um tipo específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do tipo',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as transações por tipo de pagamento?',
+    hint: 'Dica: "Todos os Tipos" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Pagamento',
+    name: 'purchase_payment_type',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getPaymentTypes',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o método de pagamento para filtrar',
+    placeholder: 'Escolha um tipo',
+    hint: 'CARTÃO: Cartão de crédito | BOLETO: Boleto bancário | PIX: Pagamento instantâneo',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        paymentTypeMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Pagamento',
+    name: 'paymentTypeManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'CREDIT_CARD',
+    description: 'Código do tipo de pagamento em maiúsculas',
+    hint: 'Exemplos: CREDIT_CARD, BILLET, PIX, PAYPAL. Use o código exato da API.',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        paymentTypeMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD, BILLET)',
+    },
+  },
+  {
+    displayName: 'Filtros Adicionais',
+    name: 'additionalFilters',
     type: 'collection',
     placeholder: 'Adicionar Filtro',
     default: {},
-    description: 'Filtros avançados para buscar transações específicas de assinaturas',
-    hint: 'Combine múltiplos filtros para resultados mais precisos',
+    description: 'Filtros adicionais para buscar transações específicas',
+    hint: 'Filtros complementares como código da transação, datas, código do assinante, etc.',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -245,197 +537,8 @@ export const description: INodeProperties[] = [
         description: 'Email do assinante para filtrar transações',
         hint: 'Deve corresponder exatamente ao email cadastrado',
         typeOptions: {
-          validationRegex: '^[^\s@]+@[^\s@]+\.[^\s@]+$',
+          validationRegex: '^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$',
           validationMessage: 'Por favor, insira um email válido',
-        },
-      },
-      {
-        displayName: 'Filtrar por Tipo de Cobrança',
-        name: 'billingTypeMode',
-        type: 'options',
-        options: [
-          {
-            name: 'Todos os Tipos',
-            value: 'all',
-            description: 'Buscar transações com qualquer tipo de cobrança (padrão)',
-          },
-          {
-            name: 'Selecionar da Lista',
-            value: 'list',
-            description: 'Escolher um tipo específico da lista',
-          },
-          {
-            name: 'Inserir Manualmente',
-            value: 'manual',
-            description: 'Digitar manualmente o código do tipo',
-          },
-        ],
-        default: 'all',
-        noDataExpression: false,
-        description: 'Como você deseja filtrar as transações por tipo de cobrança?',
-        hint: 'Dica: "Todos os Tipos" é mais rápido para análises gerais',
-      },
-      {
-        displayName: 'Tipo de Cobrança',
-        name: 'billing_type',
-        type: 'options',
-        typeOptions: {
-          loadOptionsMethod: 'getBillingTypes',
-        },
-        default: '',
-        noDataExpression: false,
-        description: 'Selecione o tipo de cobrança para filtrar',
-        placeholder: 'Escolha um tipo',
-        hint: 'ASSINATURA: Pagamento recorrente | PARCELAMENTO: Smart Installment | RECUPERAÇÃO: Smart Recovery',
-        displayOptions: {
-          show: {
-            billingTypeMode: ['list'],
-          },
-        },
-      },
-      {
-        displayName: 'Tipo de Cobrança',
-        name: 'billingTypeManual',
-        type: 'string',
-        default: '',
-        noDataExpression: false,
-        placeholder: 'SUBSCRIPTION',
-        description: 'Código do tipo de cobrança em maiúsculas',
-        hint: 'Exemplos: SUBSCRIPTION, SMART_INSTALLMENT, SMART_RECOVERY. Use o código exato da API.',
-        displayOptions: {
-          show: {
-            billingTypeMode: ['manual'],
-          },
-        },
-        typeOptions: {
-          validationRegex: '^[A-Z_]+$',
-          validationMessage: 'Use apenas letras maiúsculas e underscore (ex: SUBSCRIPTION, SMART_INSTALLMENT)',
-        },
-      },
-      {
-        displayName: 'Filtrar por Status da Recorrência',
-        name: 'recurrencyStatusMode',
-        type: 'options',
-        options: [
-          {
-            name: 'Todos os Status',
-            value: 'all',
-            description: 'Buscar transações com qualquer status de recorrência (padrão)',
-          },
-          {
-            name: 'Selecionar da Lista',
-            value: 'list',
-            description: 'Escolher um status específico da lista',
-          },
-          {
-            name: 'Inserir Manualmente',
-            value: 'manual',
-            description: 'Digitar manualmente o código do status',
-          },
-        ],
-        default: 'all',
-        noDataExpression: false,
-        description: 'Como você deseja filtrar as transações por status da recorrência?',
-        hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
-      },
-      {
-        displayName: 'Status da Recorrência',
-        name: 'recurrency_status',
-        type: 'options',
-        typeOptions: {
-          loadOptionsMethod: 'getRecurrencyStatuses',
-        },
-        default: '',
-        noDataExpression: false,
-        description: 'Selecione o status do pagamento recorrente para filtrar',
-        placeholder: 'Escolha um status',
-        hint: 'PAGO: Cobrança realizada | NÃO PAGO: Aguardando pagamento | CONTESTADO: Chargeback',
-        displayOptions: {
-          show: {
-            recurrencyStatusMode: ['list'],
-          },
-        },
-      },
-      {
-        displayName: 'Status da Recorrência',
-        name: 'recurrencyStatusManual',
-        type: 'string',
-        default: '',
-        noDataExpression: false,
-        placeholder: 'PAID',
-        description: 'Código do status da recorrência em maiúsculas',
-        hint: 'Exemplos: PAID, NOT_PAID, CLAIMED, REFUNDED, CHARGEBACK. Use o código exato da API.',
-        displayOptions: {
-          show: {
-            recurrencyStatusMode: ['manual'],
-          },
-        },
-        typeOptions: {
-          validationRegex: '^[A-Z_]+$',
-          validationMessage: 'Use apenas letras maiúsculas e underscore (ex: PAID, NOT_PAID)',
-        },
-      },
-      {
-        displayName: 'Filtrar por Status da Compra',
-        name: 'purchaseStatusMode',
-        type: 'options',
-        options: [
-          {
-            name: 'Todos os Status',
-            value: 'all',
-            description: 'Buscar transações com qualquer status de compra (padrão)',
-          },
-          {
-            name: 'Selecionar da Lista',
-            value: 'list',
-            description: 'Escolher um status específico da lista',
-          },
-          {
-            name: 'Inserir Manualmente',
-            value: 'manual',
-            description: 'Digitar manualmente o código do status',
-          },
-        ],
-        default: 'all',
-        noDataExpression: false,
-        description: 'Como você deseja filtrar as transações por status da compra?',
-        hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
-      },
-      {
-        displayName: 'Status da Compra',
-        name: 'purchase_status',
-        type: 'options',
-        typeOptions: {
-          loadOptionsMethod: 'getPurchaseStatuses',
-        },
-        default: '',
-        noDataExpression: false,
-        description: 'Selecione o status da transação de compra para filtrar',
-        placeholder: 'Escolha um status',
-        hint: 'APROVADA: Compra aprovada | REEMBOLSADA: Compra reembolsada | CANCELADA: Compra cancelada',
-        displayOptions: {
-          show: {
-            purchaseStatusMode: ['list'],
-          },
-        },
-      },
-      {
-        displayName: 'Status da Compra',
-        name: 'purchaseStatusManual',
-        type: 'string',
-        default: '',
-        noDataExpression: false,
-        placeholder: 'APPROVED',
-        description: 'Código do status da compra em maiúsculas',
-        hint: 'Exemplos: APPROVED, REFUNDED, CANCELLED, CHARGEBACK, COMPLETE. Use o código exato da API.',
-        displayOptions: {
-          show: {
-            purchaseStatusMode: ['manual'],
-          },
-        },
-        typeOptions: {
-          validationRegex: '^[A-Z_]+$',
-          validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED, REFUNDED)',
         },
       },
       {
@@ -462,69 +565,6 @@ export const description: INodeProperties[] = [
         placeholder: 'OFFER_ABC123',
         description: 'Código da oferta/plano associado à assinatura',
         hint: 'Identificador único da oferta no Hotmart',
-      },
-      {
-        displayName: 'Filtrar por Tipo de Pagamento',
-        name: 'paymentTypeMode',
-        type: 'options',
-        options: [
-          {
-            name: 'Todos os Tipos',
-            value: 'all',
-            description: 'Buscar transações com qualquer tipo de pagamento (padrão)',
-          },
-          {
-            name: 'Selecionar da Lista',
-            value: 'list',
-            description: 'Escolher um tipo específico da lista',
-          },
-          {
-            name: 'Inserir Manualmente',
-            value: 'manual',
-            description: 'Digitar manualmente o código do tipo',
-          },
-        ],
-        default: 'all',
-        noDataExpression: false,
-        description: 'Como você deseja filtrar as transações por tipo de pagamento?',
-        hint: 'Dica: "Todos os Tipos" é mais rápido para análises gerais',
-      },
-      {
-        displayName: 'Tipo de Pagamento',
-        name: 'purchase_payment_type',
-        type: 'options',
-        typeOptions: {
-          loadOptionsMethod: 'getPaymentTypes',
-        },
-        default: '',
-        noDataExpression: false,
-        description: 'Selecione o método de pagamento para filtrar',
-        placeholder: 'Escolha um tipo',
-        hint: 'CARTÃO: Cartão de crédito | BOLETO: Boleto bancário | PIX: Pagamento instantâneo',
-        displayOptions: {
-          show: {
-            paymentTypeMode: ['list'],
-          },
-        },
-      },
-      {
-        displayName: 'Tipo de Pagamento',
-        name: 'paymentTypeManual',
-        type: 'string',
-        default: '',
-        noDataExpression: false,
-        placeholder: 'CREDIT_CARD',
-        description: 'Código do tipo de pagamento em maiúsculas',
-        hint: 'Exemplos: CREDIT_CARD, BILLET, PIX, PAYPAL. Use o código exato da API.',
-        displayOptions: {
-          show: {
-            paymentTypeMode: ['manual'],
-          },
-        },
-        typeOptions: {
-          validationRegex: '^[A-Z_]+$',
-          validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD, BILLET)',
-        },
       },
       {
         displayName: 'Código do Assinante',
@@ -581,7 +621,6 @@ export const execute = async function (
           throw new Error(`ID do produto inválido: "${productId}". Deve conter apenas números.`);
         }
       }
-      // Se productMode === 'all', productId fica undefined
       
       // Processar filtro de status com padrão 3 níveis
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
@@ -597,52 +636,53 @@ export const execute = async function (
         }
       }
       
-      // Processar filtros com padrão 3 níveis
+      // Processar filtros com padrão 3 níveis (agora no primeiro nível)
       let billingType: string | undefined;
-      const billingTypeMode = this.getNodeParameter('filters.billingTypeMode', i, 'all') as string;
+      const billingTypeMode = this.getNodeParameter('billingTypeMode', i, 'all') as string;
       if (billingTypeMode === 'list') {
-        billingType = this.getNodeParameter('filters.billing_type', i) as string;
+        billingType = this.getNodeParameter('billing_type', i) as string;
       } else if (billingTypeMode === 'manual') {
-        billingType = this.getNodeParameter('filters.billingTypeManual', i) as string;
+        billingType = this.getNodeParameter('billingTypeManual', i) as string;
         if (billingType && !/^[A-Z_]+$/.test(billingType)) {
           throw new Error(`Tipo de cobrança inválido: "${billingType}". Use apenas letras maiúsculas e underscore (ex: SUBSCRIPTION).`);
         }
       }
 
       let recurrencyStatus: string | undefined;
-      const recurrencyStatusMode = this.getNodeParameter('filters.recurrencyStatusMode', i, 'all') as string;
+      const recurrencyStatusMode = this.getNodeParameter('recurrencyStatusMode', i, 'all') as string;
       if (recurrencyStatusMode === 'list') {
-        recurrencyStatus = this.getNodeParameter('filters.recurrency_status', i) as string;
+        recurrencyStatus = this.getNodeParameter('recurrency_status', i) as string;
       } else if (recurrencyStatusMode === 'manual') {
-        recurrencyStatus = this.getNodeParameter('filters.recurrencyStatusManual', i) as string;
+        recurrencyStatus = this.getNodeParameter('recurrencyStatusManual', i) as string;
         if (recurrencyStatus && !/^[A-Z_]+$/.test(recurrencyStatus)) {
           throw new Error(`Status da recorrência inválido: "${recurrencyStatus}". Use apenas letras maiúsculas e underscore (ex: PAID).`);
         }
       }
 
       let purchaseStatus: string | undefined;
-      const purchaseStatusMode = this.getNodeParameter('filters.purchaseStatusMode', i, 'all') as string;
+      const purchaseStatusMode = this.getNodeParameter('purchaseStatusMode', i, 'all') as string;
       if (purchaseStatusMode === 'list') {
-        purchaseStatus = this.getNodeParameter('filters.purchase_status', i) as string;
+        purchaseStatus = this.getNodeParameter('purchase_status', i) as string;
       } else if (purchaseStatusMode === 'manual') {
-        purchaseStatus = this.getNodeParameter('filters.purchaseStatusManual', i) as string;
+        purchaseStatus = this.getNodeParameter('purchaseStatusManual', i) as string;
         if (purchaseStatus && !/^[A-Z_]+$/.test(purchaseStatus)) {
           throw new Error(`Status da compra inválido: "${purchaseStatus}". Use apenas letras maiúsculas e underscore (ex: APPROVED).`);
         }
       }
 
       let paymentType: string | undefined;
-      const paymentTypeMode = this.getNodeParameter('filters.paymentTypeMode', i, 'all') as string;
+      const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
       if (paymentTypeMode === 'list') {
-        paymentType = this.getNodeParameter('filters.purchase_payment_type', i) as string;
+        paymentType = this.getNodeParameter('purchase_payment_type', i) as string;
       } else if (paymentTypeMode === 'manual') {
-        paymentType = this.getNodeParameter('filters.paymentTypeManual', i) as string;
+        paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
         if (paymentType && !/^[A-Z_]+$/.test(paymentType)) {
           throw new Error(`Tipo de pagamento inválido: "${paymentType}". Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD).`);
         }
       }
 
-      const filters = this.getNodeParameter('filters', i, {}) as {
+      // Processar filtros adicionais
+      const additionalFilters = this.getNodeParameter('additionalFilters', i, {}) as {
         transaction?: string;
         subscriber_name?: string;
         subscriber_email?: string;
@@ -663,7 +703,6 @@ export const execute = async function (
       if (status && status.trim()) {
         queryParams.subscription_status = status.trim();
       }
-      // Se statusMode === 'all', não adiciona o parâmetro subscription_status (busca todos)
 
       // Adicionar filtros com padrão 3 níveis se foram definidos
       if (billingType && billingType.trim()) {
@@ -682,8 +721,8 @@ export const execute = async function (
         queryParams.purchase_payment_type = paymentType.trim();
       }
 
-      // Mapear os filtros diretamente para os parâmetros da API
-      Object.entries(filters).forEach(([key, value]) => {
+      // Mapear os filtros adicionais para os parâmetros da API
+      Object.entries(additionalFilters).forEach(([key, value]) => {
         if (value !== undefined && value !== '') {
           // Converter datas para timestamp
           if (key === 'transaction_date' || key === 'end_transaction_date') {
@@ -710,6 +749,9 @@ export const execute = async function (
             '\n[Paginação manual] Requisição com parâmetros:',
             queryParams
           );
+          
+          // DEBUG: Log detalhado dos parâmetros
+          console.log('DEBUG getTransactions - Query Params:', JSON.stringify(queryParams, null, 2));
 
           // Fazer requisição
           const response = await hotmartApiRequestTyped<TransactionListResponse>(
@@ -757,6 +799,9 @@ export const execute = async function (
       } else {
         const limit = this.getNodeParameter('limit', i, 50) as number;
         queryParams.max_results = limit;
+
+        // DEBUG: Log detalhado dos parâmetros
+        console.log('DEBUG getTransactions - Query Params:', JSON.stringify(queryParams, null, 2));
 
         const response = await hotmartApiRequestTyped<TransactionListResponse>(
           this,

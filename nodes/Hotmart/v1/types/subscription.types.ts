@@ -100,12 +100,23 @@ export interface SubscriptionQueryParams extends IDataObject {
   end_accession_date?: string | number;
   request_date?: string | number;
   status?: 'ACTIVE' | 'CANCELED' | 'DELAYED' | 'EXPIRED' | 'TRIAL_PERIOD' | string | string[];
+  subscription_status?: string;
   date_next_charge?: string | number;
   transaction?: string;
   page?: string;
   rows?: number;
   max_results?: number;
   page_token?: string;
+  // Parâmetros adicionais para filtros de transação
+  billing_type?: string;
+  recurrency_status?: string;
+  purchase_status?: string;
+  purchase_payment_type?: string;
+  subscriber_name?: string;
+  subscriber_email?: string;
+  transaction_date?: string | number;
+  end_transaction_date?: string | number;
+  offer_code?: string;
 }
 
 export interface CancelSubscriptionParams {
