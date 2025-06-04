@@ -350,79 +350,6 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Filtrar por Status da Compra',
-    name: 'purchaseStatusMode',
-    type: 'options',
-    options: [
-      {
-        name: 'Todos os Status',
-        value: 'all',
-        description: 'Buscar transações com qualquer status de compra (padrão)',
-      },
-      {
-        name: 'Selecionar da Lista',
-        value: 'list',
-        description: 'Escolher um status específico da lista',
-      },
-      {
-        name: 'Inserir Manualmente',
-        value: 'manual',
-        description: 'Digitar manualmente o código do status',
-      },
-    ],
-    default: 'all',
-    noDataExpression: false,
-    description: 'Como você deseja filtrar as transações por status da compra?',
-    hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getTransactions'],
-      },
-    },
-  },
-  {
-    displayName: 'Status da Compra',
-    name: 'purchase_status',
-    type: 'options',
-    typeOptions: {
-      loadOptionsMethod: 'getPurchaseStatuses',
-    },
-    default: '',
-    noDataExpression: false,
-    description: 'Selecione o status da transação de compra para filtrar',
-    placeholder: 'Escolha um status',
-    hint: 'APROVADA: Compra aprovada | REEMBOLSADA: Compra reembolsada | CANCELADA: Compra cancelada',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getTransactions'],
-        purchaseStatusMode: ['list'],
-      },
-    },
-  },
-  {
-    displayName: 'Status da Compra',
-    name: 'purchaseStatusManual',
-    type: 'string',
-    default: '',
-    noDataExpression: false,
-    placeholder: 'APPROVED',
-    description: 'Código do status da compra em maiúsculas',
-    hint: 'Exemplos: APPROVED, REFUNDED, CANCELLED, CHARGEBACK, COMPLETE. Use o código exato da API.',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getTransactions'],
-        purchaseStatusMode: ['manual'],
-      },
-    },
-    typeOptions: {
-      validationRegex: '^[A-Z_]+$',
-      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED, REFUNDED)',
-    },
-  },
-  {
     displayName: 'Filtrar por Tipo de Pagamento',
     name: 'paymentTypeMode',
     type: 'options',
@@ -575,6 +502,15 @@ export const description: INodeProperties[] = [
         description: 'Código único do assinante. Formato: sub_[código]',
         hint: 'Busca todas as transações de um assinante específico',
       },
+      {
+        displayName: 'Status da Compra',
+        name: 'purchase_status',
+        type: 'string',
+        default: '',
+        placeholder: 'APPROVED',
+        description: 'Situação da transação de compra. A documentação da API não especifica valores aceitos.',
+        hint: 'Use com cuidado: a API não documenta os valores válidos. Teste com valores como APPROVED, CANCELLED, etc.',
+      },
     ],
   },
   {
@@ -659,16 +595,6 @@ export const execute = async function (
         }
       }
 
-      let purchaseStatus: string | undefined;
-      const purchaseStatusMode = this.getNodeParameter('purchaseStatusMode', i, 'all') as string;
-      if (purchaseStatusMode === 'list') {
-        purchaseStatus = this.getNodeParameter('purchase_status', i) as string;
-      } else if (purchaseStatusMode === 'manual') {
-        purchaseStatus = this.getNodeParameter('purchaseStatusManual', i) as string;
-        if (purchaseStatus && !/^[A-Z_]+$/.test(purchaseStatus)) {
-          throw new Error(`Status da compra inválido: "${purchaseStatus}". Use apenas letras maiúsculas e underscore (ex: APPROVED).`);
-        }
-      }
 
       let paymentType: string | undefined;
       const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
@@ -690,6 +616,7 @@ export const execute = async function (
         end_transaction_date?: string;
         offer_code?: string;
         subscriber_code?: string;
+        purchase_status?: string;
       };
 
       const queryParams: SubscriptionQueryParams = {};
@@ -711,10 +638,6 @@ export const execute = async function (
       
       if (recurrencyStatus && recurrencyStatus.trim()) {
         queryParams.recurrency_status = recurrencyStatus.trim();
-      }
-      
-      if (purchaseStatus && purchaseStatus.trim()) {
-        queryParams.purchase_status = purchaseStatus.trim();
       }
       
       if (paymentType && paymentType.trim()) {
@@ -749,9 +672,6 @@ export const execute = async function (
             '\n[Paginação manual] Requisição com parâmetros:',
             queryParams
           );
-          
-          // DEBUG: Log detalhado dos parâmetros
-          console.log('DEBUG getTransactions - Query Params:', JSON.stringify(queryParams, null, 2));
 
           // Fazer requisição
           const response = await hotmartApiRequestTyped<TransactionListResponse>(
@@ -799,9 +719,6 @@ export const execute = async function (
       } else {
         const limit = this.getNodeParameter('limit', i, 50) as number;
         queryParams.max_results = limit;
-
-        // DEBUG: Log detalhado dos parâmetros
-        console.log('DEBUG getTransactions - Query Params:', JSON.stringify(queryParams, null, 2));
 
         const response = await hotmartApiRequestTyped<TransactionListResponse>(
           this,
