@@ -12,6 +12,158 @@ import { getAllItems } from '../../helpers/pagination';
 import { convertToTimestamp } from '../../helpers/dateUtils';
 
 export const description: INodeProperties[] = [
+  // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // 1. PRODUTO - 3 níveis
+  {
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar comissões de todos os produtos (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as comissões por produto?',
+    hint: 'Veja comissões de produtos específicos ou análise geral',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'productId',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o produto para analisar comissões',
+    placeholder: 'Escolha um produto...',
+    hint: 'Veja comissões de um produto específico',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'productIdManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'prod_1234567890',
+    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    hint: 'Use o ID exato como aparece na Hotmart',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+        productFilterMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
+      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+    },
+  },
+  
+  // 2. STATUS DA TRANSAÇÃO - 3 níveis
+  {
+    displayName: 'Filtrar por Status da Transação',
+    name: 'transactionStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Comissões com qualquer status de transação (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por status da transação?',
+    hint: 'Comissões podem variar conforme status da venda',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação',
+    name: 'transactionStatus',
+    type: 'options',
+    options: transactionStatusOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status da transação para filtrar',
+    placeholder: 'Escolha um status...',
+    hint: 'Status da venda que gerou a comissão',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+        transactionStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação Manual',
+    name: 'transactionStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'APPROVED',
+    description: 'Código do status da transação em maiúsculas',
+    hint: 'Exemplos: APPROVED, COMPLETE, CANCELLED, REFUNDED',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+        transactionStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
+    },
+  },
+  
+  // === CAMPOS DE CONFIGURAÇÃO ===
+  
   {
     ...returnAllOption,
     displayOptions: {
@@ -73,18 +225,6 @@ export const description: INodeProperties[] = [
     options: [
       /* 1 */
       {
-        displayName: 'ID do Produto',
-        name: 'productId',
-        type: 'options',
-        default: '',
-        description: 'Filtrar comissões por produto específico. Exemplo: prod_1234567890',
-        hint: 'Veja comissões de um produto específico',
-        typeOptions: {
-          loadOptionsMethod: 'getProducts',
-        },
-      },
-      /* 2 */
-      {
         displayName: 'Data Inicial',
         name: 'startDate',
         type: 'dateTime',
@@ -121,16 +261,6 @@ export const description: INodeProperties[] = [
         description: 'Seu papel na venda que gerou a comissão',
         hint: 'PRODUCER = Produtor, AFFILIATE = Afiliado, CO_PRODUCER = Co-produtor',
       },
-      /* 6 */
-      {
-        displayName: 'Status da Transação',
-        name: 'transactionStatus',
-        type: 'options',
-        options: transactionStatusOptions,
-        default: '',
-        description: 'Status da venda que gerou a comissão',
-        hint: 'Comissões podem variar conforme status da venda',
-      },
     ],
   },
 ];
@@ -148,9 +278,31 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
+      
+      // Processar campos com padrão 3 níveis
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
+      let productId: string | undefined;
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('productId', i) as string;
+      } else if (productFilterMode === 'manual') {
+        productId = this.getNodeParameter('productIdManual', i) as string;
+        if (productId && !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
+          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
+        }
+      }
+      
+      const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
+      let transactionStatus: string | undefined;
+      if (transactionStatusMode === 'list') {
+        transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
+      } else if (transactionStatusMode === 'manual') {
+        transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
+        if (transactionStatus && !/^[A-Z_]+$/.test(transactionStatus)) {
+          throw new Error(`Status da transação inválido: "${transactionStatus}". Use apenas letras maiúsculas e underscore`);
+        }
+      }
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
-        productId?: string;
-        transactionStatus?: string;
         startDate?: string;
         endDate?: string;
         transaction?: string;
@@ -159,11 +311,11 @@ export const execute = async function (
 
       const queryParams: SalesQueryParams = {};
 
-      if (filters.productId) {
-        queryParams.product_id = filters.productId;
+      if (productId && productId.trim()) {
+        queryParams.product_id = productId.trim();
       }
-      if (filters.transactionStatus) {
-        queryParams.transaction_status = filters.transactionStatus;
+      if (transactionStatus && transactionStatus.trim()) {
+        queryParams.transaction_status = transactionStatus.trim();
       }
       if (filters.startDate) {
         queryParams.start_date = convertToTimestamp(filters.startDate);

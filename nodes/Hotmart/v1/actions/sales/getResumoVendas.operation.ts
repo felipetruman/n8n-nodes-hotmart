@@ -12,6 +12,231 @@ import { convertToTimestamp } from '../../helpers/dateUtils';
 import { getAllItems } from '../../helpers/pagination';
 
 export const description: INodeProperties[] = [
+  // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // 1. PRODUTO - 3 níveis
+  {
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar resumo de vendas de todos os produtos (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar o resumo de vendas por produto?',
+    hint: 'Dica: "Todos os Produtos" fornece uma visão geral do negócio',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'productId',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o produto para analisar as vendas',
+    placeholder: 'Escolha um produto...',
+    hint: 'Analise performance de produtos individuais',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'productIdManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'prod_1234567890',
+    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    hint: 'Use o ID exato como aparece na Hotmart',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        productFilterMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
+      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+    },
+  },
+  
+  // 2. TIPO DE PAGAMENTO - 3 níveis
+  {
+    displayName: 'Filtrar por Tipo de Pagamento',
+    name: 'paymentTypeMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Tipos',
+        value: 'all',
+        description: 'Resumo de vendas com qualquer forma de pagamento (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um tipo de pagamento específico',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do tipo de pagamento',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por tipo de pagamento?',
+    hint: 'Compare conversão entre cartão, boleto e PIX',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Pagamento',
+    name: 'paymentType',
+    type: 'options',
+    options: paymentTypeOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o tipo de pagamento para filtrar',
+    placeholder: 'Escolha um tipo...',
+    hint: 'Métricas segmentadas por forma de pagamento',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        paymentTypeMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Código do Tipo de Pagamento',
+    name: 'paymentTypeManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'CREDIT_CARD',
+    description: 'Código do tipo de pagamento em maiúsculas',
+    hint: 'Exemplos: CREDIT_CARD, BILLET, PIX, PAYPAL',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        paymentTypeMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD)',
+    },
+  },
+  
+  // 3. STATUS DA TRANSAÇÃO - 3 níveis
+  {
+    displayName: 'Filtrar por Status da Transação',
+    name: 'transactionStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Resumo com qualquer status de transação (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por status da transação?',
+    hint: 'Analise taxa de cancelamento e aprovação',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação',
+    name: 'transactionStatus',
+    type: 'options',
+    options: transactionStatusOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status da transação para filtrar',
+    placeholder: 'Escolha um status...',
+    hint: 'Métricas por status de venda',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        transactionStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação Manual',
+    name: 'transactionStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'APPROVED',
+    description: 'Código do status da transação em maiúsculas',
+    hint: 'Exemplos: APPROVED, COMPLETE, CANCELLED, REFUNDED',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        transactionStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
+    },
+  },
+  
+  // === CAMPOS DE CONFIGURAÇÃO ===
+  
   {
     ...returnAllOption,
     displayOptions: {
@@ -71,19 +296,7 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      // 1. ID do Produto
-      {
-        displayName: 'ID do Produto',
-        name: 'productId',
-        type: 'options',
-        default: '',
-        description: 'Resumo de vendas por produto específico. Exemplo: prod_1234567890',
-        hint: 'Analise performance de produtos individuais',
-        typeOptions: {
-          loadOptionsMethod: 'getProducts',
-        },
-      },
-      // 2. Data Inicial
+      // 1. Data Inicial
       {
         displayName: 'Data Inicial',
         name: 'startDate',
@@ -121,17 +334,7 @@ export const description: INodeProperties[] = [
         hint: 'Acompanhe performance individual de parceiros',
         placeholder: 'Nome do Afiliado',
       },
-      // 6. Tipo de Pagamento
-      {
-        displayName: 'Tipo de Pagamento',
-        name: 'paymentType',
-        type: 'options',
-        options: paymentTypeOptions,
-        default: '',
-        description: 'Métricas segmentadas por forma de pagamento',
-        hint: 'Compare conversão entre cartão, boleto e PIX',
-      },
-      // 7. Código da Oferta
+      // 6. Código da Oferta
       {
         displayName: 'Código da Oferta',
         name: 'offerCode',
@@ -151,16 +354,6 @@ export const description: INodeProperties[] = [
         hint: 'Dados consolidados de uma venda',
         placeholder: 'HP12345678901234',
       },
-      // 9. Status da Transação
-      {
-        displayName: 'Status da Transação',
-        name: 'transactionStatus',
-        type: 'options',
-        options: transactionStatusOptions,
-        default: '',
-        description: 'Métricas por status de venda',
-        hint: 'Analise taxa de cancelamento e aprovação',
-      },
     ],
   },
 ];
@@ -178,25 +371,60 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
+      
+      // Processar campos com padrão 3 níveis
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
+      let productId: string | undefined;
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('productId', i) as string;
+      } else if (productFilterMode === 'manual') {
+        productId = this.getNodeParameter('productIdManual', i) as string;
+        if (productId && !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
+          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
+        }
+      }
+      
+      const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
+      let paymentType: string | undefined;
+      if (paymentTypeMode === 'list') {
+        paymentType = this.getNodeParameter('paymentType', i) as string;
+      } else if (paymentTypeMode === 'manual') {
+        paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
+        if (paymentType && !/^[A-Z_]+$/.test(paymentType)) {
+          throw new Error(`Tipo de pagamento inválido: "${paymentType}". Use apenas letras maiúsculas e underscore`);
+        }
+      }
+      
+      const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
+      let transactionStatus: string | undefined;
+      if (transactionStatusMode === 'list') {
+        transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
+      } else if (transactionStatusMode === 'manual') {
+        transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
+        if (transactionStatus && !/^[A-Z_]+$/.test(transactionStatus)) {
+          throw new Error(`Status da transação inválido: "${transactionStatus}". Use apenas letras maiúsculas e underscore`);
+        }
+      }
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
-        productId?: string;
-        transactionStatus?: string;
         startDate?: string;
         endDate?: string;
         transaction?: string;
         salesSource?: string;
         affiliateName?: string;
-        paymentType?: string;
         offerCode?: string;
       };
 
       const queryParams: SalesQueryParams = {};
 
-      if (filters.productId) {
-        queryParams.product_id = filters.productId;
+      if (productId && productId.trim()) {
+        queryParams.product_id = productId.trim();
       }
-      if (filters.transactionStatus) {
-        queryParams.transaction_status = filters.transactionStatus;
+      if (paymentType && paymentType.trim()) {
+        queryParams.payment_type = paymentType.trim();
+      }
+      if (transactionStatus && transactionStatus.trim()) {
+        queryParams.transaction_status = transactionStatus.trim();
       }
       if (filters.startDate) {
         queryParams.start_date = convertToTimestamp(filters.startDate);
@@ -212,9 +440,6 @@ export const execute = async function (
       }
       if (filters.affiliateName) {
         queryParams.affiliate_name = filters.affiliateName;
-      }
-      if (filters.paymentType) {
-        queryParams.payment_type = filters.paymentType;
       }
       if (filters.offerCode) {
         queryParams.offer_code = filters.offerCode;
