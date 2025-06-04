@@ -75,16 +75,68 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      // 1. ID do Produto
+      // 1. Filtrar por Produto - Padrão 3 níveis
       {
-        displayName: 'ID do Produto',
+        displayName: 'Filtrar por Produto',
+        name: 'productFilterMode',
+        type: 'options',
+        options: [
+          {
+            name: 'Todos os Produtos',
+            value: 'all',
+            description: 'Buscar vendas de todos os produtos (padrão)',
+          },
+          {
+            name: 'Selecionar da Lista',
+            value: 'list',
+            description: 'Escolher um produto específico da lista',
+          },
+          {
+            name: 'Inserir ID do Produto',
+            value: 'manual',
+            description: 'Digitar manualmente o ID do produto',
+          },
+        ],
+        default: 'all',
+        noDataExpression: false,
+        description: 'Como você deseja filtrar as vendas por produto?',
+        hint: 'Dica: "Todos os Produtos" é mais rápido para análises gerais',
+      },
+      {
+        displayName: 'Produto',
         name: 'productId',
         type: 'options',
-        default: '',
-        description: 'Filtrar vendas por produto específico. Exemplo: prod_1234567890',
-        hint: 'Selecione um produto da lista ou digite o ID manualmente',
         typeOptions: {
           loadOptionsMethod: 'getProducts',
+        },
+        default: '',
+        noDataExpression: false,
+        description: 'Selecione o produto para filtrar as vendas. IMPORTANTE: O valor enviado será o ID numérico do produto.',
+        placeholder: 'Digite para buscar...',
+        hint: 'AI AGENTS: Este campo retorna o ID numérico (value) do produto, não o nome (name).',
+        displayOptions: {
+          show: {
+            productFilterMode: ['list'],
+          },
+        },
+      },
+      {
+        displayName: 'ID do Produto',
+        name: 'productIdManual',
+        type: 'string',
+        default: '',
+        noDataExpression: false,
+        placeholder: '1234567',
+        description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
+        hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
+        displayOptions: {
+          show: {
+            productFilterMode: ['manual'],
+          },
+        },
+        typeOptions: {
+          validationRegex: '^[0-9]+$',
+          validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
         },
       },
       // 2. Período Pré-definido
@@ -220,7 +272,9 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       const filters = this.getNodeParameter('filters', i, {}) as {
+        productFilterMode?: string;
         productId?: string;
+        productIdManual?: string;
         transactionStatus?: string;
         startDate?: string;
         endDate?: string;
@@ -232,6 +286,29 @@ export const execute = async function (
         offerCode?: string;
         commissionAs?: string;
       };
+
+      // Processar filtro de produto com padrão 3 níveis
+      let productIdToUse: string | undefined;
+      if (filters.productFilterMode === 'list' && filters.productId) {
+        productIdToUse = filters.productId;
+      } else if (filters.productFilterMode === 'manual' && filters.productIdManual) {
+        productIdToUse = filters.productIdManual;
+        // Validação adicional para ID manual
+        if (!/^\d+$/.test(productIdToUse)) {
+          throw new Error(`ID do produto inválido: "${productIdToUse}". Deve conter apenas números.`);
+        }
+      }
+      // Se productFilterMode === 'all' ou undefined, productIdToUse fica undefined
+
+      // Criar objeto de filtros limpo, substituindo productId pelo valor correto
+      const cleanFilters = { ...filters };
+      delete cleanFilters.productFilterMode;
+      delete cleanFilters.productId;
+      delete cleanFilters.productIdManual;
+      
+      if (productIdToUse) {
+        cleanFilters.productId = productIdToUse;
+      }
 
       // Mapeamento de campos e campos de data
       const fieldMapping = {
@@ -250,7 +327,7 @@ export const execute = async function (
       const dateFields = ['startDate', 'endDate'];
 
       // Usar buildQueryParams para construir os parâmetros
-      const queryParams = buildQueryParams(filters, fieldMapping, dateFields) as SalesQueryParams;
+      const queryParams = buildQueryParams(cleanFilters, fieldMapping, dateFields) as SalesQueryParams;
 
       // Campo que não precisa de mapeamento
       if (filters.transaction) {
