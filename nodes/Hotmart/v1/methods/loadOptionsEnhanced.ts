@@ -538,7 +538,7 @@ export async function getPurchaseStatuses(
       },
       { 
         name: 'Em Análise', 
-        value: 'UNDER_ANALISYS',
+        value: 'UNDER_ANALYSIS',
         description: 'Compra está em análise antifraude' 
       },
       { 

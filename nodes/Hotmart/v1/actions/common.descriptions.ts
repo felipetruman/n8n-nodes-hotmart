@@ -180,7 +180,7 @@ export const transactionStatusOptions = [
   },
   {
     name: 'Em Análise',
-    value: 'UNDER_ANALISYS',
+    value: 'UNDER_ANALYSIS',
     description: 'Transação em análise pelo sistema antifraude',
   },
   {
