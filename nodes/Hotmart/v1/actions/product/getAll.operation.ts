@@ -10,6 +10,18 @@ import {
 } from '../common.descriptions';
 import { buildQueryParams } from '../../helpers/queryBuilder';
 
+// Mapeamento de status para português
+const statusMap: Record<string, string> = {
+  'ACTIVE': 'Ativo',
+  'CHANGES_PENDING_ON_PRODUCT': 'Alterações Pendentes',
+  'DELETED': 'Excluído',
+  'DRAFT': 'Rascunho',
+  'IN_REVIEW': 'Em Análise',
+  'NOT_APPROVED': 'Não Aprovado',
+  'PAUSED': 'Pausado',
+  'PUBLISHED': 'Publicado'
+};
+
 type ProductListResponse = { items: ProductItem[]; page_info?: { next_page_token?: string } };
 
 export const description: INodeProperties[] = [
@@ -392,12 +404,16 @@ export const execute = async function (
 
         this.logger.debug(`\n[Paginação manual] Total de itens: ${allItems.length}`);
 
-        // Formatar produtos para mostrar ID primeiro
-        const formattedItems = allItems.map(item => ({
-          ...item,
-          name: `${item.id} - ${item.name}`,
-          original_name: item.name
-        }));
+        // Formatar produtos para mostrar ID primeiro e status
+        const formattedItems = allItems.map(item => {
+          const statusLabel = statusMap[item.status] || item.status;
+          return {
+            ...item,
+            name: `${item.id} - ${item.name} (${statusLabel})`,
+            original_name: item.name,
+            status_label: statusLabel
+          };
+        });
 
         // Correção: Passando o array diretamente, como no getAll.operation.ts que funciona
         const executionData = this.helpers.constructExecutionMetaData(
@@ -424,12 +440,16 @@ export const execute = async function (
         // Processar resultados para o caso onde returnAll=false
         const items = response.items || [];
         
-        // Formatar produtos para mostrar ID primeiro
-        const formattedItems = items.map(item => ({
-          ...item,
-          name: `${item.id} - ${item.name}`,
-          original_name: item.name
-        }));
+        // Formatar produtos para mostrar ID primeiro e status
+        const formattedItems = items.map(item => {
+          const statusLabel = statusMap[item.status] || item.status;
+          return {
+            ...item,
+            name: `${item.id} - ${item.name} (${statusLabel})`,
+            original_name: item.name,
+            status_label: statusLabel
+          };
+        });
         
         const executionData = this.helpers.constructExecutionMetaData(
           this.helpers.returnJsonArray(formattedItems),

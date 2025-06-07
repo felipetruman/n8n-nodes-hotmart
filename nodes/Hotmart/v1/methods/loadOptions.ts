@@ -1,5 +1,17 @@
 import type { ILoadOptionsFunctions, INodePropertyOptions } from 'n8n-workflow';
 
+// Mapeamento de status para português
+const statusMap: Record<string, string> = {
+  'ACTIVE': 'Ativo',
+  'CHANGES_PENDING_ON_PRODUCT': 'Alterações Pendentes',
+  'DELETED': 'Excluído',
+  'DRAFT': 'Rascunho',
+  'IN_REVIEW': 'Em Análise',
+  'NOT_APPROVED': 'Não Aprovado',
+  'PAUSED': 'Pausado',
+  'PUBLISHED': 'Publicado'
+};
+
 // Importar as novas funções do loadOptionsEnhanced
 export {
   getSubscriptionStatuses,
@@ -34,8 +46,9 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
 
     if (response && response.items && Array.isArray(response.items)) {
       for (const product of response.items) {
+        const statusLabel = statusMap[product.status] || product.status || 'Status Desconhecido';
         returnData.push({
-          name: `${product.id} - ${product.name}`,
+          name: `${product.id} - ${product.name} (${statusLabel})`,
           value: product.id,
         });
       }
@@ -72,8 +85,9 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
       for (const product of response.items) {
         // Filtrar apenas produtos de assinatura
         if (product.is_subscription === true) {
+          const statusLabel = statusMap[product.status] || product.status || 'Status Desconhecido';
           returnData.push({
-            name: `${product.id} - ${product.name}`,
+            name: `${product.id} - ${product.name} (${statusLabel})`,
             value: product.id,
           });
         }
@@ -147,8 +161,9 @@ export async function getEventProducts(
 
     if (response && response.items && Array.isArray(response.items)) {
       for (const product of response.items) {
+        const statusLabel = statusMap[product.status] || product.status || 'Status Desconhecido';
         returnData.push({
-          name: `${product.id} - ${product.name}`,
+          name: `${product.id} - ${product.name} (${statusLabel})`,
           value: product.id,
         });
       }
