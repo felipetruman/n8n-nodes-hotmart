@@ -39,7 +39,7 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/product/prod_1234567890/coupon/DESCONTO10'
+      '/products/api/v1/coupon/DESCONTO10'
     );
 
     expect(result[0]).toHaveLength(1);
@@ -64,7 +64,7 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/product/prod_1234567890/coupon/12345'
+      '/products/api/v1/coupon/12345'
     );
   });
 
@@ -150,7 +150,7 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/product/prod_1234567890/coupon/DESC-50%'
+      '/products/api/v1/coupon/DESC-50%'
     );
   });
 
@@ -199,7 +199,7 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/product/prod_1234567890/coupon/EMPTY_RESPONSE'
+      '/products/api/v1/coupon/EMPTY_RESPONSE'
     );
     
     // Deve retornar objeto vazio quando response é null

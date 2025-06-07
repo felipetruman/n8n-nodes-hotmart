@@ -51,6 +51,12 @@ exports[`subscription/getAll Structure Tests Field Structure Validation should m
     "type": "multiOptions",
   },
   {
+    "hasOptions": undefined,
+    "name": "statusManual",
+    "required": false,
+    "type": "string",
+  },
+  {
     "hasOptions": 12,
     "name": "filters",
     "required": false,

@@ -165,14 +165,14 @@ export const description: INodeProperties[] = [
   {
     displayName: 'Status da Assinatura',
     name: 'status',
-    type: 'options',
+    type: 'multiOptions',
     typeOptions: {
       loadOptionsMethod: 'getSubscriptionStatuses',
     },
-    default: '',
+    default: [],
     noDataExpression: false,
-    description: 'Selecione o status da assinatura para filtrar. NOTA: A API de transações aceita apenas UM status por vez',
-    placeholder: 'Escolha um status',
+    description: 'Selecione um ou mais status da assinatura para filtrar',
+    placeholder: 'Escolha os status',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -180,7 +180,7 @@ export const description: INodeProperties[] = [
         statusMode: ['list'],
       },
     },
-    hint: 'Diferente de outras operações, transações aceita apenas um status por vez',
+    hint: 'Múltipla seleção permitida: ACTIVE, DELAYED, CANCELLED_BY_CUSTOMER, etc.',
   },
   {
     displayName: 'Status da Assinatura',
@@ -676,12 +676,15 @@ export const execute = async function (
       let status: string | undefined;
       
       if (statusMode === 'list') {
-        status = this.getNodeParameter('status', i) as string;
+        const statusArray = this.getNodeParameter('status', i, []) as string[];
+        if (statusArray.length > 0) {
+          status = statusArray.join(',');
+        }
       } else if (statusMode === 'manual') {
         status = this.getNodeParameter('statusManual', i) as string;
         // Validação adicional para status manual
-        if (status && !/^[A-Z_]+$/.test(status)) {
-          throw new Error(`Status inválido: "${status}". Use apenas letras maiúsculas e underscore (ex: ACTIVE, CANCELLED_BY_CUSTOMER).`);
+        if (status && !/^[A-Z_,\s]+$/.test(status)) {
+          throw new Error(`Status inválido: "${status}". Use apenas letras maiúsculas, underscore e vírgulas (ex: ACTIVE,CANCELLED_BY_CUSTOMER).`);
         }
       }
       

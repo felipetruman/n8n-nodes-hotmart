@@ -16,6 +16,24 @@ exports[`club/getPages Structure Tests Field Structure Validation should match f
   },
   {
     "hasOptions": undefined,
+    "name": "productFilterMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "product_id",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "product_idManual",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
     "name": "module_id",
     "required": true,
     "type": "string",

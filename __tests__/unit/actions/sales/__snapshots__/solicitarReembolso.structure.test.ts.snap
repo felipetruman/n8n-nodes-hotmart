@@ -16,12 +16,6 @@ exports[`sales/solicitarReembolso Structure Tests Field Structure Validation sho
   },
   {
     "hasOptions": undefined,
-    "name": "refundReason",
-    "required": false,
-    "type": "options",
-  },
-  {
-    "hasOptions": undefined,
     "name": "confirmRefund",
     "required": false,
     "type": "boolean",

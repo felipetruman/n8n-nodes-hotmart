@@ -27,7 +27,13 @@ exports[`negotiate/generateNegotiation Structure Tests Field Structure Validatio
     "type": "options",
   },
   {
-    "hasOptions": 2,
+    "hasOptions": undefined,
+    "name": "document",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": 1,
     "name": "additionalOptions",
     "required": false,
     "type": "collection",

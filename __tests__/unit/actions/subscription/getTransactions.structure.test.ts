@@ -75,11 +75,11 @@ describe('getTransactions Structure Tests', () => {
       
       expect(statusModeField).toBeDefined();
       expect(statusModeField?.type).toBe('options');
-      expect(statusModeField?.options).toHaveLength(2);
+      expect(statusModeField?.options).toHaveLength(3);
       
       expect(statusField).toBeDefined();
-      expect(statusField?.type).toBe('options'); // Não multiOptions para transações!
-      expect(statusField?.displayOptions?.show?.statusMode).toEqual(['specific']);
+      expect(statusField?.type).toBe('multiOptions'); // Agora suporta múltipla seleção!
+      expect(statusField?.displayOptions?.show?.statusMode).toEqual(['list']);
     });
 
     it('should not have subscription_status field inside filters collection', () => {
@@ -159,18 +159,14 @@ describe('getTransactions Structure Tests', () => {
 
   describe('API Compatibility', () => {
     it('should have filters collection with correct field names matching API', () => {
-      const filtersField = description.find((f: any) => f.name === 'filters' && f.type === 'collection');
+      const filtersField = description.find((f: any) => f.name === 'additionalFilters' && f.type === 'collection');
       const apiFieldNames = [
         'transaction',
         'subscriber_name',
         'subscriber_email',
-        'billing_type',
-        'recurrency_status',
-        'purchase_status',
         'transaction_date',
         'end_transaction_date',
         'offer_code',
-        'purchase_payment_type',
         'subscriber_code'
       ];
       

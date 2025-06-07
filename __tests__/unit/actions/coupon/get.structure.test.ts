@@ -45,8 +45,8 @@ describe('coupon/get Structure Tests', () => {
       
       if (productModeField) {
         expect(productModeField.type).toBe('options');
-        expect(productModeField?.options || []).toHaveLength(3);
-        expect((productModeField?.options || []).map((o: any) => o.value)).toEqual(['all', 'list', 'manual']);
+        expect(productModeField?.options || []).toHaveLength(2);
+        expect((productModeField?.options || []).map((o: any) => o.value)).toEqual(['list', 'manual']);
       }
     });
 
