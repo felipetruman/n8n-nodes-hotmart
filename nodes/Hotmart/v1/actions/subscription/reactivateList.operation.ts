@@ -49,6 +49,7 @@ export const description: INodeProperties[] = [
     name: 'notice',
     type: 'notice',
     default: '',
+    description: '🔄 REATIVAÇÃO EM MASSA: A resposta incluirá:\n• success_subscriptions: Lista de assinaturas reativadas com sucesso\n• fail_subscriptions: Lista de assinaturas que falharam (com motivo)\n\nVerifique ambas as listas no resultado!',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -57,7 +58,6 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       noticeType: 'warning',
-      noticeContent: '🔄 REATIVAÇÃO EM MASSA: A resposta incluirá:\n• success_subscriptions: Lista de assinaturas reativadas com sucesso\n• fail_subscriptions: Lista de assinaturas que falharam (com motivo)\n\nVerifique ambas as listas no resultado!',
     },
   },
 ];

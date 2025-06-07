@@ -14,6 +14,9 @@ export const description: INodeProperties[] = [
         operation: ['getModules'],
       },
     },
+    typeOptions: {
+      noticeType: 'info',
+    },
   },
   {
     displayName: 'Subdomínio',
@@ -56,6 +59,9 @@ export const description: INodeProperties[] = [
         resource: ['club'],
         operation: ['getModules'],
       },
+    },
+    typeOptions: {
+      noticeType: 'info',
     },
   },
 ];

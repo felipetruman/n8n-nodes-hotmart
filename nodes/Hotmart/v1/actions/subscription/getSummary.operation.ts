@@ -179,6 +179,7 @@ export const description: INodeProperties[] = [
     name: 'summaryInfo',
     type: 'notice',
     default: '',
+    description: 'O sumário inclui:\n• Total de assinaturas por status\n• Agrupamento por produto e plano\n• Estatísticas de cancelamento\n• Métricas de receita recorrente\n• Dados agregados para análise',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -187,7 +188,6 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       noticeType: 'info',
-      noticeContent: 'O sumário inclui:\n• Total de assinaturas por status\n• Agrupamento por produto e plano\n• Estatísticas de cancelamento\n• Métricas de receita recorrente\n• Dados agregados para análise',
     },
   },
 ];

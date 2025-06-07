@@ -45,6 +45,7 @@ export const description: INodeProperties[] = [
     name: 'info',
     type: 'notice',
     default: '',
+    description: 'A mudança do dia de cobrança entrará em vigor no próximo ciclo de faturamento. O cliente será notificado automaticamente sobre a alteração.',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -53,7 +54,6 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       noticeType: 'info',
-      noticeContent: 'A mudança do dia de cobrança entrará em vigor no próximo ciclo de faturamento. O cliente será notificado automaticamente sobre a alteração.',
     },
   },
 ];

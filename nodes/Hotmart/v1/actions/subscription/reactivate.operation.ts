@@ -46,6 +46,7 @@ export const description: INodeProperties[] = [
     name: 'successInfo',
     type: 'notice',
     default: '',
+    description: 'Ao reativar com sucesso:\n• Status muda para ACTIVE\n• Cliente recupera acesso imediato\n• Novo ciclo de cobrança é estabelecido\n• Email de confirmação é enviado automaticamente',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -54,7 +55,6 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       noticeType: 'success',
-      noticeContent: 'Ao reativar com sucesso:\n• Status muda para ACTIVE\n• Cliente recupera acesso imediato\n• Novo ciclo de cobrança é estabelecido\n• Email de confirmação é enviado automaticamente',
     },
   },
 ];

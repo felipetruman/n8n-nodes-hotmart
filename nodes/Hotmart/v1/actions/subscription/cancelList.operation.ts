@@ -55,9 +55,9 @@ export const description: INodeProperties[] = [
         operation: ['cancelList'],
       },
     },
+    description: '🚨 OPERAÇÃO EM MASSA: Esta ação cancelará MÚLTIPLAS assinaturas de forma IRREVERSÍVEL. Os clientes perderão acesso ao conteúdo ao final do período pago. A resposta incluirá listas de sucesso e falha.',
     typeOptions: {
       noticeType: 'danger',
-      noticeContent: '🚨 OPERAÇÃO EM MASSA: Esta ação cancelará MÚLTIPLAS assinaturas de forma IRREVERSÍVEL. Os clientes perderão acesso ao conteúdo ao final do período pago. A resposta incluirá listas de sucesso e falha.',
     },
   },
 ];

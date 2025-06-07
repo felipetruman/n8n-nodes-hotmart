@@ -72,9 +72,9 @@ export const description: INodeProperties[] = [
         operation: ['cancel'],
       },
     },
+    description: 'Esta operação é irreversível. A assinatura será cancelada imediatamente e o cliente perderá acesso ao conteúdo ao final do período pago.',
     typeOptions: {
       noticeType: 'warning',
-      noticeContent: 'Esta operação é irreversível. A assinatura será cancelada imediatamente e o cliente perderá acesso ao conteúdo ao final do período pago.',
     },
   },
 ];

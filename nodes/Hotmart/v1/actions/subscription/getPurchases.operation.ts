@@ -23,6 +23,7 @@ export const description: INodeProperties[] = [
     name: 'dataInfo',
     type: 'notice',
     default: '',
+    description: 'Esta operação retorna:\n• Código da transação (transaction)\n• Data de aprovação\n• Status do pagamento\n• Valor e moeda\n• Método de pagamento\n• Número da recorrência\n• Status de garantia',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -31,7 +32,6 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       noticeType: 'info',
-      noticeContent: 'Esta operação retorna:\n• Código da transação (transaction)\n• Data de aprovação\n• Status do pagamento\n• Valor e moeda\n• Método de pagamento\n• Número da recorrência\n• Status de garantia',
     },
   },
 ];
