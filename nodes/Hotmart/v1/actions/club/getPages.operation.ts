@@ -36,6 +36,70 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar páginas de todos os produtos',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    description: 'Como você deseja filtrar por produto',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getPages'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'product_id',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    required: true,
+    default: '',
+    description: 'Selecione o produto para listar as páginas',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getPages'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'product_idManual',
+    type: 'string',
+    required: true,
+    default: '',
+    placeholder: 'prod_1234567890',
+    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getPages'],
+        productFilterMode: ['manual'],
+      },
+    },
+  },
+  {
     displayName: 'ID do Módulo',
     name: 'module_id',
     type: 'string',
@@ -83,10 +147,19 @@ export const execute = async function (
         throw new Error('Subdomínio é obrigatório');
       }
       const moduleId = this.getNodeParameter('module_id', i) as string;
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
 
-      const qs: { subdomain: string } = {
+      const qs: { subdomain: string; product_id?: string } = {
         subdomain: subdomain,
       };
+      
+      // Adicionar product_id se não for "all"
+      if (productFilterMode !== 'all') {
+        const productId = productFilterMode === 'list' 
+          ? this.getNodeParameter('product_id', i) as string
+          : this.getNodeParameter('product_idManual', i) as string;
+        qs.product_id = productId;
+      }
 
       // Usando a API v2 conforme solicitado
       const response = await hotmartApiRequest.call(
