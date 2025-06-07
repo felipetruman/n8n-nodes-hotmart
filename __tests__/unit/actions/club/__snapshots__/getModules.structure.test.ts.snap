@@ -4,12 +4,6 @@ exports[`club/getModules Structure Tests Field Structure Validation should match
 [
   {
     "hasOptions": undefined,
-    "name": "notice",
-    "required": false,
-    "type": "notice",
-  },
-  {
-    "hasOptions": undefined,
     "name": "subdomain",
     "required": true,
     "type": "string",
@@ -19,12 +13,6 @@ exports[`club/getModules Structure Tests Field Structure Validation should match
     "name": "is_extra",
     "required": false,
     "type": "boolean",
-  },
-  {
-    "hasOptions": undefined,
-    "name": "info",
-    "required": false,
-    "type": "notice",
   },
 ]
 `;

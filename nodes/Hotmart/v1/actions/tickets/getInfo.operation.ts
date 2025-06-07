@@ -2,23 +2,6 @@ import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObjec
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
-  {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description:
-      'Esta operação retorna informações detalhadas sobre um evento específico, incluindo dados de organização, localização, datas, lotes de ingressos disponíveis, preços e capacidade. Ideal para exibir detalhes do evento antes da compra ou para integrações com sistemas de gestão de eventos.',
-    displayOptions: {
-      show: {
-        resource: ['tickets'],
-        operation: ['getInfo'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   
   // EVENTO - 3 níveis (sem "Todos" pois é obrigatório)

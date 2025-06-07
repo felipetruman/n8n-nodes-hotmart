@@ -8,11 +8,5 @@ exports[`subscription/getPurchases Structure Tests Field Structure Validation sh
     "required": true,
     "type": "string",
   },
-  {
-    "hasOptions": undefined,
-    "name": "dataInfo",
-    "required": false,
-    "type": "notice",
-  },
 ]
 `;

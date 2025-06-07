@@ -626,22 +626,6 @@ export const description: INodeProperties[] = [
       },
     ],
   },
-  {
-    displayName: 'Informações Retornadas',
-    name: 'transactionInfo',
-    type: 'notice',
-    default: '',
-    description: 'Cada transação inclui:\n• Código da transação e assinante\n• Detalhes do pagamento (valor, método, status)\n• Informações da recorrência\n• Dados do produto e plano\n• Timestamps de criação e processamento\n• Status de reembolso e garantia',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getTransactions'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
 ];
 
 export const execute = async function (

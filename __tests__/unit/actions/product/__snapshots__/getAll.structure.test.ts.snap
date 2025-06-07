@@ -4,12 +4,6 @@ exports[`product/getAll Structure Tests Field Structure Validation should match 
 [
   {
     "hasOptions": undefined,
-    "name": "notice",
-    "required": false,
-    "type": "notice",
-  },
-  {
-    "hasOptions": undefined,
     "name": "returnAll",
     "required": false,
     "type": "boolean",

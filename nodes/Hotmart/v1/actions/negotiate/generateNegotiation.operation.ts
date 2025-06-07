@@ -5,22 +5,6 @@ import { ERROR_MESSAGES } from '../../constants/errors';
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Aviso Importante',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: '⚠️ Esta operação gera um link de pagamento para negociação de parcelas em atraso. O link gerado tem validade de 30 dias e permite o pagamento de múltiplas parcelas de uma só vez.',
-    displayOptions: {
-      show: {
-        resource: ['negotiate'],
-        operation: ['generateNegotiation'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'warning',
-    },
-  },
-  {
     displayName: 'ID da Assinatura',
     name: 'subscriptionId',
     type: 'string',

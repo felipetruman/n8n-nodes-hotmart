@@ -34,9 +34,9 @@ describe('Subscription - getSummary', () => {
 
 	it('deve buscar resumo de assinaturas com sucesso', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'filters') return {
-				productId: '123',
-			};
+			if (param === 'filters') return {};
+			if (param === 'productMode') return 'manual';
+			if (param === 'productIdManual') return '123';
 			return defaultValue;
 		});
 
@@ -149,9 +149,10 @@ describe('Subscription - getSummary', () => {
 
 	it('deve buscar todos os itens com paginação', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'productMode') return 'manual';
+			if (param === 'productIdManual') return '123';
 			const params: any = {
 				filters: {
-					productId: '123',
 					subscriberCode: 'SUB123',
 					accessionDate: '2024-01-01',
 					endAccessionDate: '2024-12-31',

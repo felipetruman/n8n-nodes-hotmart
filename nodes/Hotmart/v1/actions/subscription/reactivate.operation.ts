@@ -41,22 +41,6 @@ export const description: INodeProperties[] = [
       },
     ],
   },
-  {
-    displayName: 'Resultado da Operação',
-    name: 'successInfo',
-    type: 'notice',
-    default: '',
-    description: 'Ao reativar com sucesso:\n• Status muda para ACTIVE\n• Cliente recupera acesso imediato\n• Novo ciclo de cobrança é estabelecido\n• Email de confirmação é enviado automaticamente',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['reactivate'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'success',
-    },
-  },
 ];
 
 export const execute = async function (

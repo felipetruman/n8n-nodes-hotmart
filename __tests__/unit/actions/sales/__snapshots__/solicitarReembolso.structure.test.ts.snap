@@ -4,12 +4,6 @@ exports[`sales/solicitarReembolso Structure Tests Field Structure Validation sho
 [
   {
     "hasOptions": undefined,
-    "name": "notice",
-    "required": false,
-    "type": "notice",
-  },
-  {
-    "hasOptions": undefined,
     "name": "transaction",
     "required": true,
     "type": "string",

@@ -4,12 +4,6 @@ exports[`club/getPages Structure Tests Field Structure Validation should match f
 [
   {
     "hasOptions": undefined,
-    "name": "notice",
-    "required": false,
-    "type": "notice",
-  },
-  {
-    "hasOptions": undefined,
     "name": "subdomain",
     "required": true,
     "type": "string",
@@ -37,12 +31,6 @@ exports[`club/getPages Structure Tests Field Structure Validation should match f
     "name": "module_id",
     "required": true,
     "type": "string",
-  },
-  {
-    "hasOptions": undefined,
-    "name": "info",
-    "required": false,
-    "type": "notice",
   },
 ]
 `;

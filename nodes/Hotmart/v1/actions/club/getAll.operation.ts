@@ -8,22 +8,6 @@ type ClubListResponse = { items: ClubStudent[]; page_info?: { next_page_token?: 
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação lista todos os alunos cadastrados em sua Área de Membros. Você pode filtrar por e-mail ou obter todos os alunos de uma vez.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getAll'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
-  {
     ...returnAllOption,
     description: 'Se deseja buscar todos os alunos ou limitar os resultados. A API retorna até 500 alunos por página.',
     displayOptions: {
@@ -100,22 +84,6 @@ export const description: INodeProperties[] = [
         description: 'E-mail completo do aluno para busca específica',
       },
     ],
-  },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna informações dos alunos incluindo: ID, nome, email, status de acesso, data de inscrição e progresso geral no curso.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getAll'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
   },
 ];
 

@@ -3,22 +3,6 @@ import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação lista todos os módulos disponíveis em sua Área de Membros. Módulos são as seções principais que organizam o conteúdo do seu curso.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getModules'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
-  {
     displayName: 'Subdomínio',
     name: 'subdomain',
     type: 'string',
@@ -46,22 +30,6 @@ export const description: INodeProperties[] = [
         resource: ['club'],
         operation: ['getModules'],
       },
-    },
-  },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna informações dos módulos incluindo: ID do módulo, nome, descrição, ordem de exibição, quantidade de páginas e se é um módulo extra.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getModules'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
     },
   },
 ];

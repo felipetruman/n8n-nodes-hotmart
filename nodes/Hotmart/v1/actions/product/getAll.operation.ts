@@ -14,22 +14,6 @@ type ProductListResponse = { items: ProductItem[]; page_info?: { next_page_token
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Aviso',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação retorna informações detalhadas sobre os produtos disponíveis na sua conta Hotmart, incluindo dados como nome, preço, status, formato e configurações.',
-    displayOptions: {
-      show: {
-        resource: ['product'],
-        operation: ['getAll'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
-  {
     ...returnAllOption,
     default: false,
     description: 'Se deve retornar todos os produtos disponíveis. Por padrão retorna até 50 produtos.',

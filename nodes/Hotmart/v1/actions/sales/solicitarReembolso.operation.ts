@@ -5,22 +5,6 @@ import { ERROR_MESSAGES } from '../../constants/errors';
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: '⚠️ **ATENÇÃO**: Esta operação é irreversível e processará o reembolso imediatamente. Certifique-se de que realmente deseja reembolsar esta transação antes de continuar.',
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['solicitarReembolso'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'danger',
-    },
-  },
-  {
     displayName: 'Código da Transação',
     name: 'transaction',
     type: 'string',

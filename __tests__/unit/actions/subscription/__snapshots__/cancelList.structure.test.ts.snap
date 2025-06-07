@@ -14,11 +14,5 @@ exports[`subscription/cancelList Structure Tests Field Structure Validation shou
     "required": false,
     "type": "collection",
   },
-  {
-    "hasOptions": undefined,
-    "name": "notice",
-    "required": false,
-    "type": "notice",
-  },
 ]
 `;

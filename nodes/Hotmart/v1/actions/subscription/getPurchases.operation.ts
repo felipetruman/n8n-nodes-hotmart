@@ -18,22 +18,6 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  {
-    displayName: 'Informação sobre os Dados',
-    name: 'dataInfo',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação retorna:\n• Código da transação (transaction)\n• Data de aprovação\n• Status do pagamento\n• Valor e moeda\n• Método de pagamento\n• Número da recorrência\n• Status de garantia',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getPurchases'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
 ];
 
 export const execute = async function (

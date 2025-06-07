@@ -14,11 +14,5 @@ exports[`subscription/changeBillingDate Structure Tests Field Structure Validati
     "required": true,
     "type": "number",
   },
-  {
-    "hasOptions": undefined,
-    "name": "info",
-    "required": false,
-    "type": "notice",
-  },
 ]
 `;

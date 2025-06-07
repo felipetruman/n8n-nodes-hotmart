@@ -4,12 +4,6 @@ exports[`club/getAll Structure Tests Field Structure Validation should match fie
 [
   {
     "hasOptions": undefined,
-    "name": "notice",
-    "required": false,
-    "type": "notice",
-  },
-  {
-    "hasOptions": undefined,
     "name": "returnAll",
     "required": false,
     "type": "boolean",
@@ -37,12 +31,6 @@ exports[`club/getAll Structure Tests Field Structure Validation should match fie
     "name": "filters",
     "required": false,
     "type": "collection",
-  },
-  {
-    "hasOptions": undefined,
-    "name": "info",
-    "required": false,
-    "type": "notice",
   },
 ]
 `;

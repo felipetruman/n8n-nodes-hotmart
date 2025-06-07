@@ -44,22 +44,6 @@ export const description: INodeProperties[] = [
       },
     ],
   },
-  {
-    displayName: 'Aviso Importante',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['cancelList'],
-      },
-    },
-    description: '🚨 OPERAÇÃO EM MASSA: Esta ação cancelará MÚLTIPLAS assinaturas de forma IRREVERSÍVEL. Os clientes perderão acesso ao conteúdo ao final do período pago. A resposta incluirá listas de sucesso e falha.',
-    typeOptions: {
-      noticeType: 'danger',
-    },
-  },
 ];
 
 export const execute = async function (

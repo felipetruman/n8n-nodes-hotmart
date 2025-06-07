@@ -4,12 +4,6 @@ exports[`negotiate/generateNegotiation Structure Tests Field Structure Validatio
 [
   {
     "hasOptions": undefined,
-    "name": "notice",
-    "required": false,
-    "type": "notice",
-  },
-  {
-    "hasOptions": undefined,
     "name": "subscriptionId",
     "required": true,
     "type": "string",

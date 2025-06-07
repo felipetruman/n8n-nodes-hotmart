@@ -8,23 +8,6 @@ type TicketListResponse = { items: TicketParticipant[]; page_info?: { next_page_
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description:
-      'Esta operação retorna a lista completa de participantes/compradores de ingressos para um evento específico. Você pode filtrar por status do ingresso, tipo de check-in, e-mail do participante, entre outros critérios. Ideal para gerenciar a lista de presença e controlar o acesso ao evento.',
-    displayOptions: {
-      show: {
-        resource: ['tickets'],
-        operation: ['getAll'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
-  {
     ...returnAllOption,
     displayOptions: {
       show: {

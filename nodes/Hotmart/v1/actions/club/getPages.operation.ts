@@ -2,22 +2,6 @@ import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObjec
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
-  {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação lista todas as páginas (aulas/conteúdos) dentro de um módulo específico. Páginas são os conteúdos individuais dentro de cada módulo.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getPages'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   
   // SUBDOMÍNIO - Apenas entrada manual (não há endpoint para listar subdomínios)
@@ -116,22 +100,6 @@ export const description: INodeProperties[] = [
         resource: ['club'],
         operation: ['getPages'],
       },
-    },
-  },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna informações das páginas incluindo: ID da página, título, tipo de conteúdo (vídeo, texto, quiz, etc), duração (para vídeos), ordem de exibição e configurações de acesso.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getPages'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
     },
   },
 ];

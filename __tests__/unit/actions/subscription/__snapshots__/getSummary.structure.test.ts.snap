@@ -44,11 +44,5 @@ exports[`subscription/getSummary Structure Tests Field Structure Validation shou
     "required": false,
     "type": "collection",
   },
-  {
-    "hasOptions": undefined,
-    "name": "summaryInfo",
-    "required": false,
-    "type": "notice",
-  },
 ]
 `;

@@ -156,12 +156,5 @@ exports[`getTransactions Structure Tests Field Structure Validation should match
     "required": false,
     "type": "collection",
   },
-  {
-    "conditional": true,
-    "hasOptions": undefined,
-    "name": "transactionInfo",
-    "required": false,
-    "type": "notice",
-  },
 ]
 `;

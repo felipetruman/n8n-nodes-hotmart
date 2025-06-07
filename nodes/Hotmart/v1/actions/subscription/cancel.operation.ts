@@ -61,22 +61,6 @@ export const description: INodeProperties[] = [
       },
     ],
   },
-  {
-    displayName: 'Aviso',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['cancel'],
-      },
-    },
-    description: 'Esta operação é irreversível. A assinatura será cancelada imediatamente e o cliente perderá acesso ao conteúdo ao final do período pago.',
-    typeOptions: {
-      noticeType: 'warning',
-    },
-  },
 ];
 
 export const execute = async function (

@@ -2,22 +2,6 @@ import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObjec
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
-  {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: '⚠️ **Atenção**: Esta ação é irreversível! O cupom será permanentemente excluído e não poderá mais ser usado por seus clientes. Cupons já aplicados em vendas anteriores não serão afetados.',
-    displayOptions: {
-      show: {
-        resource: ['coupon'],
-        operation: ['delete'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'danger',
-    },
-  },
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   
   // 1. PRODUTO - 3 níveis

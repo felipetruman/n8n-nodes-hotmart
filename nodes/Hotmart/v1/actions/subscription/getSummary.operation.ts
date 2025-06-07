@@ -174,22 +174,6 @@ export const description: INodeProperties[] = [
       },
     ],
   },
-  {
-    displayName: 'Dados Retornados',
-    name: 'summaryInfo',
-    type: 'notice',
-    default: '',
-    description: 'O sumário inclui:\n• Total de assinaturas por status\n• Agrupamento por produto e plano\n• Estatísticas de cancelamento\n• Métricas de receita recorrente\n• Dados agregados para análise',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getSummary'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
 ];
 
 export const execute = async function (

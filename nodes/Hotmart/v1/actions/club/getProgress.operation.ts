@@ -3,22 +3,6 @@ import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação retorna o progresso detalhado de um aluno específico em todos os conteúdos da Área de Membros. Ideal para acompanhar o avanço individual dos alunos.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getProgress'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-    },
-  },
-  {
     displayName: 'Subdomínio',
     name: 'subdomain',
     type: 'string',
@@ -48,22 +32,6 @@ export const description: INodeProperties[] = [
         resource: ['club'],
         operation: ['getProgress'],
       },
-    },
-  },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna o progresso do aluno incluindo: ID da lição, status de conclusão (completo/incompleto), porcentagem assistida (para vídeos), data de início, data de conclusão e tempo total assistido.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getProgress'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
     },
   },
 ];
