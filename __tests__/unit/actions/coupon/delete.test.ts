@@ -20,7 +20,10 @@ describe('Coupon - delete', () => {
 
   it('deve deletar cupom com sucesso', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'DESCONTO10';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'DESCONTO10';
       return defaultValue;
     });
 
@@ -36,7 +39,7 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/coupon/DESCONTO10'
+      '/products/api/v1/product/prod_1234567890/coupon/DESCONTO10'
     );
 
     expect(result[0]).toHaveLength(1);
@@ -48,7 +51,10 @@ describe('Coupon - delete', () => {
 
   it('deve deletar cupom por ID', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return '12345';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return '12345';
       return defaultValue;
     });
 
@@ -58,13 +64,16 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/coupon/12345'
+      '/products/api/v1/product/prod_1234567890/coupon/12345'
     );
   });
 
   it('deve tratar erro de cupom não encontrado', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'INEXISTENTE';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'INEXISTENTE';
       return defaultValue;
     });
 
@@ -76,7 +85,10 @@ describe('Coupon - delete', () => {
 
   it('deve tratar erro de cupom já usado', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'USADO10';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'USADO10';
       return defaultValue;
     });
 
@@ -90,7 +102,10 @@ describe('Coupon - delete', () => {
     mockThis.continueOnFail = jest.fn().mockReturnValue(true);
     
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'PROTEGIDO';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'PROTEGIDO';
       return defaultValue;
     });
 
@@ -105,7 +120,10 @@ describe('Coupon - delete', () => {
 
   it('deve processar sem itens de entrada', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'DESCONTO10';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'DESCONTO10';
       return defaultValue;
     });
 
@@ -119,7 +137,10 @@ describe('Coupon - delete', () => {
 
   it('deve lidar com códigos que contêm caracteres especiais', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'DESC-50%';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'DESC-50%';
       return defaultValue;
     });
 
@@ -129,13 +150,16 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/coupon/DESC-50%'
+      '/products/api/v1/product/prod_1234567890/coupon/DESC-50%'
     );
   });
 
   it('deve confirmar operação de exclusão', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'DELETE_ME';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'DELETE_ME';
       return defaultValue;
     });
 
@@ -161,7 +185,10 @@ describe('Coupon - delete', () => {
 
   it('deve lidar com resposta vazia da API', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'coupon_id') return 'EMPTY_RESPONSE';
+      if (param === 'productFilterMode') return 'list';
+      if (param === 'product_id') return 'prod_1234567890';
+      if (param === 'couponFilterMode') return 'manual';
+      if (param === 'coupon_idManual') return 'EMPTY_RESPONSE';
       return defaultValue;
     });
 
@@ -172,7 +199,7 @@ describe('Coupon - delete', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'DELETE',
-      '/products/api/v1/coupon/EMPTY_RESPONSE'
+      '/products/api/v1/product/prod_1234567890/coupon/EMPTY_RESPONSE'
     );
     
     // Deve retornar objeto vazio quando response é null

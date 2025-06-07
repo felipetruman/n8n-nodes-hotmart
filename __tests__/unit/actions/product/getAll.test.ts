@@ -36,9 +36,14 @@ describe('Product - Get All Operation', () => {
 
     it('should fetch products with returnAll=false', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
 
       const mockResponse = {
         items: [
@@ -57,7 +62,7 @@ describe('Product - Get All Operation', () => {
         'GET',
         '/products/api/v1/products',
         {},
-        { max_results: 50 }
+        { max_results: 10 }
       );
 
       expect(result).toEqual([[
@@ -68,11 +73,14 @@ describe('Product - Get All Operation', () => {
 
     it('should apply isEvent filter', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({ 
-          isEvent: true 
-        }) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
 
       mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
 
@@ -91,8 +99,13 @@ describe('Product - Get All Operation', () => {
 
     it('should handle returnAll=true with manual pagination', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce({}); // filters
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return true;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
+          return defaultValue;
+        });
 
       // Simular duas páginas com paginação manual
       const page1 = {
@@ -122,9 +135,14 @@ describe('Product - Get All Operation', () => {
 
     it('should handle errors with continueOnFail=true', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
       mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 
       const error = new Error('API Error');
@@ -142,9 +160,14 @@ describe('Product - Get All Operation', () => {
 
     it('should handle empty response', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
 
       mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
 
@@ -155,8 +178,13 @@ describe('Product - Get All Operation', () => {
 
     it('should handle manual pagination with single page', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce({}); // filters
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return true;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
+          return defaultValue;
+        });
 
       // Simular página única sem next_page_token
       const singlePage = {
@@ -177,8 +205,13 @@ describe('Product - Get All Operation', () => {
 
     it('should handle manual pagination with response without page_info', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce({}); // filters
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return true;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
+          return defaultValue;
+        });
 
       // Simular resposta sem page_info
       const responseWithoutPageInfo = {
@@ -198,12 +231,11 @@ describe('Product - Get All Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
-          if (param === 'filters') return {
-            productSelectionMode: 'manual',
-            idManual: 'prod_manual_123'
-          };
+          if (param === 'productFilterMode') return 'manual';
+          if (param === 'productIdManual') return 'prod_1234567890';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
-          if (param === 'productSelectionMode') return 'manual';
           return defaultValue;
         });
 
@@ -217,7 +249,7 @@ describe('Product - Get All Operation', () => {
         '/products/api/v1/products',
         {},
         expect.objectContaining({
-          id: 'prod_manual_123',
+          id: 'prod_1234567890',
           max_results: 10
         })
       );
@@ -227,12 +259,11 @@ describe('Product - Get All Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
-          if (param === 'filters') return {
-            productSelectionMode: 'dropdown',
-            id: 'prod_dropdown_456'
-          };
+          if (param === 'productFilterMode') return 'list';
+          if (param === 'productId') return 'prod_dropdown_456';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
-          if (param === 'productSelectionMode') return 'dropdown';
           return defaultValue;
         });
 
@@ -252,15 +283,13 @@ describe('Product - Get All Operation', () => {
       );
     });
 
-    it('should delete id when neither manual nor dropdown mode has id', async () => {
+    it('should not send id when productFilterMode is all', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
-          if (param === 'productSelectionMode') return 'all';
-          if (param === 'filters') return {
-            id: 'should_be_deleted',
-            idManual: 'should_also_be_deleted'
-          };
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
           return defaultValue;
         });
@@ -274,15 +303,14 @@ describe('Product - Get All Operation', () => {
         'GET',
         '/products/api/v1/products',
         {},
-        expect.objectContaining({
+        {
           max_results: 10
-        })
+        }
       );
       
-      // Verificar que id e idManual foram removidos
+      // Verificar que id não foi enviado
       const callArgs = mockHotmartApiRequestTyped.mock.calls[0][4];
       expect(callArgs).not.toHaveProperty('id');
-      expect(callArgs).not.toHaveProperty('idManual');
     });
 
     it('should throw error when continueOnFail is false', async () => {
@@ -290,8 +318,9 @@ describe('Product - Get All Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
-          if (param === 'productSelectionMode') return 'all';
-          if (param === 'filters') return {};
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
           return defaultValue;
         });
@@ -307,7 +336,9 @@ describe('Product - Get All Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
-          if (param === 'filters') return {};
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
           return defaultValue;
         });
@@ -326,8 +357,9 @@ describe('Product - Get All Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
-          if (param === 'productSelectionMode') return 'all';
-          if (param === 'filters') return {};
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
           return defaultValue;
         });
@@ -341,6 +373,150 @@ describe('Product - Get All Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       expect(result[0]).toHaveLength(0); // Deve retornar array vazio
+    });
+
+    it('should handle status filter with list mode', async () => {
+      mockThis.getNodeParameter = jest.fn()
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'list';
+          if (param === 'status') return 'ACTIVE';
+          if (param === 'formatMode') return 'all';
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
+
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+      await execute.call(mockThis, testItems);
+
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
+        'GET',
+        '/products/api/v1/products',
+        {},
+        expect.objectContaining({
+          status: 'ACTIVE',
+          max_results: 10
+        })
+      );
+    });
+
+    it('should handle status filter with manual mode', async () => {
+      mockThis.getNodeParameter = jest.fn()
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'manual';
+          if (param === 'statusManual') return 'DRAFT';
+          if (param === 'formatMode') return 'all';
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
+
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+      await execute.call(mockThis, testItems);
+
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
+        'GET',
+        '/products/api/v1/products',
+        {},
+        expect.objectContaining({
+          status: 'DRAFT',
+          max_results: 10
+        })
+      );
+    });
+
+    it('should handle format filter with list mode', async () => {
+      mockThis.getNodeParameter = jest.fn()
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'list';
+          if (param === 'format') return 'EBOOK';
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
+
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+      await execute.call(mockThis, testItems);
+
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
+        'GET',
+        '/products/api/v1/products',
+        {},
+        expect.objectContaining({
+          format: 'EBOOK',
+          max_results: 10
+        })
+      );
+    });
+
+    it('should handle format filter with manual mode', async () => {
+      mockThis.getNodeParameter = jest.fn()
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'statusMode') return 'all';
+          if (param === 'formatMode') return 'manual';
+          if (param === 'formatManual') return 'ONLINE_COURSE';
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
+
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+      await execute.call(mockThis, testItems);
+
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
+        'GET',
+        '/products/api/v1/products',
+        {},
+        expect.objectContaining({
+          format: 'ONLINE_COURSE',
+          max_results: 10
+        })
+      );
+    });
+
+    it('should handle all filters combined', async () => {
+      mockThis.getNodeParameter = jest.fn()
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'productFilterMode') return 'manual';
+          if (param === 'productIdManual') return 'prod_1234567890';
+          if (param === 'statusMode') return 'list';
+          if (param === 'status') return 'ACTIVE';
+          if (param === 'formatMode') return 'manual';
+          if (param === 'formatManual') return 'EBOOK';
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
+
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+      await execute.call(mockThis, testItems);
+
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
+        'GET',
+        '/products/api/v1/products',
+        {},
+        expect.objectContaining({
+          id: 'prod_1234567890',
+          status: 'ACTIVE',
+          format: 'EBOOK',
+          max_results: 10
+        })
+      );
     });
   });
 });

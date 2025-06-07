@@ -22,6 +22,29 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    ...returnAllOption,
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    ...limitOption,
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        returnAll: [false],
+      },
+    },
+  },
+  
+  // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // 1. EVENTO/PRODUTO - 3 níveis
+  {
     displayName: 'Filtrar por Evento',
     name: 'eventMode',
     type: 'options',
@@ -38,6 +61,7 @@ export const description: INodeProperties[] = [
       },
     ],
     default: 'list',
+    required: true,
     noDataExpression: false,
     description: 'Como você deseja selecionar o evento?',
     hint: 'Selecione o evento para listar os participantes',
@@ -58,9 +82,9 @@ export const description: INodeProperties[] = [
     default: '',
     required: true,
     noDataExpression: false,
-    description: 'Selecione o evento para listar os participantes. IMPORTANTE: O valor enviado será o ID do evento.',
+    description: 'Selecione o evento para listar os participantes',
     placeholder: 'Selecione um evento...',
-    hint: 'AI AGENTS: Este campo retorna o ID do evento (value), não o nome (name)',
+    hint: 'Escolha o evento para ver todos os participantes',
     displayOptions: {
       show: {
         resource: ['tickets'],
@@ -77,8 +101,8 @@ export const description: INodeProperties[] = [
     required: true,
     noDataExpression: false,
     placeholder: '1234567',
-    description: 'ID numérico do evento (7 dígitos). ATENÇÃO: Use apenas o ID numérico!',
-    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Você pode obter o ID na operação "Informações do Evento" ou no dashboard',
+    description: 'ID numérico do evento (7 dígitos)',
+    hint: 'Use apenas números. Exemplo: 1234567',
     displayOptions: {
       show: {
         resource: ['tickets'],
@@ -91,8 +115,33 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas números. O ID do evento deve conter apenas dígitos (ex: 1234567)',
     },
   },
+  
+  // 2. STATUS DO INGRESSO - 3 níveis
   {
-    ...returnAllOption,
+    displayName: 'Filtrar por Status do Ingresso',
+    name: 'ticketStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar ingressos com qualquer status (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por status do ingresso?',
+    hint: 'Veja ingressos vendidos, disponíveis, reembolsados, etc',
     displayOptions: {
       show: {
         resource: ['tickets'],
@@ -101,13 +150,206 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    ...limitOption,
+    displayName: 'Status do Ingresso',
+    name: 'ticket_status',
+    type: 'options',
+    options: [
+      { name: 'Disponível', value: 'AVAILABLE', description: 'Ingresso ainda não atribuído' },
+      { name: 'Contestado', value: 'CHARGEBACK', description: 'Ingresso que sofreu chargeback' },
+      { name: 'Excluído', value: 'EXCLUDED', description: 'Ingresso excluído' },
+      { name: 'Convite', value: 'INVITE', description: 'Convite enviado' },
+      { name: 'Convite Cancelado', value: 'INVITE_CANCELED', description: 'Convite removido' },
+      { name: 'Reembolsado', value: 'REFUNDED', description: 'Ingresso reembolsado e inválido' },
+      { name: 'Reservado', value: 'RESERVED', description: 'Pagamento pendente ou convite gratuito' },
+      { name: 'Vendido', value: 'SOLD', description: 'Ingresso com pagamento confirmado' },
+    ],
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status do ingresso para filtrar',
+    placeholder: 'Escolha um status...',
+    hint: 'Filtre por situação do ingresso',
     displayOptions: {
       show: {
         resource: ['tickets'],
         operation: ['getAll'],
-        returnAll: [false],
+        ticketStatusMode: ['list'],
       },
+    },
+  },
+  {
+    displayName: 'Status do Ingresso Manual',
+    name: 'ticketStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'SOLD',
+    description: 'Código do status do ingresso em maiúsculas',
+    hint: 'Exemplos: SOLD, AVAILABLE, REFUNDED, RESERVED',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        ticketStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: SOLD)',
+    },
+  },
+  
+  // 3. TIPO DE INGRESSO - 3 níveis
+  {
+    displayName: 'Filtrar por Tipo de Ingresso',
+    name: 'ticketTypeMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Tipos',
+        value: 'all',
+        description: 'Buscar ingressos pagos e gratuitos (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um tipo específico',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o tipo',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por tipo de ingresso?',
+    hint: 'Separe ingressos pagos de cortesias',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Ingresso',
+    name: 'ticket_type',
+    type: 'options',
+    options: [
+      { name: 'Gratuito', value: 'FREE', description: 'Ingressos gratuitos ou cortesias' },
+      { name: 'Pago', value: 'PAID', description: 'Ingressos pagos' },
+      { name: 'Todos', value: 'ALL', description: 'Todos os tipos de ingresso' },
+    ],
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o tipo de ingresso',
+    placeholder: 'Escolha um tipo...',
+    hint: 'Filtre por ingressos pagos ou gratuitos',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        ticketTypeMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Ingresso Manual',
+    name: 'ticketTypeManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'PAID',
+    description: 'Código do tipo de ingresso em maiúsculas',
+    hint: 'Valores aceitos: PAID, FREE, ALL',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        ticketTypeMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^(PAID|FREE|ALL)$',
+      validationMessage: 'Use apenas: PAID, FREE ou ALL',
+    },
+  },
+  
+  // 4. STATUS DE CHECK-IN - 3 níveis
+  {
+    displayName: 'Filtrar por Status de Check-in',
+    name: 'checkinStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar qualquer status de check-in (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por status de check-in?',
+    hint: 'Veja quem já fez check-in no evento',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    displayName: 'Status do Check-In',
+    name: 'checkin_status',
+    type: 'options',
+    options: [
+      { name: 'Concluído', value: 'CONCLUDED', description: 'Check-in realizado' },
+      { name: 'Parcial', value: 'PARTIAL', description: 'Check-in parcial (eventos múltiplos dias)' },
+      { name: 'Pendente', value: 'PENDING', description: 'Ainda não fez check-in' },
+      { name: 'Todos', value: 'ALL', description: 'Qualquer status de check-in' },
+    ],
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status do check-in',
+    placeholder: 'Escolha um status...',
+    hint: 'Controle de presença no evento',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        checkinStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status do Check-In Manual',
+    name: 'checkinStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'PENDING',
+    description: 'Código do status em maiúsculas',
+    hint: 'Valores aceitos: PENDING, PARTIAL, CONCLUDED, ALL',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        checkinStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^(PENDING|PARTIAL|CONCLUDED|ALL)$',
+      validationMessage: 'Use apenas: PENDING, PARTIAL, CONCLUDED ou ALL',
     },
   },
   {
@@ -162,51 +404,6 @@ export const description: INodeProperties[] = [
         hint: 'Cada lote representa um tipo de ingresso com preço e benefícios específicos (ex: VIP, Pista, Camarote)',
       },
       {
-        displayName: 'Status do Ingresso',
-        name: 'ticket_status',
-        type: 'options',
-        options: [
-          { name: 'Disponível', value: 'AVAILABLE' },
-          { name: 'Contestado', value: 'CHARGEBACK' },
-          { name: 'Excluído', value: 'EXCLUDED' },
-          { name: 'Convite', value: 'INVITE' },
-          { name: 'Convite Cancelado', value: 'INVITE_CANCELED' },
-          { name: 'Reembolsado', value: 'REFUNDED' },
-          { name: 'Reservado', value: 'RESERVED' },
-          { name: 'Vendido', value: 'SOLD' },
-        ],
-        default: 'SOLD',
-        description: 'Status do ingresso',
-        hint: 'SOLD = Ingressos vendidos e pagos | AVAILABLE = Ainda disponíveis para venda | REFUNDED = Reembolsados',
-      },
-      {
-        displayName: 'Tipo de Ingresso',
-        name: 'ticket_type',
-        type: 'options',
-        options: [
-          { name: 'Todos', value: 'ALL' },
-          { name: 'Gratuito', value: 'FREE' },
-          { name: 'Pago', value: 'PAID' },
-        ],
-        default: 'PAID',
-        description: 'Tipo do ingresso',
-        hint: 'FREE = Ingressos gratuitos ou cortesias | PAID = Ingressos pagos | ALL = Todos os tipos',
-      },
-      {
-        displayName: 'Status do Check-In',
-        name: 'checkin_status',
-        type: 'options',
-        options: [
-          { name: 'Todos', value: 'ALL' },
-          { name: 'Concluído', value: 'CONCLUDED' },
-          { name: 'Parcial', value: 'PARTIAL' },
-          { name: 'Pendente', value: 'PENDING' },
-        ],
-        default: 'PENDING',
-        description: 'Status do check-in',
-        hint: 'PENDING = Ainda não fez check-in | CONCLUDED = Check-in realizado | PARTIAL = Check-in parcial (eventos múltiplos dias)',
-      },
-      {
         displayName: 'ID do E-Ticket',
         name: 'id_eticket',
         type: 'string',
@@ -254,20 +451,62 @@ export const execute = async function (
       }
       
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+      // Processar campos com padrão 3 níveis
+      const ticketStatusMode = this.getNodeParameter('ticketStatusMode', i, 'all') as string;
+      let ticketStatus: string | undefined;
+      if (ticketStatusMode === 'list') {
+        ticketStatus = this.getNodeParameter('ticket_status', i) as string;
+      } else if (ticketStatusMode === 'manual') {
+        ticketStatus = this.getNodeParameter('ticketStatusManual', i) as string;
+        if (ticketStatus && !/^[A-Z_]+$/.test(ticketStatus)) {
+          throw new Error(`Status do ingresso inválido: "${ticketStatus}". Use apenas letras maiúsculas e underscore`);
+        }
+      }
+      
+      const ticketTypeMode = this.getNodeParameter('ticketTypeMode', i, 'all') as string;
+      let ticketType: string | undefined;
+      if (ticketTypeMode === 'list') {
+        ticketType = this.getNodeParameter('ticket_type', i) as string;
+      } else if (ticketTypeMode === 'manual') {
+        ticketType = this.getNodeParameter('ticketTypeManual', i) as string;
+        if (ticketType && !/^(PAID|FREE|ALL)$/.test(ticketType)) {
+          throw new Error(`Tipo de ingresso inválido: "${ticketType}". Use apenas: PAID, FREE ou ALL`);
+        }
+      }
+      
+      const checkinStatusMode = this.getNodeParameter('checkinStatusMode', i, 'all') as string;
+      let checkinStatus: string | undefined;
+      if (checkinStatusMode === 'list') {
+        checkinStatus = this.getNodeParameter('checkin_status', i) as string;
+      } else if (checkinStatusMode === 'manual') {
+        checkinStatus = this.getNodeParameter('checkinStatusManual', i) as string;
+        if (checkinStatus && !/^(PENDING|PARTIAL|CONCLUDED|ALL)$/.test(checkinStatus)) {
+          throw new Error(`Status de check-in inválido: "${checkinStatus}". Use apenas: PENDING, PARTIAL, CONCLUDED ou ALL`);
+        }
+      }
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         buyer_email?: string;
         participant_email?: string;
         last_update?: number;
         id_lot?: string;
-        ticket_status?: string;
-        ticket_type?: string;
-        checkin_status?: string;
         id_eticket?: string;
         ticket_qr_code?: string;
       };
 
       // Usar a utility - campos já estão com nomes corretos (snake_case)
       const qs = buildQueryParams(filters) as TicketQueryParams;
+      
+      // Adicionar campos processados do padrão 3 níveis
+      if (ticketStatus) {
+        qs.ticket_status = ticketStatus;
+      }
+      if (ticketType) {
+        qs.ticket_type = ticketType;
+      }
+      if (checkinStatus) {
+        qs.checkin_status = checkinStatus;
+      }
 
       let responseData;
 

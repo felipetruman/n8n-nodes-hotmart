@@ -35,12 +35,13 @@ describe('Coupon get operation', () => {
     };
 
     // Mock all getNodeParameter calls in order
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-123') // product_id
-      .mockReturnValueOnce({}) // filters
-      .mockReturnValueOnce(50); // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_1234567890';
+      if (param === 'limit') return 50;
+      return defaultValue;
+    });
 
     // Mock the API request
     (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockCoupons);
@@ -55,19 +56,20 @@ describe('Coupon get operation', () => {
     
     expect(hotmartApiRequest).toHaveBeenCalledWith(
       'GET',
-      '/products/api/v1/coupon/product/PROD-123',
+      '/products/api/v1/coupon/product/prod_1234567890',
       {},
       { max_results: 50 }
     );
   });
 
   it('should handle error with continueOnFail=true', async () => {
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-INVALID') // product_id
-      .mockReturnValueOnce({}) // filters
-      .mockReturnValueOnce(50); // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_invalid123';
+      if (param === 'limit') return 50;
+      return defaultValue;
+    });
 
     (hotmartApiRequest as jest.Mock).mockRejectedValueOnce(new Error('Product not found'));
 
@@ -81,12 +83,13 @@ describe('Coupon get operation', () => {
   });
 
   it('should throw error with continueOnFail=false', async () => {
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-INVALID') // product_id
-      .mockReturnValueOnce({}) // filters
-      .mockReturnValueOnce(50); // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_invalid123';
+      if (param === 'limit') return 50;
+      return defaultValue;
+    });
 
     (hotmartApiRequest as jest.Mock).mockRejectedValueOnce(new Error('Product not found'));
 
@@ -115,11 +118,12 @@ describe('Coupon get operation', () => {
       }
     };
 
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(true) // returnAll
-      .mockReturnValueOnce(2) // maxResults
-      .mockReturnValueOnce('PROD-123') // product_id
-      .mockReturnValueOnce({}); // filters
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return true;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_1234567890';
+      return defaultValue;
+    });
 
     (hotmartApiRequestTyped as jest.Mock)
       .mockResolvedValueOnce(mockFirstPage)
@@ -138,12 +142,13 @@ describe('Coupon get operation', () => {
 
   it('should handle empty items array', async () => {
     // Test when called with empty items array (lines 88)
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-123') // product_id
-      .mockReturnValueOnce({}) // filters
-      .mockReturnValueOnce(50); // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_1234567890';
+      if (param === 'limit') return 50;
+      return defaultValue;
+    });
 
     const mockCoupons = {
       items: [
@@ -176,12 +181,13 @@ describe('Coupon get operation', () => {
       ]
     };
 
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-123') // product_id
-      .mockReturnValueOnce({}) // filters
-      .mockReturnValueOnce(50); // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_1234567890';
+      if (param === 'limit') return 50;
+      return defaultValue;
+    });
 
     (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockCoupons);
 
@@ -206,12 +212,13 @@ describe('Coupon get operation', () => {
       ]
     };
 
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-123') // product_id
-      .mockReturnValueOnce({}) // filters
-      .mockReturnValueOnce(50); // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_1234567890';
+      if (param === 'limit') return 50;
+      return defaultValue;
+    });
 
     (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockCoupons);
 
@@ -233,11 +240,12 @@ describe('Coupon get operation', () => {
       // no page_info
     };
 
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(true) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-123') // product_id
-      .mockReturnValueOnce({}); // filters
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return true;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_1234567890';
+      return defaultValue;
+    });
 
     (hotmartApiRequestTyped as jest.Mock).mockResolvedValueOnce(mockPage);
 
@@ -256,12 +264,13 @@ describe('Coupon get operation', () => {
       }
     };
 
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false) // returnAll
-      .mockReturnValueOnce(50) // maxResults
-      .mockReturnValueOnce('PROD-123') // product_id
-      .mockReturnValueOnce({}) // filters
-      .mockReturnValueOnce(50); // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'product_idManual') return 'prod_1234567890';
+      if (param === 'limit') return 50;
+      return defaultValue;
+    });
 
     (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockResponse);
 

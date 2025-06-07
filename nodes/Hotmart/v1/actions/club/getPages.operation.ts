@@ -15,17 +15,19 @@ export const description: INodeProperties[] = [
       },
     },
   },
+  // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // SUBDOMÍNIO - Apenas entrada manual (não há endpoint para listar subdomínios)
   {
-    displayName: 'ID do Produto',
-    name: 'product_id',
-    type: 'options',
+    displayName: 'Subdomínio',
+    name: 'subdomain',
+    type: 'string',
     required: true,
     default: '',
-    hint: 'Selecione o produto que contém o módulo desejado',
-    description: 'Produto da Área de Membros que contém o módulo a ser consultado',
-    typeOptions: {
-      loadOptionsMethod: 'getProducts',
-    },
+    noDataExpression: false,
+    placeholder: 'meuclub',
+    description: 'Subdomínio do Club (sem .club.hotmart.com)',
+    hint: 'Digite apenas o subdomínio. Não há endpoint na API para listar subdomínios disponíveis.',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -75,11 +77,15 @@ export const execute = async function (
 
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
-      const productId = this.getNodeParameter('product_id', i) as string;
+      // Obter subdomínio diretamente (sem padrão 3 níveis - não há endpoint para listar)
+      const subdomain = this.getNodeParameter('subdomain', i) as string;
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório');
+      }
       const moduleId = this.getNodeParameter('module_id', i) as string;
 
-      const qs: { product_id: string } = {
-        product_id: productId,
+      const qs: { subdomain: string } = {
+        subdomain: subdomain,
       };
 
       // Usando a API v2 conforme solicitado

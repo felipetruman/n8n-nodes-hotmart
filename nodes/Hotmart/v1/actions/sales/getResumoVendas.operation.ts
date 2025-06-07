@@ -12,6 +12,51 @@ import { convertToTimestamp } from '../../helpers/dateUtils';
 import { getAllItems } from '../../helpers/pagination';
 
 export const description: INodeProperties[] = [
+  {
+    ...returnAllOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+    default: false,
+    description: 'Se ativado, retorna todos os resumos. Se desativado, retorna até o limite especificado',
+    hint: 'Obtenha métricas consolidadas de vendas',
+  },
+  {
+    ...limitOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        returnAll: [false],
+      },
+    },
+    default: 50,
+    description: 'Número máximo de resumos a retornar por página',
+    hint: 'Máximo permitido pela API: 500 resultados por página',
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
+  },
+  {
+    ...maxResultsOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+    default: 100,
+    description: 'Número total máximo de resumos a retornar',
+    hint: 'Para análises completas, ative "Retornar Todos"',
+    typeOptions: {
+      minValue: 1,
+    },
+  },
+  
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   
   // 1. PRODUTO - 3 níveis
@@ -232,53 +277,6 @@ export const description: INodeProperties[] = [
     typeOptions: {
       validationRegex: '^[A-Z_]+$',
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
-    },
-  },
-  
-  // === CAMPOS DE CONFIGURAÇÃO ===
-  
-  {
-    ...returnAllOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getResumoVendas'],
-      },
-    },
-    default: false,
-    description: 'Se ativado, retorna todos os resumos. Se desativado, retorna até o limite especificado',
-    hint: 'Obtenha métricas consolidadas de vendas',
-  },
-  {
-    ...limitOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getResumoVendas'],
-        returnAll: [false],
-      },
-    },
-    default: 50,
-    description: 'Número máximo de resumos a retornar por página',
-    hint: 'Máximo permitido pela API: 500 resultados por página',
-    typeOptions: {
-      minValue: 1,
-      maxValue: 500,
-    },
-  },
-  {
-    ...maxResultsOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getResumoVendas'],
-      },
-    },
-    default: 100,
-    description: 'Número total máximo de resumos a retornar',
-    hint: 'Para análises completas, ative "Retornar Todos"',
-    typeOptions: {
-      minValue: 1,
     },
   },
   {

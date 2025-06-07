@@ -32,6 +32,70 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar módulos de todos os produtos',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    description: 'Como você deseja filtrar por produto',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getModules'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'product_id',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    required: true,
+    default: '',
+    description: 'Selecione o produto para listar os módulos',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getModules'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'product_idManual',
+    type: 'string',
+    required: true,
+    default: '',
+    placeholder: 'prod_1234567890',
+    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getModules'],
+        productFilterMode: ['manual'],
+      },
+    },
+  },
+  {
     displayName: 'Módulos Extras',
     name: 'is_extra',
     type: 'boolean',
@@ -72,9 +136,19 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const subdomain = this.getNodeParameter('subdomain', i) as string;
+      const productFilterMode = this.getNodeParameter('productFilterMode', i) as string;
       const isExtra = this.getNodeParameter('is_extra', i, false) as boolean;
 
-      const qs: { subdomain: string; is_extra?: boolean } = { subdomain };
+      const qs: { subdomain: string; product_id?: string; is_extra?: boolean } = { subdomain };
+      
+      // Adicionar product_id se não for "all"
+      if (productFilterMode !== 'all') {
+        const productId = productFilterMode === 'list' 
+          ? this.getNodeParameter('product_id', i) as string
+          : this.getNodeParameter('product_idManual', i) as string;
+        qs.product_id = productId;
+      }
+      
       if (isExtra) qs.is_extra = true;
 
       const response = await hotmartApiRequest.call(this, 'GET', '/club/api/v1/modules', {}, qs);

@@ -4,22 +4,78 @@ import { convertToTimestamp } from '../../helpers/dateUtils';
 import type { CreateCouponBody } from '../../types';
 
 export const description: INodeProperties[] = [
+  // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // PRODUTO - 3 níveis (obrigatório - cupom precisa de produto específico)
   {
-    displayName: 'ID do Produto',
-    name: 'product_id',
+    displayName: 'Produto',
+    name: 'productFilterMode',
     type: 'options',
+    options: [
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'list',
     required: true,
-    default: '',
-    description: 'Selecione o produto para o qual o cupom será válido. O cupom só poderá ser usado para este produto específico',
-    hint: 'Escolha o produto da lista. Se não encontrar, verifique se tem permissão para acessá-lo',
-    typeOptions: {
-      loadOptionsMethod: 'getProducts',
-    },
+    noDataExpression: false,
+    description: 'Como você deseja identificar o produto?',
+    hint: 'O cupom será válido apenas para este produto específico',
     displayOptions: {
       show: {
         resource: ['coupon'],
         operation: ['create'],
       },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'product_id',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    required: true,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o produto para o qual o cupom será válido',
+    placeholder: 'Escolha um produto...',
+    hint: 'Se não encontrar, verifique se tem permissão para acessá-lo',
+    displayOptions: {
+      show: {
+        resource: ['coupon'],
+        operation: ['create'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'product_idManual',
+    type: 'string',
+    required: true,
+    default: '',
+    noDataExpression: false,
+    placeholder: 'prod_1234567890',
+    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    hint: 'Use o ID exato como aparece na Hotmart',
+    displayOptions: {
+      show: {
+        resource: ['coupon'],
+        operation: ['create'],
+        productFilterMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
+      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
     },
   },
   {
@@ -123,9 +179,44 @@ export const execute = async function (
 
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
-      const productId = this.getNodeParameter('product_id', i) as string;
+      // Processar campo com padrão 3 níveis
+      const productFilterMode = this.getNodeParameter('productFilterMode', i) as string;
+      let productId: string;
+      
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('product_id', i) as string;
+      } else {
+        productId = this.getNodeParameter('product_idManual', i) as string;
+        if (!productId || !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
+          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
+        }
+      }
       const code = this.getNodeParameter('code', i) as string;
-      const discountPercentage = this.getNodeParameter('discount', i) as number;
+      
+      // Validar código do cupom
+      if (!code || code.trim() === '') {
+        throw new Error('Código do cupom é obrigatório');
+      }
+      if (code.length > 25) {
+        throw new Error(`Código do cupom muito longo: "${code}". Máximo 25 caracteres`);
+      }
+      if (!/^[A-Za-z0-9_-]+$/.test(code)) {
+        throw new Error(`Código do cupom inválido: "${code}". Use apenas letras, números, hífen e underscore`);
+      }
+      let discountPercentage = this.getNodeParameter('discount', i) as number;
+      
+      // Validar e ajustar automaticamente o desconto
+      if (discountPercentage < 1) {
+        discountPercentage = 1;
+        this.logger?.warn(`Desconto ajustado de ${this.getNodeParameter('discount', i)} para 1% (valor mínimo)`);
+      } else if (discountPercentage > 99) {
+        discountPercentage = 99;
+        this.logger?.warn(`Desconto ajustado de ${this.getNodeParameter('discount', i)} para 99% (valor máximo)`);
+      } else if (discountPercentage === 100) {
+        discountPercentage = 99;
+        this.logger?.warn('Desconto de 100% não é permitido pela API Hotmart. Ajustado para 99%');
+      }
+      
       const discount = discountPercentage / 100; // Converter percentual para decimal
       const options = this.getNodeParameter('options', i, {}) as {
         start_date?: string;
@@ -158,6 +249,15 @@ export const execute = async function (
       } else {
         body.offer_ids = [];
       }
+      
+      // Log para debug
+      this.logger?.debug('Criando cupom', {
+        productId,
+        code,
+        discountPercentage: `${discountPercentage}%`,
+        discount: discount.toFixed(2),
+        body
+      });
 
       const response = await hotmartApiRequest.call(
         this,
@@ -173,8 +273,26 @@ export const execute = async function (
 
       returnData.push(...executionData);
     } catch (error) {
+      const errorMessage = (error as any).message || 'Erro desconhecido';
+      
+      // Tratar erros específicos da API Hotmart
+      if (errorMessage.includes('Bad request')) {
+        const customError = new Error(
+          `Erro ao criar cupom: ${errorMessage}. ` +
+          `Verifique se: ` +
+          `1) O código do cupom já não existe, ` +
+          `2) O produto existe e está ativo, ` +
+          `3) O desconto está entre 1% e 99%`
+        );
+        if (this.continueOnFail()) {
+          returnData.push({ json: { error: customError.message }, pairedItem: { item: i } });
+          continue;
+        }
+        throw customError;
+      }
+      
       if (this.continueOnFail()) {
-        returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
+        returnData.push({ json: { error: errorMessage }, pairedItem: { item: i } });
         continue;
       }
       throw error;

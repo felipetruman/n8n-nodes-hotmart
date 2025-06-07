@@ -44,12 +44,14 @@ describe('Tickets - getAll', () => {
 
 	describe('Operações Básicas', () => {
 		it('should get tickets successfully', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('list') // eventMode
-				.mockReturnValueOnce('evt_123') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(10); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'list';
+				if (param === 'event_id') return '123';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(2),
@@ -67,7 +69,7 @@ describe('Tickets - getAll', () => {
 			expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_123/participants',
+				'/events/api/v1/123/participants',
 				{},
 				{ max_results: 10 }
 			);
@@ -78,11 +80,13 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle returnAll with pagination', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('list') // eventMode
-				.mockReturnValueOnce('evt_456') // event_id
-				.mockReturnValueOnce(true) // returnAll
-				.mockReturnValueOnce({}); // filters
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'list';
+				if (param === 'event_id') return '456';
+				if (param === 'returnAll') return true;
+				if (param === 'filters') return {};
+				return defaultValue;
+			});
 
 			const mockResponse1 = {
 				items: generateMockTickets(50),
@@ -105,7 +109,7 @@ describe('Tickets - getAll', () => {
 				1,
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_456/participants',
+				'/events/api/v1/456/participants',
 				{},
 				{ max_results: 50 }
 			);
@@ -113,7 +117,7 @@ describe('Tickets - getAll', () => {
 				2,
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_456/participants',
+				'/events/api/v1/456/participants',
 				{},
 				{ max_results: 50, page_token: 'page2' }
 			);
@@ -122,14 +126,17 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle filters with buyer_email and participant_email', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_789') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '789';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {
 					buyer_email: 'buyer@example.com',
 					participant_email: 'participant@example.com'
-				}) // filters
-				.mockReturnValueOnce(20); // limit
+				};
+				if (param === 'limit') return 20;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(1),
@@ -147,7 +154,7 @@ describe('Tickets - getAll', () => {
 			expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_789/participants',
+				'/events/api/v1/789/participants',
 				{},
 				{
 					max_results: 20,
@@ -161,14 +168,17 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle filters with last_update and id_lot', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_123') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '123';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {
 					last_update: 1640995200000,
 					id_lot: 'lot_vip'
-				}) // filters
-				.mockReturnValueOnce(10); // limit
+				};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(1),
@@ -186,7 +196,7 @@ describe('Tickets - getAll', () => {
 			expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_123/participants',
+				'/events/api/v1/123/participants',
 				{},
 				{
 					max_results: 10,
@@ -200,14 +210,17 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle filters with id_eticket and ticket_qr_code', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_456') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '456';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {
 					id_eticket: '000123',
 					ticket_qr_code: 'TKT-ABC123'
-				}) // filters
-				.mockReturnValueOnce(10); // limit
+				};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(1),
@@ -225,7 +238,7 @@ describe('Tickets - getAll', () => {
 			expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_456/participants',
+				'/events/api/v1/456/participants',
 				{},
 				{
 					max_results: 10,
@@ -239,10 +252,11 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle all filters together', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_full') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '999';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {
 					buyer_email: 'buyer@example.com',
 					participant_email: 'participant@example.com',
 					last_update: 1640995200000,
@@ -252,8 +266,10 @@ describe('Tickets - getAll', () => {
 					checkin_status: 'PENDING',
 					id_eticket: '999999',
 					ticket_qr_code: 'QR-FULL-TEST'
-				}) // filters
-				.mockReturnValueOnce(5); // limit
+				};
+				if (param === 'limit') return 5;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(1),
@@ -271,7 +287,7 @@ describe('Tickets - getAll', () => {
 			expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_full/participants',
+				'/events/api/v1/999/participants',
 				{},
 				{
 					max_results: 5,
@@ -292,11 +308,14 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle response without page_info', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_no_page') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(10); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '303';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(2)
@@ -313,11 +332,14 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle response without items', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_no_items') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(10); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '317';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				// No items field
@@ -336,10 +358,13 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle pagination without page_info in returnAll mode', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_pagination_edge') // event_id
-				.mockReturnValueOnce(true) // returnAll
-				.mockReturnValueOnce({}); // filters
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '340';
+				if (param === 'returnAll') return true;
+				if (param === 'filters') return {};
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(10)
@@ -355,11 +380,14 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle empty items array', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_empty') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(50); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '359';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 50;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: [],
@@ -378,11 +406,14 @@ describe('Tickets - getAll', () => {
 		});
 
 		it('should handle limit and outputType options', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_output') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(50); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '382';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 50;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(50).map(ticket => ({
@@ -414,7 +445,7 @@ describe('Tickets - getAll', () => {
 			expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
 				mockThis,
 				'GET',
-				'/events/api/v1/evt_output/participants',
+				'/events/api/v1/382/participants',
 				{},
 				{ max_results: 50 }
 			);
@@ -428,11 +459,14 @@ describe('Tickets - getAll', () => {
 
 	describe('Error Handling', () => {
 		it('should handle API errors', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_error') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(10); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '447';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockError = new Error('Event not found');
 			mockHotmartApiRequestTyped.mockRejectedValue(mockError);
@@ -443,11 +477,14 @@ describe('Tickets - getAll', () => {
 		it('should continue on fail when enabled', async () => {
 			mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_fail') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(10); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '462';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockError = new Error('Access denied');
 			mockHotmartApiRequestTyped.mockRejectedValue(mockError);
@@ -464,11 +501,14 @@ describe('Tickets - getAll', () => {
 
 	describe('Empty Input Handling', () => {
 		it('should handle empty input items', async () => {
-			mockThis.getNodeParameter = jest.fn()
-				.mockReturnValueOnce('evt_no_input') // event_id
-				.mockReturnValueOnce(false) // returnAll
-				.mockReturnValueOnce({}) // filters
-				.mockReturnValueOnce(10); // limit
+			mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+				if (param === 'eventMode') return 'manual';
+				if (param === 'eventIdManual') return '483';
+				if (param === 'returnAll') return false;
+				if (param === 'filters') return {};
+				if (param === 'limit') return 10;
+				return defaultValue;
+			});
 
 			const mockResponse = {
 				items: generateMockTickets(1),

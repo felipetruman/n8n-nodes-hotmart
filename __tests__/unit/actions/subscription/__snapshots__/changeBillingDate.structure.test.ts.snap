@@ -1,0 +1,24 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`subscription/changeBillingDate Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "subscriberCode",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "dueDay",
+    "required": true,
+    "type": "number",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "info",
+    "required": false,
+    "type": "notice",
+  },
+]
+`;

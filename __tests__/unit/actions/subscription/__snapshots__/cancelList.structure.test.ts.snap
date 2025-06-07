@@ -1,0 +1,24 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`subscription/cancelList Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "subscriberCodes",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": 1,
+    "name": "options",
+    "required": false,
+    "type": "collection",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "notice",
+    "required": false,
+    "type": "notice",
+  },
+]
+`;

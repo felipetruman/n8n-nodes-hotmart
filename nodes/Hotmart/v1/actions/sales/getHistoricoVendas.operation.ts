@@ -60,6 +60,303 @@ export const description: INodeProperties[] = [
       minValue: 1,
     },
   },
+  
+  // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // 1. PRODUTO - 3 níveis
+  {
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar vendas de todos os produtos (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as vendas por produto?',
+    hint: 'Dica: "Todos os Produtos" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'productId',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o produto para filtrar as vendas. IMPORTANTE: O valor enviado será o ID numérico do produto.',
+    placeholder: 'Digite para buscar...',
+    hint: 'AI AGENTS: Este campo retorna o ID numérico (value) do produto, não o nome (name).',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'productIdManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: '1234567',
+    description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
+    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        productFilterMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
+    },
+  },
+  
+  // 2. STATUS DA TRANSAÇÃO - 3 níveis
+  {
+    displayName: 'Filtrar por Status da Transação',
+    name: 'transactionStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Histórico com qualquer status de transação (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por status da transação?',
+    hint: 'Analise vendas por status específico',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação',
+    name: 'transactionStatus',
+    type: 'options',
+    options: transactionStatusOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status da transação para filtrar',
+    placeholder: 'Escolha um status...',
+    hint: 'APPROVED = Aprovada, COMPLETE = Completa, CANCELED = Cancelada',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        transactionStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação Manual',
+    name: 'transactionStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'APPROVED',
+    description: 'Código do status da transação em maiúsculas',
+    hint: 'Exemplos: APPROVED, COMPLETE, CANCELLED, REFUNDED',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        transactionStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
+    },
+  },
+  
+  // 2. TIPO DE PAGAMENTO - 3 níveis
+  {
+    displayName: 'Filtrar por Tipo de Pagamento',
+    name: 'paymentTypeMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Tipos',
+        value: 'all',
+        description: 'Histórico com qualquer forma de pagamento (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um tipo de pagamento específico',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do tipo de pagamento',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por tipo de pagamento?',
+    hint: 'Compare histórico por método de pagamento',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Pagamento',
+    name: 'paymentType',
+    type: 'options',
+    options: paymentTypeOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o tipo de pagamento para filtrar',
+    placeholder: 'Escolha um tipo...',
+    hint: 'CREDIT_CARD = Cartão, BILLET = Boleto, PIX = Pix',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        paymentTypeMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Código do Tipo de Pagamento',
+    name: 'paymentTypeManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'CREDIT_CARD',
+    description: 'Código do tipo de pagamento em maiúsculas',
+    hint: 'Exemplos: CREDIT_CARD, BILLET, PIX, PAYPAL',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        paymentTypeMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD)',
+    },
+  },
+  
+  // 3. COMISSIONADO COMO - 3 níveis
+  {
+    displayName: 'Filtrar por Comissionado Como',
+    name: 'commissionAsMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Papéis',
+        value: 'all',
+        description: 'Histórico com qualquer papel na venda (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um papel específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do papel',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por seu papel na venda?',
+    hint: 'Veja histórico por papel: produtor, afiliado, co-produtor',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Comissionado como',
+    name: 'commissionAs',
+    type: 'options',
+    options: commissionAsOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione seu papel na venda para filtrar',
+    placeholder: 'Escolha um papel...',
+    hint: 'Filtra vendas onde você participou com esse papel',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        commissionAsMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Código do Papel na Venda',
+    name: 'commissionAsManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'PRODUCER',
+    description: 'Código do papel na venda em maiúsculas',
+    hint: 'Exemplos: PRODUCER, AFFILIATE, CO_PRODUCER',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+        commissionAsMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: PRODUCER)',
+    },
+  },
+  
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -75,71 +372,7 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      // 1. Filtrar por Produto - Padrão 3 níveis
-      {
-        displayName: 'Filtrar por Produto',
-        name: 'productFilterMode',
-        type: 'options',
-        options: [
-          {
-            name: 'Todos os Produtos',
-            value: 'all',
-            description: 'Buscar vendas de todos os produtos (padrão)',
-          },
-          {
-            name: 'Selecionar da Lista',
-            value: 'list',
-            description: 'Escolher um produto específico da lista',
-          },
-          {
-            name: 'Inserir ID do Produto',
-            value: 'manual',
-            description: 'Digitar manualmente o ID do produto',
-          },
-        ],
-        default: 'all',
-        noDataExpression: false,
-        description: 'Como você deseja filtrar as vendas por produto?',
-        hint: 'Dica: "Todos os Produtos" é mais rápido para análises gerais',
-      },
-      {
-        displayName: 'Produto',
-        name: 'productId',
-        type: 'options',
-        typeOptions: {
-          loadOptionsMethod: 'getProducts',
-        },
-        default: '',
-        noDataExpression: false,
-        description: 'Selecione o produto para filtrar as vendas. IMPORTANTE: O valor enviado será o ID numérico do produto.',
-        placeholder: 'Digite para buscar...',
-        hint: 'AI AGENTS: Este campo retorna o ID numérico (value) do produto, não o nome (name).',
-        displayOptions: {
-          show: {
-            productFilterMode: ['list'],
-          },
-        },
-      },
-      {
-        displayName: 'ID do Produto',
-        name: 'productIdManual',
-        type: 'string',
-        default: '',
-        noDataExpression: false,
-        placeholder: '1234567',
-        description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
-        hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
-        displayOptions: {
-          show: {
-            productFilterMode: ['manual'],
-          },
-        },
-        typeOptions: {
-          validationRegex: '^[0-9]+$',
-          validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
-        },
-      },
-      // 2. Período Pré-definido
+      // 1. Período Pré-definido
       {
         displayName: 'Período',
         name: 'dateRange',
@@ -215,26 +448,6 @@ export const description: INodeProperties[] = [
           },
         },
       },
-      // 8. Status da Transação
-      {
-        displayName: 'Status da Transação',
-        name: 'transactionStatus',
-        type: 'options',
-        options: transactionStatusOptions,
-        default: '',
-        description: 'Status atual da venda na plataforma',
-        hint: 'APPROVED = Aprovada, COMPLETE = Completa, CANCELED = Cancelada',
-      },
-      // 9. Tipo de Pagamento
-      {
-        displayName: 'Tipo de Pagamento',
-        name: 'paymentType',
-        type: 'options',
-        options: paymentTypeOptions,
-        default: '',
-        description: 'Método de pagamento usado na compra',
-        hint: 'CREDIT_CARD = Cartão, BILLET = Boleto, PIX = Pix',
-      },
       // 10. Código da Oferta
       {
         displayName: 'Código da Oferta',
@@ -244,16 +457,6 @@ export const description: INodeProperties[] = [
         description: 'Código da oferta/funil específico. Exemplo: offer_abc123',
         hint: 'Encontre no painel Hotmart > Produto > Ofertas',
         placeholder: 'offer_abc123',
-      },
-      // 11. Comissionado como
-      {
-        displayName: 'Comissionado como',
-        name: 'commissionAs',
-        type: 'options',
-        options: commissionAsOptions,
-        default: '',
-        description: 'Seu papel na venda (produtor, afiliado, co-produtor)',
-        hint: 'Filtra vendas onde você participou com esse papel',
       },
     ],
   },
@@ -271,43 +474,97 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      const filters = this.getNodeParameter('filters', i, {}) as {
-        productFilterMode?: string;
-        productId?: string;
-        productIdManual?: string;
-        transactionStatus?: string;
-        startDate?: string;
-        endDate?: string;
-        buyerEmail?: string;
-        buyerName?: string;
-        transaction?: string;
-        salesSource?: string;
-        paymentType?: string;
-        offerCode?: string;
-        commissionAs?: string;
-      };
-
-      // Processar filtro de produto com padrão 3 níveis
-      let productIdToUse: string | undefined;
-      if (filters.productFilterMode === 'list' && filters.productId) {
-        productIdToUse = filters.productId;
-      } else if (filters.productFilterMode === 'manual' && filters.productIdManual) {
-        productIdToUse = filters.productIdManual;
-        // Validação adicional para ID manual
-        if (!/^\d+$/.test(productIdToUse)) {
-          throw new Error(`ID do produto inválido: "${productIdToUse}". Deve conter apenas números.`);
+      // Processar campos com padrão 3 níveis
+      const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
+      let transactionStatus: string | undefined;
+      if (transactionStatusMode === 'list') {
+        transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
+      } else if (transactionStatusMode === 'manual') {
+        transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
+        if (transactionStatus && !/^[A-Z_]+$/.test(transactionStatus)) {
+          throw new Error(`Status da transação inválido: "${transactionStatus}". Use apenas letras maiúsculas e underscore`);
         }
       }
-      // Se productFilterMode === 'all' ou undefined, productIdToUse fica undefined
-
-      // Criar objeto de filtros limpo, substituindo productId pelo valor correto
-      const cleanFilters = { ...filters };
-      delete cleanFilters.productFilterMode;
-      delete cleanFilters.productId;
-      delete cleanFilters.productIdManual;
       
-      if (productIdToUse) {
-        cleanFilters.productId = productIdToUse;
+      const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
+      let paymentType: string | undefined;
+      if (paymentTypeMode === 'list') {
+        paymentType = this.getNodeParameter('paymentType', i) as string;
+      } else if (paymentTypeMode === 'manual') {
+        paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
+        if (paymentType && !/^[A-Z_]+$/.test(paymentType)) {
+          throw new Error(`Tipo de pagamento inválido: "${paymentType}". Use apenas letras maiúsculas e underscore`);
+        }
+      }
+      
+      const commissionAsMode = this.getNodeParameter('commissionAsMode', i, 'all') as string;
+      let commissionAs: string | undefined;
+      if (commissionAsMode === 'list') {
+        commissionAs = this.getNodeParameter('commissionAs', i) as string;
+      } else if (commissionAsMode === 'manual') {
+        commissionAs = this.getNodeParameter('commissionAsManual', i) as string;
+        if (commissionAs && !/^[A-Z_]+$/.test(commissionAs)) {
+          throw new Error(`Comissionado como inválido: "${commissionAs}". Use apenas letras maiúsculas e underscore`);
+        }
+      }
+      
+      const filters = this.getNodeParameter('filters', i, {}) as {
+        dateRange?: string;
+        startDate?: string;
+        endDate?: string;
+        salesSource?: string;
+        transaction?: string;
+        buyerName?: string;
+        buyerEmail?: string;
+        offerCode?: string;
+      };
+
+      // Processar campos com padrão 3 níveis - PRODUTO
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
+      let productId: string | undefined;
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('productId', i) as string;
+      } else if (productFilterMode === 'manual') {
+        productId = this.getNodeParameter('productIdManual', i) as string;
+        if (productId && !/^\d+$/.test(productId)) {
+          throw new Error(`ID do produto inválido: "${productId}". Deve conter apenas números.`);
+        }
+      }
+
+      // Criar objeto de filtros limpo
+      const cleanFilters = { ...filters } as any;
+      
+      // IMPORTANTE: Remover dateRange pois deve ser processado separadamente
+      delete cleanFilters.dateRange;
+      
+      // Processar dateRange se existir
+      if (filters && filters.dateRange) {
+        try {
+          const dateRangeData = JSON.parse(filters.dateRange);
+          if (dateRangeData.start) {
+            cleanFilters.startDate = dateRangeData.start;
+          }
+          if (dateRangeData.end) {
+            cleanFilters.endDate = dateRangeData.end;
+          }
+        } catch (error) {
+          // Se não conseguir fazer parse, ignora dateRange
+          this.logger.warn('Erro ao processar dateRange:', error);
+        }
+      }
+      
+      // Adicionar campos de primeiro nível processados
+      if (productId && productId.trim()) {
+        cleanFilters.productId = productId.trim();
+      }
+      if (transactionStatus && transactionStatus.trim()) {
+        cleanFilters.transactionStatus = transactionStatus.trim();
+      }
+      if (paymentType && paymentType.trim()) {
+        cleanFilters.paymentType = paymentType.trim();
+      }
+      if (commissionAs && commissionAs.trim()) {
+        cleanFilters.commissionAs = commissionAs.trim();
       }
 
       // Mapeamento de campos e campos de data
@@ -330,7 +587,7 @@ export const execute = async function (
       const queryParams = buildQueryParams(cleanFilters, fieldMapping, dateFields) as SalesQueryParams;
 
       // Campo que não precisa de mapeamento
-      if (filters.transaction) {
+      if (filters && filters.transaction) {
         queryParams.transaction = filters.transaction;
       }
 

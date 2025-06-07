@@ -1,0 +1,48 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`coupon/delete Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "notice",
+    "required": false,
+    "type": "notice",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "productFilterMode",
+    "required": true,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "product_id",
+    "required": true,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "product_idManual",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "couponFilterMode",
+    "required": true,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "coupon_id",
+    "required": true,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "coupon_idManual",
+    "required": true,
+    "type": "string",
+  },
+]
+`;

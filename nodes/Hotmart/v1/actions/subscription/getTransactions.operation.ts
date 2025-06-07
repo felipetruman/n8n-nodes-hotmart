@@ -350,6 +350,128 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Filtrar por Status da Compra',
+    name: 'purchaseStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar transações com qualquer status de compra (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher status específicos da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente os códigos dos status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar as transações por status da compra?',
+    hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Compra',
+    name: 'purchase_status',
+    type: 'multiOptions',
+    options: [
+      {
+        name: 'Aprovado',
+        value: 'APPROVED',
+        description: 'Pagamento identificado pelo sistema e acesso liberado ao cliente',
+      },
+      {
+        name: 'Bloqueado',
+        value: 'BLOCKED',
+        description: 'Transação bloqueada por segurança ou análise de risco',
+      },
+      {
+        name: 'Cancelado',
+        value: 'CANCELLED',
+        description: 'Compra não concluída devido a problema ou impedimento',
+      },
+      {
+        name: 'Chargeback',
+        value: 'CHARGEBACK',
+        description: 'Cliente solicitou reembolso direto na operadora do cartão',
+      },
+      {
+        name: 'Completo',
+        value: 'COMPLETE',
+        description: 'Prazo de garantia expirou, reembolso não mais disponível',
+      },
+      {
+        name: 'Expirado',
+        value: 'EXPIRED',
+        description: 'Pagamento não efetuado dentro do prazo (PIX ou boleto)',
+      },
+      {
+        name: 'Parcialmente Reembolsado',
+        value: 'PARTIALLY_REFUNDED',
+        description: 'Reembolso parcial da transação foi processado',
+      },
+      {
+        name: 'Boleto Impresso',
+        value: 'PRINTED_BILLET',
+        description: 'Boleto gerado mas pagamento ainda não identificado',
+      },
+      {
+        name: 'Protestado',
+        value: 'PROTESTED',
+        description: 'Pagamento protestado em cartório',
+      },
+      {
+        name: 'Reembolsado',
+        value: 'REFUNDED',
+        description: 'Reembolso da compra foi liberado no sistema',
+      },
+      {
+        name: 'Iniciado',
+        value: 'STARTED',
+        description: 'Compra iniciada mas pagamento ainda não reconhecido',
+      },
+    ],
+    default: [],
+    noDataExpression: false,
+    description: 'Selecione um ou mais status de compra para filtrar',
+    placeholder: 'Escolha os status',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        purchaseStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Compra',
+    name: 'purchaseStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'APPROVED,COMPLETE',
+    description: 'Códigos dos status separados por vírgula',
+    hint: 'Exemplos: APPROVED,COMPLETE,REFUNDED. Use os códigos exatos da API em maiúsculas.',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+        purchaseStatusMode: ['manual'],
+      },
+    },
+  },
+  {
     displayName: 'Filtrar por Tipo de Pagamento',
     name: 'paymentTypeMode',
     type: 'options',
@@ -502,15 +624,6 @@ export const description: INodeProperties[] = [
         description: 'Código único do assinante. Formato: sub_[código]',
         hint: 'Busca todas as transações de um assinante específico',
       },
-      {
-        displayName: 'Status da Compra',
-        name: 'purchase_status',
-        type: 'string',
-        default: '',
-        placeholder: 'APPROVED',
-        description: 'Situação da transação de compra. A documentação da API não especifica valores aceitos.',
-        hint: 'Use com cuidado: a API não documenta os valores válidos. Teste com valores como APPROVED, CANCELLED, etc.',
-      },
     ],
   },
   {
@@ -596,6 +709,17 @@ export const execute = async function (
       }
 
 
+      let purchaseStatus: string | undefined;
+      const purchaseStatusMode = this.getNodeParameter('purchaseStatusMode', i, 'all') as string;
+      if (purchaseStatusMode === 'list') {
+        const statusArray = this.getNodeParameter('purchase_status', i, []) as string[];
+        if (statusArray.length > 0) {
+          purchaseStatus = statusArray.join(',');
+        }
+      } else if (purchaseStatusMode === 'manual') {
+        purchaseStatus = this.getNodeParameter('purchaseStatusManual', i) as string;
+      }
+
       let paymentType: string | undefined;
       const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
       if (paymentTypeMode === 'list') {
@@ -616,7 +740,6 @@ export const execute = async function (
         end_transaction_date?: string;
         offer_code?: string;
         subscriber_code?: string;
-        purchase_status?: string;
       };
 
       const queryParams: SubscriptionQueryParams = {};
@@ -642,6 +765,10 @@ export const execute = async function (
       
       if (paymentType && paymentType.trim()) {
         queryParams.purchase_payment_type = paymentType.trim();
+      }
+      
+      if (purchaseStatus && purchaseStatus.trim()) {
+        queryParams.purchase_status = purchaseStatus.trim();
       }
 
       // Mapear os filtros adicionais para os parâmetros da API

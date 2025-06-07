@@ -1,0 +1,30 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`club/getModules Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "notice",
+    "required": false,
+    "type": "notice",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "subdomain",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "is_extra",
+    "required": false,
+    "type": "boolean",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "info",
+    "required": false,
+    "type": "notice",
+  },
+]
+`;

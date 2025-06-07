@@ -48,6 +48,17 @@ export async function hotmartApiRequest<T>(
 
   // Processar query params manualmente para arrays
   let finalUrl = `${baseUrl}${endpoint}`;
+  
+  // DEBUG: Log da requisição
+  console.log('\n🔵 ====== HOTMART HTTP REQUEST ======');
+  console.log(`📍 ${method} ${finalUrl}`);
+  if (Object.keys(query).length > 0) {
+    console.log('📋 Query Params:', JSON.stringify(query, null, 2));
+  }
+  if (Object.keys(body).length > 0) {
+    console.log('📦 Body:', JSON.stringify(body, null, 2));
+  }
+  
   const processedQuery: IDataObject = {};
   const arrayParams: string[] = [];
 
@@ -105,8 +116,34 @@ export async function hotmartApiRequest<T>(
       headers: fullResponse?.headers || {},
       body: fullResponse?.body || {}
     });
+    
+    // DEBUG: Log da resposta
+    console.log('\n🟢 ====== HOTMART HTTP RESPONSE ======');
+    console.log(`✅ Status: ${fullResponse?.statusCode || 200}`);
+    console.log(`📊 Response:`, JSON.stringify(fullResponse?.body || {}, null, 2).substring(0, 500) + '...');
+    console.log('=====================================\n');
 
-    return fullResponse && fullResponse.body ? fullResponse.body : {} as T;
+    // Adicionar informações de debug ao resultado
+    const result = fullResponse && fullResponse.body ? fullResponse.body : {} as T;
+    
+    // Se estiver em modo debug, adicionar _request info
+    if (process.env.NODE_ENV === 'development' || process.env.DEBUG) {
+      (result as any)._debug = {
+        request: {
+          method: options.method,
+          url: options.uri,
+          headers: options.headers,
+          params: options.qs,
+          body: options.body
+        },
+        response: {
+          statusCode: fullResponse?.statusCode,
+          headers: fullResponse?.headers
+        }
+      };
+    }
+
+    return result;
   } catch (error) {
     // Type guard to safely access error properties
     const apiError = error as {

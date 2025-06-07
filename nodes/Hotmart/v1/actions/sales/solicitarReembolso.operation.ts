@@ -38,24 +38,6 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Motivo do Reembolso',
-    name: 'refundReason',
-    type: 'options',
-    typeOptions: {
-      loadOptionsMethod: 'getRefundReasons',
-    },
-    default: '',
-    description: 'Selecione o motivo do reembolso para registro interno',
-    placeholder: 'Escolha um motivo',
-    hint: 'O motivo ajuda no controle e análise de reembolsos',
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['solicitarReembolso'],
-      },
-    },
-  },
-  {
     displayName: 'Confirmação',
     name: 'confirmRefund',
     type: 'boolean',

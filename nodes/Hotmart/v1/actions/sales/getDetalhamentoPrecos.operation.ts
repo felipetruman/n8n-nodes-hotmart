@@ -12,6 +12,51 @@ import { getAllItems } from '../../helpers/pagination';
 import { convertToTimestamp } from '../../helpers/dateUtils';
 
 export const description: INodeProperties[] = [
+  {
+    ...returnAllOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getDetalhamentoPrecos'],
+      },
+    },
+    default: false,
+    description: 'Se ativado, retorna todos os detalhamentos. Se desativado, retorna até o limite especificado',
+    hint: 'Ideal para análises completas de custos e taxas',
+  },
+  {
+    ...limitOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getDetalhamentoPrecos'],
+        returnAll: [false],
+      },
+    },
+    default: 50,
+    description: 'Número máximo de detalhamentos a retornar por página',
+    hint: 'Máximo permitido pela API: 500 resultados por página',
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
+  },
+  {
+    ...maxResultsOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getDetalhamentoPrecos'],
+      },
+    },
+    default: 100,
+    description: 'Número total máximo de detalhamentos a retornar',
+    hint: 'Para mais resultados, ative "Retornar Todos"',
+    typeOptions: {
+      minValue: 1,
+    },
+  },
+  
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   
   // 1. PRODUTO - 3 níveis
@@ -232,53 +277,6 @@ export const description: INodeProperties[] = [
     typeOptions: {
       validationRegex: '^[A-Z_]+$',
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD)',
-    },
-  },
-  
-  // === CAMPOS DE CONFIGURAÇÃO ===
-  
-  {
-    ...returnAllOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getDetalhamentoPrecos'],
-      },
-    },
-    default: false,
-    description: 'Se ativado, retorna todos os detalhamentos. Se desativado, retorna até o limite especificado',
-    hint: 'Ideal para análises completas de custos e taxas',
-  },
-  {
-    ...limitOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getDetalhamentoPrecos'],
-        returnAll: [false],
-      },
-    },
-    default: 50,
-    description: 'Número máximo de detalhamentos a retornar por página',
-    hint: 'Máximo permitido pela API: 500 resultados por página',
-    typeOptions: {
-      minValue: 1,
-      maxValue: 500,
-    },
-  },
-  {
-    ...maxResultsOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getDetalhamentoPrecos'],
-      },
-    },
-    default: 100,
-    description: 'Número total máximo de detalhamentos a retornar',
-    hint: 'Para mais resultados, ative "Retornar Todos"',
-    typeOptions: {
-      minValue: 1,
     },
   },
   {

@@ -1,0 +1,30 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`sales/solicitarReembolso Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "notice",
+    "required": false,
+    "type": "notice",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "transaction",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "refundReason",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "confirmRefund",
+    "required": false,
+    "type": "boolean",
+  },
+]
+`;

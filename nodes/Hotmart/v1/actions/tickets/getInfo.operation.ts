@@ -16,24 +16,78 @@ export const description: INodeProperties[] = [
       },
     },
   },
+  // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // EVENTO - 3 níveis (sem "Todos" pois é obrigatório)
   {
-    displayName: 'ID do Evento',
-    name: 'event_id',
+    displayName: 'Evento',
+    name: 'eventMode',
     type: 'options',
+    options: [
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um evento específico da lista',
+      },
+      {
+        name: 'Inserir ID do Evento',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do evento',
+      },
+    ],
+    default: 'list',
     required: true,
-    default: '',
-    placeholder: 'Ex: evt_abc123xyz',
-    description:
-      'Selecione o evento ou especifique um ID usando uma <a href="https://docs.n8n.io/code-examples/expressions/">expressão</a>',
-    hint: 'Escolha o evento para obter informações detalhadas como local, data, lotes de ingressos, preços e capacidade total',
-    typeOptions: {
-      loadOptionsMethod: 'getEventProducts',
-    },
+    noDataExpression: false,
+    description: 'Como você deseja identificar o evento?',
+    hint: 'Selecione o evento para obter informações detalhadas',
     displayOptions: {
       show: {
         resource: ['tickets'],
         operation: ['getInfo'],
       },
+    },
+  },
+  {
+    displayName: 'Evento',
+    name: 'event_id',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getEventProducts',
+    },
+    required: true,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o evento para obter informações detalhadas',
+    placeholder: 'Escolha um evento...',
+    hint: 'Veja detalhes como local, data, lotes de ingressos e capacidade',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getInfo'],
+        eventMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Evento',
+    name: 'eventIdManual',
+    type: 'string',
+    required: true,
+    default: '',
+    noDataExpression: false,
+    placeholder: '1234567',
+    description: 'ID numérico do evento (7 dígitos)',
+    hint: 'Use apenas números. Exemplo: 1234567',
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getInfo'],
+        eventMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Use apenas números. O ID do evento deve conter apenas dígitos (ex: 1234567)',
     },
   },
 ];
@@ -49,7 +103,18 @@ export const execute = async function (
 
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
-      const eventId = this.getNodeParameter('event_id', i) as string;
+      // Processar campo com padrão 3 níveis
+      const eventMode = this.getNodeParameter('eventMode', i) as string;
+      let eventId: string;
+      
+      if (eventMode === 'list') {
+        eventId = this.getNodeParameter('event_id', i) as string;
+      } else {
+        eventId = this.getNodeParameter('eventIdManual', i) as string;
+        if (!eventId || !/^\d+$/.test(eventId)) {
+          throw new Error(`ID do evento inválido: "${eventId}". Deve conter apenas números.`);
+        }
+      }
 
       const response = await hotmartApiRequest.call(this, 'GET', `/events/api/v1/${eventId}/info`);
 

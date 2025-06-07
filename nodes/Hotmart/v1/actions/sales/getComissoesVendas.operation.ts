@@ -12,6 +12,51 @@ import { getAllItems } from '../../helpers/pagination';
 import { convertToTimestamp } from '../../helpers/dateUtils';
 
 export const description: INodeProperties[] = [
+  {
+    ...returnAllOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+      },
+    },
+    default: false,
+    description: 'Se ativado, retorna todas as comissões. Se desativado, retorna até o limite especificado',
+    hint: 'Use com cuidado - muitas comissões podem demorar para processar',
+  },
+  {
+    ...limitOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+        returnAll: [false],
+      },
+    },
+    default: 50,
+    description: 'Número máximo de comissões a retornar por página',
+    hint: 'Máximo permitido pela API: 500 resultados por página',
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
+  },
+  {
+    ...maxResultsOption,
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+      },
+    },
+    default: 100,
+    description: 'Número total máximo de comissões a retornar',
+    hint: 'Para mais resultados, ative "Retornar Todos"',
+    typeOptions: {
+      minValue: 1,
+    },
+  },
+  
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   
   // 1. PRODUTO - 3 níveis
@@ -162,52 +207,79 @@ export const description: INodeProperties[] = [
     },
   },
   
-  // === CAMPOS DE CONFIGURAÇÃO ===
+  // 3. COMISSIONADO COMO - 3 níveis
+  {
+    displayName: 'Filtrar por Comissionado Como',
+    name: 'commissionAsMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Papéis',
+        value: 'all',
+        description: 'Comissões com qualquer papel na venda (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um papel específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do papel',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por seu papel na venda?',
+    hint: 'Veja comissões como produtor, afiliado ou co-produtor',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Comissionado como',
+    name: 'commissionAs',
+    type: 'options',
+    options: commissionAsOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione seu papel na venda para filtrar',
+    placeholder: 'Escolha um papel...',
+    hint: 'PRODUCER = Produtor, AFFILIATE = Afiliado, CO_PRODUCER = Co-produtor',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+        commissionAsMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Código do Papel na Venda',
+    name: 'commissionAsManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'PRODUCER',
+    description: 'Código do papel na venda em maiúsculas',
+    hint: 'Exemplos: PRODUCER, AFFILIATE, CO_PRODUCER',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+        commissionAsMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: PRODUCER)',
+    },
+  },
   
-  {
-    ...returnAllOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getComissoesVendas'],
-      },
-    },
-    default: false,
-    description: 'Se ativado, retorna todas as comissões. Se desativado, retorna até o limite especificado',
-    hint: 'Use com cuidado - muitas comissões podem demorar para processar',
-  },
-  {
-    ...limitOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getComissoesVendas'],
-        returnAll: [false],
-      },
-    },
-    default: 50,
-    description: 'Número máximo de comissões a retornar por página',
-    hint: 'Máximo permitido pela API: 500 resultados por página',
-    typeOptions: {
-      minValue: 1,
-      maxValue: 500,
-    },
-  },
-  {
-    ...maxResultsOption,
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['getComissoesVendas'],
-      },
-    },
-    default: 100,
-    description: 'Número total máximo de comissões a retornar',
-    hint: 'Para mais resultados, ative "Retornar Todos"',
-    typeOptions: {
-      minValue: 1,
-    },
-  },
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -251,16 +323,6 @@ export const description: INodeProperties[] = [
         hint: 'Útil para verificar comissão de uma venda específica',
         placeholder: 'HP12345678901234',
       },
-      /* 5 */
-      {
-        displayName: 'Comissionado Como',
-        name: 'commissionAs',
-        type: 'options',
-        options: commissionAsOptions,
-        default: '',
-        description: 'Seu papel na venda que gerou a comissão',
-        hint: 'PRODUCER = Produtor, AFFILIATE = Afiliado, CO_PRODUCER = Co-produtor',
-      },
     ],
   },
 ];
@@ -302,11 +364,22 @@ export const execute = async function (
         }
       }
       
+      // Processar campo com padrão 3 níveis - COMISSIONADO COMO
+      const commissionAsMode = this.getNodeParameter('commissionAsMode', i, 'all') as string;
+      let commissionAs: string | undefined;
+      if (commissionAsMode === 'list') {
+        commissionAs = this.getNodeParameter('commissionAs', i) as string;
+      } else if (commissionAsMode === 'manual') {
+        commissionAs = this.getNodeParameter('commissionAsManual', i) as string;
+        if (commissionAs && !/^[A-Z_]+$/.test(commissionAs)) {
+          throw new Error(`Comissionado como inválido: "${commissionAs}". Use apenas letras maiúsculas e underscore`);
+        }
+      }
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         startDate?: string;
         endDate?: string;
         transaction?: string;
-        commissionAs?: string;
       };
 
       const queryParams: SalesQueryParams = {};
@@ -326,8 +399,8 @@ export const execute = async function (
       if (filters.transaction) {
         queryParams.transaction = filters.transaction;
       }
-      if (filters.commissionAs) {
-        queryParams.commission_as = filters.commissionAs;
+      if (commissionAs && commissionAs.trim()) {
+        queryParams.commission_as = commissionAs.trim();
       }
 
       let responseData;

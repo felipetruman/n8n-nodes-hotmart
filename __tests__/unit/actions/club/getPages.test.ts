@@ -19,10 +19,10 @@ describe('Club - getPages', () => {
   });
 
   it('deve buscar páginas de um módulo com sucesso', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
-      return undefined;
+      return defaultValue;
     });
 
     const mockResponse = [
@@ -59,7 +59,7 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_456/pages',
       {},
-      { product_id: 'prod_123' }
+      { subdomain: 'meuclub' }
     );
 
     expect(result[0]).toHaveLength(3);
@@ -69,10 +69,10 @@ describe('Club - getPages', () => {
   });
 
   it('deve lidar com resposta vazia', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_empty';
-      return undefined;
+      return defaultValue;
     });
 
     mockHotmartApiRequest.mockResolvedValue([]);
@@ -83,17 +83,17 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_empty/pages',
       {},
-      { product_id: 'prod_123' }
+      { subdomain: 'meuclub' }
     );
 
     expect(result[0]).toHaveLength(0);
   });
 
   it('deve processar múltiplos itens', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return index === 0 ? 'mod_001' : 'mod_002';
-      return undefined;
+      return defaultValue;
     });
 
     const mockResponse1 = [{ page_id: 'page_001', title: 'Página 1' }];
@@ -111,24 +111,24 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_001/pages',
       {},
-      { product_id: 'prod_123' }
+      { subdomain: 'meuclub' }
     );
     expect(mockHotmartApiRequest).toHaveBeenNthCalledWith(
       2,
       'GET',
       '/club/api/v2/modules/mod_002/pages',
       {},
-      { product_id: 'prod_123' }
+      { subdomain: 'meuclub' }
     );
 
     expect(result[0]).toHaveLength(2);
   });
 
   it('deve tratar erro de módulo não encontrado', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_invalid';
-      return undefined;
+      return defaultValue;
     });
 
     const mockError = new Error('Module not found');
@@ -140,10 +140,10 @@ describe('Club - getPages', () => {
   it('deve continuar em caso de erro com continueOnFail', async () => {
     mockThis.continueOnFail = jest.fn().mockReturnValue(true);
     
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_error';
-      return undefined;
+      return defaultValue;
     });
 
     const mockError = new Error('Access denied');
@@ -156,10 +156,10 @@ describe('Club - getPages', () => {
   });
 
   it('deve processar sem itens de entrada', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
-      return undefined;
+      return defaultValue;
     });
 
     mockHotmartApiRequest.mockResolvedValue([{ page_id: 'page_001' }]);
@@ -171,10 +171,10 @@ describe('Club - getPages', () => {
   });
 
   it('deve lidar com resposta null', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
-      return undefined;
+      return defaultValue;
     });
 
     mockHotmartApiRequest.mockResolvedValue(null);
@@ -185,10 +185,10 @@ describe('Club - getPages', () => {
   });
 
   it('deve buscar páginas de diferentes tipos', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
-      return undefined;
+      return defaultValue;
     });
 
     const mockResponse = [
@@ -227,10 +227,10 @@ describe('Club - getPages', () => {
   });
 
   it('deve processar módulo com muitas páginas', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_123';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_large';
-      return undefined;
+      return defaultValue;
     });
 
     // Criar array com 50 páginas
@@ -251,10 +251,10 @@ describe('Club - getPages', () => {
   });
 
   it('deve lidar com caracteres especiais nos IDs', async () => {
-    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
-      if (param === 'product_id') return 'prod_abc-123_XYZ';
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'subdomain') return 'club-especial';
       if (param === 'module_id') return 'mod_def-456_UVW';
-      return undefined;
+      return defaultValue;
     });
 
     mockHotmartApiRequest.mockResolvedValue([]);
@@ -265,7 +265,7 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_def-456_UVW/pages',
       {},
-      { product_id: 'prod_abc-123_XYZ' }
+      { subdomain: 'club-especial' }
     );
   });
 });

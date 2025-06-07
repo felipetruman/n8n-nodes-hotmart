@@ -66,13 +66,30 @@ export const description: INodeProperties[] = [
       },
     ],
     required: true,
-    default: 'BILLET',
+    default: 'PIX',
     description: 'Método de pagamento para quitar as parcelas em atraso',
     hint: 'PIX tem compensação imediata, Boleto em até 2 dias úteis',
     displayOptions: {
       show: {
         resource: ['negotiate'],
         operation: ['generateNegotiation'],
+      },
+    },
+  },
+  {
+    displayName: 'CPF/CNPJ do Pagador',
+    name: 'document',
+    type: 'string',
+    required: true,
+    default: '',
+    placeholder: '123.456.789-00',
+    description: 'Em caso de negociação via boleto bancário, é obrigatório fornecer o CPF ou CNPJ do comprador inadimplente.',
+    hint: 'Informe apenas números ou no formato completo',
+    displayOptions: {
+      show: {
+        resource: ['negotiate'],
+        operation: ['generateNegotiation'],
+        paymentType: ['BILLET'],
       },
     },
   },
@@ -104,15 +121,6 @@ export const description: INodeProperties[] = [
         description: 'Valor absoluto do desconto a ser aplicado no total. Exemplo: 50.00 para R$ 50,00',
         hint: 'O desconto será aplicado proporcionalmente entre as parcelas',
       },
-      {
-        displayName: 'CPF/CNPJ do Pagador',
-        name: 'document',
-        type: 'string',
-        default: '',
-        placeholder: '123.456.789-00',
-        description: 'CPF ou CNPJ do pagador. Obrigatório para pagamento via boleto',
-        hint: 'Informe apenas números ou no formato completo',
-      },
     ],
   },
 ];
@@ -131,9 +139,9 @@ export const execute = async function (
       const subscriptionId = this.getNodeParameter('subscriptionId', i) as string;
       const recurrencesStr = this.getNodeParameter('recurrences', i) as string;
       const paymentType = this.getNodeParameter('paymentType', i) as string;
+      const document = paymentType === 'BILLET' ? this.getNodeParameter('document', i) as string : '';
       const additionalOptions = this.getNodeParameter('additionalOptions', i) as {
         discountValue?: number;
-        document?: string;
       };
 
       // Converter a string de recorrências em um array de números
@@ -199,13 +207,13 @@ export const execute = async function (
       }
 
       // Validar e adicionar documento se for boleto
-      if (paymentType === 'BILLET' && (!additionalOptions.document || additionalOptions.document === '')) {
+      if (paymentType === 'BILLET' && (!document || document === '')) {
         throw new Error('CPF/CNPJ é obrigatório para pagamento via boleto');
       }
 
-      if (additionalOptions.document !== undefined && additionalOptions.document !== '') {
+      if (document !== '') {
         // Remover caracteres não numéricos do documento
-        body.document = additionalOptions.document.replace(/\D/g, '');
+        body.document = document.replace(/\D/g, '');
       }
 
       // Fazer a requisição para gerar a negociação
