@@ -66,8 +66,8 @@ describe('Product - Get All Operation', () => {
       );
 
       expect(result).toEqual([[
-        { json: mockResponse.items[0], pairedItem: { item: 0 } },
-        { json: mockResponse.items[1], pairedItem: { item: 0 } }
+        { json: { ...mockResponse.items[0], name: 'prod_1 - Product 1', original_name: 'Product 1' }, pairedItem: { item: 0 } },
+        { json: { ...mockResponse.items[1], name: 'prod_2 - Product 2', original_name: 'Product 2' }, pairedItem: { item: 0 } }
       ]]);
     });
 

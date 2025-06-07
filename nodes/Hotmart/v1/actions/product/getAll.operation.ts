@@ -15,9 +15,9 @@ type ProductListResponse = { items: ProductItem[]; page_info?: { next_page_token
 export const description: INodeProperties[] = [
   {
     ...returnAllOption,
-    default: false,
-    description: 'Se deve retornar todos os produtos disponíveis. Por padrão retorna até 50 produtos.',
-    hint: 'Ativar para buscar todos os produtos de uma vez. Útil para relatórios completos.',
+    default: true, // MUDANDO PARA TRUE POR PADRÃO
+    description: '⚡ Retornar TODOS os produtos da conta. Desative para limitar resultados.',
+    hint: '🔄 Com esta opção ativada, o sistema buscará TODOS os produtos automaticamente, mesmo que sejam centenas!',
     displayOptions: {
       show: {
         resource: ['product'],
@@ -392,9 +392,16 @@ export const execute = async function (
 
         this.logger.debug(`\n[Paginação manual] Total de itens: ${allItems.length}`);
 
+        // Formatar produtos para mostrar ID primeiro
+        const formattedItems = allItems.map(item => ({
+          ...item,
+          name: `${item.id} - ${item.name}`,
+          original_name: item.name
+        }));
+
         // Correção: Passando o array diretamente, como no getAll.operation.ts que funciona
         const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(allItems),
+          this.helpers.returnJsonArray(formattedItems),
           { itemData: { item: i } }
         );
 
@@ -416,8 +423,16 @@ export const execute = async function (
 
         // Processar resultados para o caso onde returnAll=false
         const items = response.items || [];
+        
+        // Formatar produtos para mostrar ID primeiro
+        const formattedItems = items.map(item => ({
+          ...item,
+          name: `${item.id} - ${item.name}`,
+          original_name: item.name
+        }));
+        
         const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(items),
+          this.helpers.returnJsonArray(formattedItems),
           { itemData: { item: i } }
         );
 

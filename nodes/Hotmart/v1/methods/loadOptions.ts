@@ -35,7 +35,7 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
     if (response && response.items && Array.isArray(response.items)) {
       for (const product of response.items) {
         returnData.push({
-          name: product.name,
+          name: `${product.id} - ${product.name}`,
           value: product.id,
         });
       }
@@ -73,7 +73,7 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
         // Filtrar apenas produtos de assinatura
         if (product.is_subscription === true) {
           returnData.push({
-            name: product.name,
+            name: `${product.id} - ${product.name}`,
             value: product.id,
           });
         }
@@ -148,7 +148,7 @@ export async function getEventProducts(
     if (response && response.items && Array.isArray(response.items)) {
       for (const product of response.items) {
         returnData.push({
-          name: product.name,
+          name: `${product.id} - ${product.name}`,
           value: product.id,
         });
       }
