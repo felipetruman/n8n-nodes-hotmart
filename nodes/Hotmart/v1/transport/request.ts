@@ -131,7 +131,7 @@ export async function hotmartApiRequest<T>(
       (result as any)._debug = {
         request: {
           method: options.method,
-          url: options.uri,
+          url: options.url,
           headers: options.headers,
           params: options.qs,
           body: options.body

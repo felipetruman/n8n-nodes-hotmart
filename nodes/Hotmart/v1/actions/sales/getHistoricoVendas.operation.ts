@@ -180,7 +180,7 @@ export const description: INodeProperties[] = [
     noDataExpression: false,
     description: 'Selecione o status da transação para filtrar',
     placeholder: 'Escolha um status...',
-    hint: 'APPROVED = Aprovada, COMPLETE = Completa, CANCELED = Cancelada',
+    hint: 'Cada status tem uma descrição detalhada ao passar o mouse',
     displayOptions: {
       show: {
         resource: ['sales'],
