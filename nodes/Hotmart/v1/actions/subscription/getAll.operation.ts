@@ -162,6 +162,11 @@ export const description: INodeProperties[] = [
         value: 'specific',
         description: 'Escolher status específicos para filtrar',
       },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente os códigos dos status',
+      },
     ],
     default: 'all',
     noDataExpression: false,
@@ -194,6 +199,23 @@ export const description: INodeProperties[] = [
       },
     },
     // AI will select from loadOptions values which already have descriptions
+  },
+  {
+    displayName: 'Status da Assinatura (Manual)',
+    name: 'statusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'ACTIVE,DELAYED',
+    description: 'Códigos dos status separados por vírgula',
+    hint: 'Exemplos: ACTIVE, DELAYED, CANCELLED_BY_CUSTOMER. Use os códigos exatos da API em maiúsculas.',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        statusMode: ['manual'],
+      },
+    },
   },
   {
     displayName: 'Filtros Adicionais',
@@ -694,6 +716,16 @@ export const execute = async function (
         
         // Log para debug do status processado
         this.logger.debug('Status processado:', { status: queryParams.status });
+      } else if (statusMode === 'manual') {
+        const statusManual = this.getNodeParameter('statusManual', i) as string;
+        if (statusManual) {
+          // Converter string com vírgulas para array
+          const statusArray = statusManual.includes(',') 
+            ? statusManual.split(',').map(s => s.trim())
+            : [statusManual.trim()];
+          queryParams.status = statusArray;
+          this.logger.debug('Status manual processado:', { status: queryParams.status });
+        }
       }
       // Se statusMode === 'all', não adiciona o parâmetro status (busca todos)
 
