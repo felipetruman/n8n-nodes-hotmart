@@ -14,6 +14,9 @@ export const description: INodeProperties[] = [
         operation: ['getPages'],
       },
     },
+    typeOptions: {
+      noticeType: 'info',
+    },
   },
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   
@@ -126,6 +129,9 @@ export const description: INodeProperties[] = [
         resource: ['club'],
         operation: ['getPages'],
       },
+    },
+    typeOptions: {
+      noticeType: 'info',
     },
   },
 ];

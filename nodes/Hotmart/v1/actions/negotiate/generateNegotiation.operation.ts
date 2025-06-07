@@ -16,6 +16,9 @@ export const description: INodeProperties[] = [
         operation: ['generateNegotiation'],
       },
     },
+    typeOptions: {
+      noticeType: 'warning',
+    },
   },
   {
     displayName: 'ID da Assinatura',

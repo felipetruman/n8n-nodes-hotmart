@@ -15,6 +15,9 @@ export const description: INodeProperties[] = [
         operation: ['getInfo'],
       },
     },
+    typeOptions: {
+      noticeType: 'info',
+    },
   },
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   

@@ -14,6 +14,9 @@ export const description: INodeProperties[] = [
         operation: ['delete'],
       },
     },
+    typeOptions: {
+      noticeType: 'danger',
+    },
   },
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   

@@ -14,6 +14,9 @@ export const description: INodeProperties[] = [
         operation: ['getProgress'],
       },
     },
+    typeOptions: {
+      noticeType: 'info',
+    },
   },
   {
     displayName: 'Subdomínio',
@@ -58,6 +61,9 @@ export const description: INodeProperties[] = [
         resource: ['club'],
         operation: ['getProgress'],
       },
+    },
+    typeOptions: {
+      noticeType: 'info',
     },
   },
 ];

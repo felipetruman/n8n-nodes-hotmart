@@ -19,6 +19,9 @@ export const description: INodeProperties[] = [
         operation: ['getAll'],
       },
     },
+    typeOptions: {
+      noticeType: 'info',
+    },
   },
   {
     ...returnAllOption,
@@ -109,6 +112,9 @@ export const description: INodeProperties[] = [
         resource: ['club'],
         operation: ['getAll'],
       },
+    },
+    typeOptions: {
+      noticeType: 'info',
     },
   },
 ];

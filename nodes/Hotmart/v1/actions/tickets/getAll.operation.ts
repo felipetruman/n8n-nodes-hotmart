@@ -20,6 +20,9 @@ export const description: INodeProperties[] = [
         operation: ['getAll'],
       },
     },
+    typeOptions: {
+      noticeType: 'info',
+    },
   },
   {
     ...returnAllOption,

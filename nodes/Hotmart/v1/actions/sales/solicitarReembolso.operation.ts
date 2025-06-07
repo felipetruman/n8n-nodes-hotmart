@@ -16,6 +16,9 @@ export const description: INodeProperties[] = [
         operation: ['solicitarReembolso'],
       },
     },
+    typeOptions: {
+      noticeType: 'danger',
+    },
   },
   {
     displayName: 'Código da Transação',
