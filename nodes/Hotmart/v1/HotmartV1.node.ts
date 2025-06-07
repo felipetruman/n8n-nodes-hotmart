@@ -8,7 +8,8 @@ import type {
 import { router } from './actions/router';
 import { versionDescription } from './actions/versionDescription';
 import { 
-  getProducts, 
+  getProducts,
+  getSubscriptionProducts,
   getEventProducts, 
   getCouponsByProduct,
   getSubscriptionStatuses,
@@ -60,6 +61,7 @@ export class HotmartV1 implements INodeType {
   methods = {
     loadOptions: {
       getProducts,
+      getSubscriptionProducts,
       getEventProducts,
       getCouponsByProduct,
       getSubscriptionStatuses,
