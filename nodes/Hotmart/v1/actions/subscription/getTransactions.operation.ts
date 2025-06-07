@@ -131,7 +131,7 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Filtrar por Status',
+    displayName: 'Filtrar por Status da Assinatura',
     name: 'statusMode',
     type: 'options',
     options: [

@@ -148,7 +148,7 @@ export const description: INodeProperties[] = [
     // AI will provide numeric string value directly - MUST be digits only
   },
   {
-    displayName: 'Filtrar por Status',
+    displayName: 'Filtrar por Status da Assinatura',
     name: 'statusMode',
     type: 'options',
     options: [

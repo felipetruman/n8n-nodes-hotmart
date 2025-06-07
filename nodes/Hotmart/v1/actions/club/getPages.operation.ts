@@ -72,7 +72,7 @@ export const description: INodeProperties[] = [
     typeOptions: {
       loadOptionsMethod: 'getProducts',
     },
-    required: true,
+    required: false,
     default: '',
     description: 'Selecione o produto para listar as páginas',
     displayOptions: {
