@@ -415,14 +415,14 @@ export const execute = async function (
 
       const queryParams: SalesQueryParams = {};
 
-      if (productId && productId.trim()) {
-        queryParams.product_id = productId.trim();
+      if (productId) {
+        queryParams.product_id = String(productId).trim();
       }
-      if (paymentType && paymentType.trim()) {
-        queryParams.payment_type = paymentType.trim();
+      if (paymentType) {
+        queryParams.payment_type = String(paymentType).trim();
       }
-      if (transactionStatus && transactionStatus.trim()) {
-        queryParams.transaction_status = transactionStatus.trim();
+      if (transactionStatus) {
+        queryParams.transaction_status = String(transactionStatus).trim();
       }
       if (filters.startDate) {
         queryParams.start_date = convertToTimestamp(filters.startDate);

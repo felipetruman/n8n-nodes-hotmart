@@ -554,17 +554,17 @@ export const execute = async function (
       }
       
       // Adicionar campos de primeiro nível processados
-      if (productId && productId.trim()) {
-        cleanFilters.productId = productId.trim();
+      if (productId) {
+        cleanFilters.productId = String(productId).trim();
       }
-      if (transactionStatus && transactionStatus.trim()) {
-        cleanFilters.transactionStatus = transactionStatus.trim();
+      if (transactionStatus) {
+        cleanFilters.transactionStatus = String(transactionStatus).trim();
       }
-      if (paymentType && paymentType.trim()) {
-        cleanFilters.paymentType = paymentType.trim();
+      if (paymentType) {
+        cleanFilters.paymentType = String(paymentType).trim();
       }
-      if (commissionAs && commissionAs.trim()) {
-        cleanFilters.commissionAs = commissionAs.trim();
+      if (commissionAs) {
+        cleanFilters.commissionAs = String(commissionAs).trim();
       }
 
       // Mapeamento de campos e campos de data
