@@ -52,6 +52,53 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
   return returnData;
 }
 
+export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+  const returnData: INodePropertyOptions[] = [];
+  const endpoint = 'https://developers.hotmart.com/products/api/v1/products';
+
+  try {
+    // Usar o método httpRequestWithAuthentication diretamente
+    const response = await this.helpers.httpRequestWithAuthentication.call(
+      this,
+      'hotmartOAuth2Api',
+      {
+        method: 'GET',
+        url: endpoint,
+        qs: { max_results: 100 },
+      }
+    );
+
+    if (response && response.items && Array.isArray(response.items)) {
+      for (const product of response.items) {
+        // Filtrar apenas produtos de assinatura
+        if (product.is_subscription === true) {
+          returnData.push({
+            name: product.name,
+            value: product.id,
+          });
+        }
+      }
+    }
+    
+    // Se não houver produtos de assinatura, adicionar mensagem informativa
+    if (returnData.length === 0) {
+      returnData.push({
+        name: '[INFO] Nenhum produto de assinatura encontrado',
+        value: '',
+      });
+    }
+  } catch (error) {
+    this.logger.error('Erro ao buscar produtos de assinatura Hotmart', { error });
+    // Retorna uma opção de teste para depuração
+    returnData.push({
+      name: '[ERRO] Não foi possível buscar produtos de assinatura',
+      value: 'erro',
+    });
+  }
+
+  return returnData;
+}
+
 export async function getClubSubdomains(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
   // Por enquanto, retornar opções estáticas comuns
   // Em uma implementação futura, isso poderia buscar da API Hotmart

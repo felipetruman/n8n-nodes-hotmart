@@ -87,7 +87,7 @@ export const description: INodeProperties[] = [
     name: 'productId',
     type: 'options',
     typeOptions: {
-      loadOptionsMethod: 'getProducts',
+      loadOptionsMethod: 'getSubscriptionProducts',
     },
     default: '',
     required: false,
