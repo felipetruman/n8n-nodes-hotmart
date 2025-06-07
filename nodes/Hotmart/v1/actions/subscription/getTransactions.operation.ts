@@ -429,7 +429,7 @@ export const description: INodeProperties[] = [
       {
         name: 'Protestado',
         value: 'PROTESTED',
-        description: 'Pagamento protestado em cartório',
+        description: 'Boleto protestado em cartório por falta de pagamento',
       },
       {
         name: 'Reembolsado',
