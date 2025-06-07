@@ -387,17 +387,17 @@ export const description: INodeProperties[] = [
     type: 'multiOptions',
     options: [
       {
-        name: 'Aprovado',
+        name: 'Aprovada',
         value: 'APPROVED',
         description: 'Pagamento identificado pelo sistema e acesso liberado ao cliente',
       },
       {
-        name: 'Bloqueado',
+        name: 'Bloqueada',
         value: 'BLOCKED',
         description: 'Transação bloqueada por segurança ou análise de risco',
       },
       {
-        name: 'Cancelado',
+        name: 'Cancelada',
         value: 'CANCELLED',
         description: 'Compra não concluída devido a problema ou impedimento',
       },
@@ -407,37 +407,37 @@ export const description: INodeProperties[] = [
         description: 'Cliente solicitou reembolso direto na operadora do cartão',
       },
       {
-        name: 'Completo',
+        name: 'Completa',
         value: 'COMPLETE',
         description: 'Prazo de garantia expirou, reembolso não mais disponível',
       },
       {
-        name: 'Expirado',
+        name: 'Expirada',
         value: 'EXPIRED',
         description: 'Pagamento não efetuado dentro do prazo (PIX ou boleto)',
       },
       {
-        name: 'Parcialmente Reembolsado',
+        name: 'Parcialmente Reembolsada',
         value: 'PARTIALLY_REFUNDED',
         description: 'Reembolso parcial da transação foi processado',
       },
       {
-        name: 'Boleto Impresso',
+        name: 'Boleto Gerado',
         value: 'PRINTED_BILLET',
         description: 'Boleto gerado mas pagamento ainda não identificado',
       },
       {
-        name: 'Protestado',
+        name: 'Protestada',
         value: 'PROTESTED',
         description: 'Boleto protestado em cartório por falta de pagamento',
       },
       {
-        name: 'Reembolsado',
+        name: 'Reembolsada',
         value: 'REFUNDED',
         description: 'Reembolso da compra foi liberado no sistema',
       },
       {
-        name: 'Iniciado',
+        name: 'Iniciada',
         value: 'STARTED',
         description: 'Compra iniciada mas pagamento ainda não reconhecido',
       },
