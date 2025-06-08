@@ -8,8 +8,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'sub_123abc, sub_456def, sub_789ghi',
-    description: 'Lista de códigos de assinantes para reativar, separados por vírgula. Formato: sub_[código]',
+    placeholder: 'ABC123, DEF456, GHI789',
+    description: 'Lista de códigos de assinantes para reativar, separados por vírgula',
     hint: '✅ Máximo recomendado: 100 assinaturas por vez. Apenas assinaturas CANCELADAS ou ATRASADAS',
     typeOptions: {
       rows: 3,

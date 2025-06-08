@@ -371,7 +371,7 @@ export const versionDescription: INodeTypeDescription = {
         {
           name: 'Solicitar Reembolso',
           value: 'solicitarReembolso',
-          description: '⚠️ Processa reembolso de uma venda (ação irreversível - requer confirmação)',
+          description: 'Processa reembolso de uma venda (ação irreversível - requer confirmação)',
           action: 'Solicitar Reembolso',
         },
       ],

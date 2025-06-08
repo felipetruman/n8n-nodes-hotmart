@@ -6,7 +6,7 @@ export const returnAllOption: INodeProperties = {
   name: 'returnAll',
   type: 'boolean',
   default: false,
-  description: 'Se ativado, buscará automaticamente todos os registros em todas as páginas',
+  description: 'Busque automaticamente todos os registros em todas as páginas quando ativado',
 };
 
 export const limitOption: INodeProperties = {
@@ -14,7 +14,7 @@ export const limitOption: INodeProperties = {
   name: 'limit',
   type: 'number',
   default: 50,
-  description: 'Número máximo de resultados a serem retornados',
+  description: 'Define o número máximo de resultados a retornar',
   typeOptions: {
     minValue: 1,
   },
@@ -34,7 +34,7 @@ export const maxResultsOption: INodeProperties = {
     maxValue: 500,
   },
   default: 100,
-  description: 'Quantos resultados buscar por requisição (1-500)',
+  description: 'Especifique quantos resultados buscar por requisição (1-500)',
   displayOptions: {
     show: {
       returnAll: [false],
@@ -48,14 +48,14 @@ export const dateRangeOptions: INodeProperties[] = [
     name: 'startDate',
     type: 'dateTime',
     default: '',
-    description: 'Filtrar por data inicial',
+    description: 'Filtre os resultados a partir desta data',
   },
   {
     displayName: 'Data Final',
     name: 'endDate',
     type: 'dateTime',
     default: '',
-    description: 'Filtrar por data final',
+    description: 'Filtre os resultados até esta data',
   },
 ];
 
@@ -64,7 +64,7 @@ export const productIdOption: INodeProperties = {
   name: 'productId',
   type: 'string',
   default: '',
-  description: 'Filtrar por ID do produto',
+  description: 'Filtre os resultados pelo ID do produto',
 };
 
 export const subscriptionStatusOptions = [

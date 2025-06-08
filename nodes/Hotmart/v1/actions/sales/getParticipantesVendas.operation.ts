@@ -118,8 +118,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     default: '',
     noDataExpression: false,
-    placeholder: 'prod_1234567890',
-    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    placeholder: '1234567',
+    description: 'ID completo do produto',
     hint: 'Use o ID exato como aparece na Hotmart',
     displayOptions: {
       show: {
@@ -129,8 +129,8 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
-      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+      validationRegex: "^[0-9]+$",
+      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
     },
   },
   
@@ -392,9 +392,6 @@ export const execute = async function (
         productId = this.getNodeParameter('productId', i) as string;
       } else if (productFilterMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
-        if (productId && !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
-        }
       }
       
       const commissionAsMode = this.getNodeParameter('commissionAsMode', i, 'all') as string;
@@ -403,9 +400,6 @@ export const execute = async function (
         commissionAs = this.getNodeParameter('commissionAs', i) as string;
       } else if (commissionAsMode === 'manual') {
         commissionAs = this.getNodeParameter('commissionAsManual', i) as string;
-        if (commissionAs && !/^[A-Z_]+$/.test(commissionAs)) {
-          throw new Error(`Comissionado como inválido: "${commissionAs}". Use apenas letras maiúsculas e underscore`);
-        }
       }
       
       const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
@@ -414,9 +408,6 @@ export const execute = async function (
         transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
       } else if (transactionStatusMode === 'manual') {
         transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
-        if (transactionStatus && !/^[A-Z_]+$/.test(transactionStatus)) {
-          throw new Error(`Status da transação inválido: "${transactionStatus}". Use apenas letras maiúsculas e underscore`);
-        }
       }
       
       const filters = this.getNodeParameter('filters', i, {}) as {

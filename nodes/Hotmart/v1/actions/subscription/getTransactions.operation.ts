@@ -116,8 +116,8 @@ export const description: INodeProperties[] = [
     default: '',
     noDataExpression: false,
     placeholder: '1234567',
-    description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
-    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
+    description: 'ID numérico do produto (7 dígitos). Use apenas números, não o nome do produto.',
+    hint: 'Digite apenas números. Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -565,7 +565,7 @@ export const description: INodeProperties[] = [
         type: 'string',
         default: '',
         placeholder: 'HP1234567890',
-        description: 'Código único da transação. Formato: HP[números]',
+        description: 'Código único da transação',
         hint: 'Busca uma transação específica pelo seu código',
       },
       {
@@ -620,8 +620,8 @@ export const description: INodeProperties[] = [
         name: 'subscriber_code',
         type: 'string',
         default: '',
-        placeholder: 'sub_1234567890abcdef',
-        description: 'Código único do assinante. Formato: sub_[código]',
+        placeholder: 'ABC12DEF',
+        description: 'Código único do assinante',
         hint: 'Busca todas as transações de um assinante específico',
       },
     ],
@@ -649,10 +649,6 @@ export const execute = async function (
         productId = this.getNodeParameter('productId', i) as string;
       } else if (productMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
-        // Validação adicional para ID manual
-        if (productId && !/^\d+$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Deve conter apenas números.`);
-        }
       }
       
       // Processar filtro de status com padrão 3 níveis
@@ -666,10 +662,6 @@ export const execute = async function (
         }
       } else if (statusMode === 'manual') {
         status = this.getNodeParameter('statusManual', i) as string;
-        // Validação adicional para status manual
-        if (status && !/^[A-Z_,\s]+$/.test(status)) {
-          throw new Error(`Status inválido: "${status}". Use apenas letras maiúsculas, underscore e vírgulas (ex: ACTIVE,CANCELLED_BY_CUSTOMER).`);
-        }
       }
       
       // Processar filtros com padrão 3 níveis (agora no primeiro nível)
@@ -679,9 +671,6 @@ export const execute = async function (
         billingType = this.getNodeParameter('billing_type', i) as string;
       } else if (billingTypeMode === 'manual') {
         billingType = this.getNodeParameter('billingTypeManual', i) as string;
-        if (billingType && !/^[A-Z_]+$/.test(billingType)) {
-          throw new Error(`Tipo de cobrança inválido: "${billingType}". Use apenas letras maiúsculas e underscore (ex: SUBSCRIPTION).`);
-        }
       }
 
       let recurrencyStatus: string | undefined;
@@ -690,9 +679,6 @@ export const execute = async function (
         recurrencyStatus = this.getNodeParameter('recurrency_status', i) as string;
       } else if (recurrencyStatusMode === 'manual') {
         recurrencyStatus = this.getNodeParameter('recurrencyStatusManual', i) as string;
-        if (recurrencyStatus && !/^[A-Z_]+$/.test(recurrencyStatus)) {
-          throw new Error(`Status da recorrência inválido: "${recurrencyStatus}". Use apenas letras maiúsculas e underscore (ex: PAID).`);
-        }
       }
 
 
@@ -713,9 +699,6 @@ export const execute = async function (
         paymentType = this.getNodeParameter('purchase_payment_type', i) as string;
       } else if (paymentTypeMode === 'manual') {
         paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
-        if (paymentType && !/^[A-Z_]+$/.test(paymentType)) {
-          throw new Error(`Tipo de pagamento inválido: "${paymentType}". Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD).`);
-        }
       }
 
       // Processar filtros adicionais

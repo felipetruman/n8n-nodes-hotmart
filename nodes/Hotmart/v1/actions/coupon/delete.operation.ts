@@ -61,8 +61,8 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     noDataExpression: false,
-    placeholder: 'prod_1234567890',
-    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    placeholder: '1234567',
+    description: 'ID completo do produto',
     hint: 'Use o ID exato como aparece na Hotmart',
     displayOptions: {
       show: {
@@ -72,8 +72,8 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
-      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+      validationRegex: "^[0-9]+$",
+      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
     },
   },
   
@@ -135,9 +135,9 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     noDataExpression: false,
-    placeholder: 'Ex: abc123def456',
+    placeholder: 'abc123def456',
     description: 'ID único do cupom a ser excluído',
-    hint: '⚠️ Verifique o ID antes de excluir. Esta ação não pode ser desfeita!',
+    hint: 'Atenção: Verifique o ID antes de excluir. Esta ação não pode ser desfeita!',
     displayOptions: {
       show: {
         resource: ['coupon'],
@@ -161,15 +161,11 @@ export const execute = async function (
     try {
       // Processar campos com padrão 3 níveis
       const productFilterMode = this.getNodeParameter('productFilterMode', i) as string;
-      let productId: string;
       
       if (productFilterMode === 'list') {
-        productId = this.getNodeParameter('product_id', i) as string;
+        this.getNodeParameter('product_id', i);
       } else {
-        productId = this.getNodeParameter('product_idManual', i) as string;
-        if (!productId || !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
-        }
+        this.getNodeParameter('product_idManual', i);
       }
       
       const couponFilterMode = this.getNodeParameter('couponFilterMode', i) as string;

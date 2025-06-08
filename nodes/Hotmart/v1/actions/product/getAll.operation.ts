@@ -28,8 +28,8 @@ export const description: INodeProperties[] = [
   {
     ...returnAllOption,
     default: true, // MUDANDO PARA TRUE POR PADRÃO
-    description: '⚡ Retornar TODOS os produtos da conta. Desative para limitar resultados.',
-    hint: '🔄 Com esta opção ativada, o sistema buscará TODOS os produtos automaticamente, mesmo que sejam centenas!',
+    description: 'Retorne TODOS os produtos da conta. Desative para limitar resultados.',
+    hint: 'Com esta opção ativada, o sistema buscará TODOS os produtos automaticamente, mesmo que sejam centenas!',
     displayOptions: {
       show: {
         resource: ['product'],
@@ -40,7 +40,7 @@ export const description: INodeProperties[] = [
   {
     ...limitOption,
     default: 50,
-    description: 'Quantos produtos retornar por página. Máximo permitido pela API: 500.',
+    description: 'Defina quantos produtos retornar por página. Máximo permitido pela API: 500.',
     hint: 'Use valores menores (50-100) para respostas mais rápidas.',
     placeholder: '50',
     displayOptions: {
@@ -123,8 +123,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     default: '',
     noDataExpression: false,
-    placeholder: 'prod_1234567890',
-    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    placeholder: '1234567',
+    description: 'ID completo do produto',
     hint: 'Use o ID exato como aparece na Hotmart',
     displayOptions: {
       show: {
@@ -134,8 +134,8 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
-      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+      validationRegex: "^[0-9]+$",
+      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
     },
   },
   
@@ -307,9 +307,6 @@ export const execute = async function (
         productId = this.getNodeParameter('productId', i) as string;
       } else if (productFilterMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
-        if (productId && !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
-        }
       }
       
       // Processar STATUS com padrão 3 níveis
@@ -319,9 +316,6 @@ export const execute = async function (
         status = this.getNodeParameter('status', i) as string;
       } else if (statusMode === 'manual') {
         status = this.getNodeParameter('statusManual', i) as string;
-        if (status && !/^[A-Z_]+$/.test(status)) {
-          throw new Error(`Status inválido: "${status}". Use apenas letras maiúsculas e underscore`);
-        }
       }
       
       // Processar FORMATO com padrão 3 níveis
@@ -331,13 +325,10 @@ export const execute = async function (
         format = this.getNodeParameter('format', i) as string;
       } else if (formatMode === 'manual') {
         format = this.getNodeParameter('formatManual', i) as string;
-        if (format && !/^[A-Z_]+$/.test(format)) {
-          throw new Error(`Formato inválido: "${format}". Use apenas letras maiúsculas e underscore`);
-        }
       }
 
       // Preparar filtros para a utility
-      const processedFilters: any = {};
+      const processedFilters: Record<string, string> = {};
       
       // Adicionar filtros se especificados
       if (productId) {

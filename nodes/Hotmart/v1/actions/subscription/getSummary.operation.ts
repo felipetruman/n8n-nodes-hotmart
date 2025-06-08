@@ -110,8 +110,8 @@ export const description: INodeProperties[] = [
     default: '',
     noDataExpression: false,
     placeholder: '1234567',
-    description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
-    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
+    description: 'ID numérico do produto (7 dígitos). Use apenas números, não o nome do produto.',
+    hint: 'Digite apenas números. Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -144,7 +144,7 @@ export const description: INodeProperties[] = [
         name: 'subscriberCode',
         type: 'string',
         default: '',
-        placeholder: 'sub_1234567890abcdef',
+        placeholder: 'ABC12DEF',
         description: 'Código único do assinante para sumário individual',
         hint: 'Retorna sumário específico de um assinante',
       },
@@ -197,10 +197,6 @@ export const execute = async function (
         productId = this.getNodeParameter('productId', i) as string;
       } else if (productMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
-        // Validação adicional para ID manual
-        if (productId && !/^\d+$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Deve conter apenas números.`);
-        }
       }
       // Se productMode === 'all', productId fica undefined
       

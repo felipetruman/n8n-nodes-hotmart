@@ -24,8 +24,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'usr_xxxxxxxxxxxxx',
-    hint: 'Use a operação "Obter Alunos" para listar os IDs dos alunos. O ID geralmente começa com "usr_"',
+    placeholder: 'n2OM623n46',
+    hint: 'Use a operação "Obter Alunos" para listar os IDs dos alunos',
     description: 'ID único do aluno para consultar o progresso detalhado',
     displayOptions: {
       show: {

@@ -430,10 +430,6 @@ export const execute = async function (
         eventId = this.getNodeParameter('event_id', i) as string;
       } else {
         eventId = this.getNodeParameter('eventIdManual', i) as string;
-        // Validação adicional para ID manual
-        if (!/^\d+$/.test(eventId)) {
-          throw new Error(`ID do evento inválido: "${eventId}". Deve conter apenas números.`);
-        }
       }
       
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
@@ -444,9 +440,6 @@ export const execute = async function (
         ticketStatus = this.getNodeParameter('ticket_status', i) as string;
       } else if (ticketStatusMode === 'manual') {
         ticketStatus = this.getNodeParameter('ticketStatusManual', i) as string;
-        if (ticketStatus && !/^[A-Z_]+$/.test(ticketStatus)) {
-          throw new Error(`Status do ingresso inválido: "${ticketStatus}". Use apenas letras maiúsculas e underscore`);
-        }
       }
       
       const ticketTypeMode = this.getNodeParameter('ticketTypeMode', i, 'all') as string;
@@ -455,9 +448,6 @@ export const execute = async function (
         ticketType = this.getNodeParameter('ticket_type', i) as string;
       } else if (ticketTypeMode === 'manual') {
         ticketType = this.getNodeParameter('ticketTypeManual', i) as string;
-        if (ticketType && !/^(PAID|FREE|ALL)$/.test(ticketType)) {
-          throw new Error(`Tipo de ingresso inválido: "${ticketType}". Use apenas: PAID, FREE ou ALL`);
-        }
       }
       
       const checkinStatusMode = this.getNodeParameter('checkinStatusMode', i, 'all') as string;
@@ -466,9 +456,6 @@ export const execute = async function (
         checkinStatus = this.getNodeParameter('checkin_status', i) as string;
       } else if (checkinStatusMode === 'manual') {
         checkinStatus = this.getNodeParameter('checkinStatusManual', i) as string;
-        if (checkinStatus && !/^(PENDING|PARTIAL|CONCLUDED|ALL)$/.test(checkinStatus)) {
-          throw new Error(`Status de check-in inválido: "${checkinStatus}". Use apenas: PENDING, PARTIAL, CONCLUDED ou ALL`);
-        }
       }
       
       const filters = this.getNodeParameter('filters', i, {}) as {

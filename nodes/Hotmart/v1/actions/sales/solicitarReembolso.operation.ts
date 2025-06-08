@@ -11,7 +11,7 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     description: 'Código único da transação a ser reembolsada. Exemplo: HP12345678901234',
-    hint: '⚠️ Verifique o código antes de executar - reembolsos são irreversíveis',
+    hint: 'Atenção: Verifique o código antes de executar - reembolsos são irreversíveis',
     placeholder: 'HP12345678901234',
     displayOptions: {
       show: {

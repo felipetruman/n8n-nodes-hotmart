@@ -8,8 +8,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'sub_1234567890abcdef',
-    description: 'Código único do assinante para buscar histórico de compras. Formato: sub_[código]',
+    placeholder: 'ABC12DEF',
+    description: 'Código único do assinante para buscar histórico de compras',
     hint: 'Retorna todas as transações de pagamento realizadas por este assinante, incluindo pagamentos recorrentes e upgrades',
     displayOptions: {
       show: {

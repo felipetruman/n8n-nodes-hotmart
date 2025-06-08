@@ -118,8 +118,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     default: '',
     noDataExpression: false,
-    placeholder: 'prod_1234567890',
-    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    placeholder: '1234567',
+    description: 'ID completo do produto',
     hint: 'Use o ID exato como aparece na Hotmart',
     displayOptions: {
       show: {
@@ -129,8 +129,8 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
-      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+      validationRegex: "^[0-9]+$",
+      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
     },
   },
   
@@ -339,10 +339,33 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
+      
+      // Processar campos com padrão 3 níveis
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
+      let productId: string | undefined;
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('productId', i) as string;
+      } else if (productFilterMode === 'manual') {
+        productId = this.getNodeParameter('productIdManual', i) as string;
+      }
+      
+      const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
+      let transactionStatus: string | undefined;
+      if (transactionStatusMode === 'list') {
+        transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
+      } else if (transactionStatusMode === 'manual') {
+        transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
+      }
+      
+      const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
+      let paymentType: string | undefined;
+      if (paymentTypeMode === 'list') {
+        paymentType = this.getNodeParameter('paymentType', i) as string;
+      } else if (paymentTypeMode === 'manual') {
+        paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
+      }
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
-        productId?: string;
-        transactionStatus?: string;
-        paymentType?: string;
         startDate?: string;
         endDate?: string;
         transaction?: string;
@@ -350,14 +373,14 @@ export const execute = async function (
 
       const queryParams: SalesQueryParams = {};
 
-      if (filters.productId) {
-        queryParams.product_id = filters.productId;
+      if (productId) {
+        queryParams.product_id = String(productId).trim();
       }
-      if (filters.transactionStatus) {
-        queryParams.transaction_status = filters.transactionStatus;
+      if (transactionStatus) {
+        queryParams.transaction_status = String(transactionStatus).trim();
       }
-      if (filters.paymentType) {
-        queryParams.payment_type = filters.paymentType;
+      if (paymentType) {
+        queryParams.payment_type = String(paymentType).trim();
       }
       if (filters.startDate) {
         queryParams.start_date = convertToTimestamp(filters.startDate);

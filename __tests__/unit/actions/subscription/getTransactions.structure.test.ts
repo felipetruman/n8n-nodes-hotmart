@@ -127,7 +127,7 @@ describe('getTransactions Structure Tests', () => {
       
       expect(productIdManualField?.typeOptions?.validationRegex).toBe('^[0-9]+$');
       expect(productIdManualField?.typeOptions?.validationMessage).toContain('números');
-      expect(productIdManualField?.hint).toContain('APENAS NÚMEROS');
+      expect(productIdManualField?.hint).toContain('Digite apenas números');
     });
 
     it('should have helpful hints and descriptions', () => {

@@ -97,9 +97,6 @@ export const execute = async function (
         eventId = this.getNodeParameter('event_id', i) as string;
       } else {
         eventId = this.getNodeParameter('eventIdManual', i) as string;
-        if (!eventId || !/^\d+$/.test(eventId)) {
-          throw new Error(`ID do evento inválido: "${eventId}". Deve conter apenas números.`);
-        }
       }
 
       const response = await hotmartApiRequest.call(this, 'GET', `/events/api/v1/${eventId}/info`);

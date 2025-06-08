@@ -123,8 +123,8 @@ export const description: INodeProperties[] = [
     default: '',
     noDataExpression: false,
     placeholder: '1234567',
-    description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
-    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
+    description: 'ID numérico do produto (7 dígitos). Use apenas números, não o nome do produto.',
+    hint: 'Digite apenas números. Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
     displayOptions: {
       show: {
         resource: ['sales'],

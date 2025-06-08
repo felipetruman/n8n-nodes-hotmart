@@ -8,8 +8,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'sub_1234567890abcdef',
-    description: 'Código único do assinante para reativar. Formato: sub_[código alfanumérico]',
+    placeholder: 'ABC12DEF',
+    description: 'Código único do assinante para reativar',
     hint: '✅ Apenas assinaturas CANCELADAS ou ATRASADAS podem ser reativadas',
     displayOptions: {
       show: {

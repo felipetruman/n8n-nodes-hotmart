@@ -26,7 +26,7 @@ export const description: INodeProperties[] = [
   {
     ...returnAllOption,
     default: false,
-    description: 'Se deve retornar todos os resultados ou apenas um conjunto limitado. Para grandes volumes de dados, recomenda-se usar paginação (returnAll: false)',
+    description: 'Escolha se deve retornar todos os resultados ou apenas um conjunto limitado. Para grandes volumes de dados, recomenda-se usar paginação (returnAll: false)',
     hint: 'Atenção: Retornar todos os resultados pode demorar em bases com muitas assinaturas. Use filtros para reduzir o volume',
     displayOptions: {
       show: {
@@ -39,7 +39,7 @@ export const description: INodeProperties[] = [
   {
     ...limitOption,
     default: 50,
-    description: 'Quantos resultados retornar por vez. Máximo: 500',
+    description: 'Defina quantos resultados retornar por vez. Máximo: 500',
     typeOptions: {
       minValue: 1,
       maxValue: 500,
@@ -56,7 +56,7 @@ export const description: INodeProperties[] = [
   {
     ...maxResultsOption,
     default: 100,
-    description: 'Número máximo de itens a retornar por página ao paginar. Valor máximo: 500',
+    description: 'Configure o número máximo de itens a retornar por página ao paginar. Valor máximo: 500',
     typeOptions: {
       minValue: 1,
       maxValue: 500,
@@ -132,8 +132,8 @@ export const description: INodeProperties[] = [
     default: '',
     noDataExpression: false,
     placeholder: '1234567',
-    description: 'ID numérico do produto (7 dígitos). ATENÇÃO: NÃO use o nome do produto aqui, apenas números!',
-    hint: 'APENAS NÚMEROS! Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
+    description: 'ID numérico do produto (7 dígitos). Use apenas números, não o nome do produto.',
+    hint: 'Digite apenas números. Exemplo: 1234567. Se você tem "Escola de Automação", use o ID numérico correspondente.',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -189,8 +189,8 @@ export const description: INodeProperties[] = [
     },
     default: [],
     noDataExpression: false,
-    description: 'Select subscription status to filter by',
-    placeholder: 'Choose status',
+    description: 'Selecionar status da assinatura para filtrar',
+    placeholder: 'Escolher status',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -271,8 +271,8 @@ export const description: INodeProperties[] = [
         name: 'planId',
         type: 'string',
         default: '',
-        placeholder: 'plan_abc123def456',
-        description: 'ID único do plano de assinatura. Formato: plan_[código alfanumérico]',
+        placeholder: 'PLAN123',
+        description: 'ID único do plano de assinatura',
         hint: 'Encontre o ID do plano no painel do Hotmart, seção Produtos > Planos',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
@@ -374,8 +374,8 @@ export const description: INodeProperties[] = [
         name: 'subscriberCode',
         type: 'string',
         default: '',
-        placeholder: 'sub_1234567890abcdef',
-        description: 'Código único do assinante no formato: sub_[código alfanumérico]',
+        placeholder: 'ABC12DEF',
+        description: 'Código único do assinante',
         hint: 'Use este campo para buscar uma assinatura específica por seu código único',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
@@ -423,7 +423,7 @@ export const description: INodeProperties[] = [
         type: 'string',
         default: '',
         placeholder: 'HP1234567890',
-        description: 'Código único da transação de pagamento. Formato: HP[números]',
+        description: 'Código único da transação de pagamento',
         hint: 'Encontre o código da transação no email de confirmação ou no painel do Hotmart',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
@@ -664,16 +664,6 @@ export const execute = async function (
         // Garantir que é string e não contém texto
         const productIdStr = String(productId).trim();
         
-        // Validar se é numérico
-        if (!/^\d+$/.test(productIdStr)) {
-          // Log detalhado do erro para ajudar AI Agents
-          this.logger.error('Product ID validation failed', { 
-            received: productIdStr,
-            expected: 'numeric string (e.g., 1234567)',
-            hint: 'Use the numeric ID from loadOptions value, not the display name'
-          });
-          throw new Error(`ID do produto inválido: "${productIdStr}". Deve conter apenas números. Se você tem o nome do produto (ex: "Escola de Automação"), use o ID numérico correspondente.`);
-        }
         
         queryParams.product_id = productIdStr;
       } else if (productMode === 'manual' && productIdManual) {
@@ -683,16 +673,6 @@ export const execute = async function (
         // Garantir que é string e não contém texto
         const productIdStr = String(productIdManual).trim();
         
-        // Validar se é numérico
-        if (!/^\d+$/.test(productIdStr)) {
-          // Log detalhado do erro para ajudar AI Agents
-          this.logger.error('Product ID validation failed', { 
-            received: productIdStr,
-            expected: 'numeric string (e.g., 1234567)',
-            hint: 'Use the numeric ID from loadOptions value, not the display name'
-          });
-          throw new Error(`ID do produto inválido: "${productIdStr}". Deve conter apenas números. Se você tem o nome do produto (ex: "Escola de Automação"), use o ID numérico correspondente.`);
-        }
         
         queryParams.product_id = productIdStr;
       }

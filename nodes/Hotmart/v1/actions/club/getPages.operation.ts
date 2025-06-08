@@ -76,8 +76,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'prod_1234567890',
-    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    placeholder: '1234567',
+    description: 'ID completo do produto',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -92,8 +92,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'mod_xxxxxxxxxxxxx',
-    hint: 'Use a operação "Obter Módulos" para listar os IDs disponíveis. O ID geralmente começa com "mod_"',
+    placeholder: '2z7ramxejw',
+    hint: 'Use a operação "Obter Módulos" para listar os IDs disponíveis',
     description: 'ID único do módulo de onde listar as páginas',
     displayOptions: {
       show: {

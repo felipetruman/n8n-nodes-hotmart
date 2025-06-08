@@ -91,8 +91,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     default: '',
     noDataExpression: false,
-    placeholder: 'prod_1234567890',
-    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
+    placeholder: '1234567',
+    description: 'ID completo do produto',
     hint: 'Use o ID exato como aparece na Hotmart',
     displayOptions: {
       show: {
@@ -102,8 +102,8 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
-      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+      validationRegex: "^[0-9]+$",
+      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
     },
   },
   {
@@ -125,7 +125,7 @@ export const description: INodeProperties[] = [
         name: 'code',
         type: 'string',
         default: '',
-        placeholder: 'Ex: PROMO2024, DESCONTO20',
+        placeholder: 'PROMO2024, DESCONTO20',
         description: 'Buscar cupom por código exato. Útil para verificar se um cupom específico existe',
         hint: 'Digite o código exato do cupom. A busca é sensível a maiúsculas/minúsculas',
       },
@@ -154,9 +154,6 @@ export const execute = async function (
         productId = this.getNodeParameter('product_id', i) as string;
       } else if (productFilterMode === 'manual') {
         productId = this.getNodeParameter('product_idManual', i) as string;
-        if (productId && !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
-        }
       }
       const filters = this.getNodeParameter('filters', i, {}) as {
         code?: string;

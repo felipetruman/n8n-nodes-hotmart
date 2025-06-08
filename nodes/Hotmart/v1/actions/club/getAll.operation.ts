@@ -48,7 +48,7 @@ export const description: INodeProperties[] = [
     noDataExpression: false,
     placeholder: 'minha-area-de-membros',
     description: 'Subdomínio da área de membros. Ex: Se sua área é "minha-area.club.hotmart.com", use apenas "minha-area"',
-    hint: 'APENAS o subdomínio, sem ".club.hotmart.com"',
+    hint: 'Digite apenas o subdomínio, sem ".club.hotmart.com"',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -103,10 +103,6 @@ export const execute = async function (
       // Obter subdomínio
       const subdomain = this.getNodeParameter('subdomain', i) as string;
       
-      // Validação do subdomínio
-      if (!/^[a-z0-9-]+$/.test(subdomain)) {
-        throw new Error(`Subdomínio inválido: "${subdomain}". Use apenas letras minúsculas, números e hífens.`);
-      }
       
       const filters = this.getNodeParameter('filters', i, {}) as {
         email?: string;
