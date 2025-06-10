@@ -37,6 +37,23 @@ export const description: INodeProperties[] = [
     // AI will understand based on description and user context
   },
   {
+    displayName: 'Aviso',
+    name: 'noticeAllTime',
+    type: 'notice',
+    default: '',
+    description: 'Ao selecionar "Período Total", todos os resultados serão retornados automaticamente, independente da configuração acima.',
+    typeOptions: {
+      noticeType: 'warning',
+    },
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        quickPeriod: ['allTime'],
+      },
+    },
+  },
+  {
     ...limitOption,
     default: 50,
     description: 'Defina quantos resultados retornar por vez. Máximo: 500',
@@ -269,7 +286,7 @@ export const description: INodeProperties[] = [
       {
         name: 'Período Total',
         value: 'allTime',
-        description: 'Desde a primeira venda até hoje',
+        description: 'Desde a primeira venda até hoje (retorna todos os resultados automaticamente)',
       },
       {
         name: 'Personalizado',
@@ -280,7 +297,6 @@ export const description: INodeProperties[] = [
     default: 'last30Days',
     noDataExpression: false,
     description: 'Selecione um período pré-definido para filtrar assinaturas criadas',
-    hint: 'Datas são calculadas automaticamente. "Período Total" ativa automaticamente "Retornar Todos os Resultados"',
     displayOptions: {
       show: {
         resource: ['subscription'],
