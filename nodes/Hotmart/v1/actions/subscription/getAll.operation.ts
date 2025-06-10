@@ -37,23 +37,6 @@ export const description: INodeProperties[] = [
     // AI will understand based on description and user context
   },
   {
-    displayName: 'Aviso',
-    name: 'noticeAllTime',
-    type: 'notice',
-    default: '',
-    description: 'Ao selecionar "Período Total", todos os resultados serão retornados automaticamente, independente da configuração acima.',
-    typeOptions: {
-      noticeType: 'warning',
-    },
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getAll'],
-        quickPeriod: ['allTime'],
-      },
-    },
-  },
-  {
     ...limitOption,
     default: 50,
     description: 'Defina quantos resultados retornar por vez. Máximo: 500',
@@ -288,15 +271,11 @@ export const description: INodeProperties[] = [
         value: 'allTime',
         description: 'Desde a primeira venda até hoje (retorna todos os resultados automaticamente)',
       },
-      {
-        name: 'Personalizado',
-        value: 'custom',
-        description: 'Definir datas específicas nos filtros adicionais',
-      },
     ],
     default: 'last30Days',
     noDataExpression: false,
     description: 'Selecione um período pré-definido para filtrar assinaturas criadas',
+    hint: 'Para datas específicas, use os campos de data nos Filtros Adicionais',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -382,11 +361,6 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data a partir da qual filtrar assinaturas criadas',
         hint: 'Busca assinaturas criadas a partir desta data',
-        displayOptions: {
-          show: {
-            '/quickPeriod': ['custom'],
-          },
-        },
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // naturalLanguageMap: {
@@ -436,11 +410,6 @@ export const description: INodeProperties[] = [
         default: '',
         description: 'Data até a qual filtrar assinaturas criadas',
         hint: 'Busca assinaturas criadas até esta data',
-        displayOptions: {
-          show: {
-            '/quickPeriod': ['custom'],
-          },
-        },
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // naturalLanguageMap: {
@@ -742,7 +711,7 @@ export const execute = async function (
       };
 
       // Processar período rápido
-      if (quickPeriod && quickPeriod !== 'custom') {
+      if (quickPeriod) {
         const now = new Date();
         let startDate: Date | undefined;
         let endDate: Date = now;

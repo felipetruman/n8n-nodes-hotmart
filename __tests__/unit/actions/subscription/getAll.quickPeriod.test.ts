@@ -181,7 +181,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
       expect(startDate.getUTCDate()).toBe(1);
     });
 
-    it('should not add date parameters when quickPeriod is custom', async () => {
+    it('should use manual dates from filters when no quickPeriod', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           const params: Record<string, any> = {
@@ -189,7 +189,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            quickPeriod: 'custom',
+            quickPeriod: '', // Sem período rápido
             filters: {
               accessionDate: '2024-01-01',
               endAccessionDate: '2024-01-31'
