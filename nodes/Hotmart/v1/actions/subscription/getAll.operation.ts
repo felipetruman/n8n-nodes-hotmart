@@ -218,11 +218,59 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Período de Busca',
+    displayName: 'Categoria de Período',
+    name: 'periodCategory',
+    type: 'options',
+    options: [
+      {
+        name: '📅 Períodos Mais Usados',
+        value: 'common',
+        description: 'Períodos mais comuns para análises diárias',
+      },
+      {
+        name: '📊 Períodos Relativos',
+        value: 'relative',
+        description: 'Períodos baseados em dias, semanas e meses',
+      },
+      {
+        name: '💼 Períodos Comerciais',
+        value: 'business',
+        description: 'Trimestres, semestres e anos comerciais',
+      },
+      {
+        name: '🔄 Filtros Inteligentes',
+        value: 'smart',
+        description: 'Filtros específicos para gestão de assinaturas',
+      },
+      {
+        name: '📈 Análises Comparativas',
+        value: 'comparison',
+        description: 'Períodos para comparação e análise temporal',
+      },
+      {
+        name: '🌟 Período Especial',
+        value: 'special',
+        description: 'Período total desde o início',
+      },
+    ],
+    default: 'common',
+    noDataExpression: false,
+    description: 'Escolha o tipo de período que deseja usar para filtrar',
+    hint: 'Cada categoria oferece opções específicas para suas necessidades',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  
+  // 📅 PERÍODOS MAIS USADOS
+  {
+    displayName: 'Período',
     name: 'quickPeriod',
     type: 'options',
     options: [
-      // 📅 PERÍODOS MAIS USADOS
       {
         name: 'Últimos 30 dias',
         value: 'last30Days',
@@ -243,8 +291,30 @@ export const description: INodeProperties[] = [
         value: 'lastMonth',
         description: 'Todo o mês anterior',
       },
-      
-      // 📊 PERÍODOS RELATIVOS
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Do início do ano até hoje',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione o período mais comum para sua análise',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        periodCategory: ['common'],
+      },
+    },
+  },
+  
+  // 📊 PERÍODOS RELATIVOS
+  {
+    displayName: 'Período',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
       {
         name: 'Hoje',
         value: 'today',
@@ -258,12 +328,12 @@ export const description: INodeProperties[] = [
       {
         name: 'Últimas 24 horas',
         value: 'last24Hours',
-        description: 'Assinaturas criadas nas últimas 24 horas',
+        description: 'Exatamente 24 horas atrás até agora',
       },
       {
         name: 'Últimas 48 horas',
         value: 'last48Hours',
-        description: 'Assinaturas criadas nas últimas 48 horas',
+        description: 'Exatamente 48 horas atrás até agora',
       },
       {
         name: 'Esta Semana',
@@ -278,30 +348,47 @@ export const description: INodeProperties[] = [
       {
         name: 'Últimas 2 semanas',
         value: 'last2Weeks',
-        description: 'Assinaturas criadas nas últimas 2 semanas',
+        description: '14 dias atrás até hoje',
       },
       {
         name: 'Últimos 60 dias',
         value: 'last60Days',
-        description: 'Assinaturas criadas nos últimos 2 meses',
+        description: '2 meses aproximadamente',
       },
       {
         name: 'Últimos 90 dias',
         value: 'last90Days',
-        description: 'Assinaturas criadas nos últimos 3 meses',
+        description: '3 meses aproximadamente',
       },
       {
         name: 'Últimos 180 dias',
         value: 'last180Days',
-        description: 'Assinaturas criadas nos últimos 6 meses',
+        description: '6 meses aproximadamente',
       },
       {
         name: 'Último Ano (365 dias)',
         value: 'last365Days',
-        description: 'Assinaturas criadas nos últimos 365 dias',
+        description: '365 dias atrás até hoje',
       },
-      
-      // 💼 PERÍODOS COMERCIAIS
+    ],
+    default: 'last24Hours',
+    noDataExpression: false,
+    description: 'Selecione um período relativo baseado em dias ou semanas',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        periodCategory: ['relative'],
+      },
+    },
+  },
+  
+  // 💼 PERÍODOS COMERCIAIS
+  {
+    displayName: 'Período',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
       {
         name: 'Trimestre Atual',
         value: 'currentQuarter',
@@ -323,21 +410,33 @@ export const description: INodeProperties[] = [
         description: 'Todo o semestre anterior',
       },
       {
-        name: 'Ano Atual',
-        value: 'currentYear',
-        description: 'Do início do ano até hoje',
-      },
-      {
         name: 'Ano Passado',
         value: 'lastYearComplete',
         description: 'Todo o ano anterior (1º jan a 31 dez)',
       },
-      
-      // 🔄 FILTROS INTELIGENTES PARA ASSINATURAS
+    ],
+    default: 'currentQuarter',
+    noDataExpression: false,
+    description: 'Selecione um período comercial para análises corporativas',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        periodCategory: ['business'],
+      },
+    },
+  },
+  
+  // 🔄 FILTROS INTELIGENTES
+  {
+    displayName: 'Período',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
       {
         name: 'Período de Renovação',
         value: 'renewalPeriod',
-        description: 'Próximos 7 dias de renovações (para análise de cobrança)',
+        description: 'Próximos 7 dias de renovações (análise de cobrança)',
       },
       {
         name: 'Risco de Churn',
@@ -354,8 +453,25 @@ export const description: INodeProperties[] = [
         value: 'recentCancellations',
         description: 'Cancelamentos dos últimos 7 dias',
       },
-      
-      // 📈 COMPARAÇÕES E ANÁLISES
+    ],
+    default: 'renewalPeriod',
+    noDataExpression: false,
+    description: 'Filtros específicos para gestão inteligente de assinaturas',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        periodCategory: ['smart'],
+      },
+    },
+  },
+  
+  // 📈 ANÁLISES COMPARATIVAS
+  {
+    displayName: 'Período',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
       {
         name: 'Mesmo Período Ano Passado',
         value: 'samePeridLastYear',
@@ -366,22 +482,39 @@ export const description: INodeProperties[] = [
         value: 'previousPeriod',
         description: 'Período anterior ao atual (para comparação)',
       },
-      
-      // 🌟 PERÍODOS ESPECIAIS
+    ],
+    default: 'samePeridLastYear',
+    noDataExpression: false,
+    description: 'Períodos para análise comparativa e estudos temporais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+        periodCategory: ['comparison'],
+      },
+    },
+  },
+  
+  // 🌟 PERÍODO ESPECIAL
+  {
+    displayName: 'Período',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
       {
         name: 'Período Total',
         value: 'allTime',
         description: 'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados. Todos os resultados serão retornados automaticamente.',
       },
     ],
-    default: 'last30Days',
+    default: 'allTime',
     noDataExpression: false,
-    description: 'Selecione um período pré-definido para filtrar assinaturas criadas',
-    hint: 'Para datas específicas, use os campos de data nos Filtros Adicionais',
+    description: 'Busca completa desde o início - Use com cuidado em bases grandes',
     displayOptions: {
       show: {
         resource: ['subscription'],
         operation: ['getAll'],
+        periodCategory: ['special'],
       },
     },
   },
@@ -794,7 +927,8 @@ export const execute = async function (
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       const status = this.getNodeParameter('status', i, []) as string | string[];
       
-      // Get quickPeriod from top level
+      // Get period selection from top level  
+      const periodCategory = this.getNodeParameter('periodCategory', i, 'common') as string;
       const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
       
       const filters = this.getNodeParameter('filters', i, {}) as {
