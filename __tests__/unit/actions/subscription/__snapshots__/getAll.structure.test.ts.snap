@@ -57,7 +57,13 @@ exports[`subscription/getAll Structure Tests Field Structure Validation should m
     "type": "string",
   },
   {
-    "hasOptions": 13,
+    "hasOptions": undefined,
+    "name": "quickPeriod",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": 12,
     "name": "filters",
     "required": false,
     "type": "collection",

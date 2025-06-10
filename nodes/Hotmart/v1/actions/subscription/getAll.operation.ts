@@ -218,6 +218,78 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Período de Busca',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
+      {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Assinaturas criadas nos últimos 30 dias',
+      },
+      {
+        name: 'Últimas 24 horas',
+        value: 'last24Hours',
+        description: 'Assinaturas criadas nas últimas 24 horas',
+      },
+      {
+        name: 'Últimos 7 dias',
+        value: 'last7Days',
+        description: 'Assinaturas criadas na última semana',
+      },
+      {
+        name: 'Últimos 60 dias',
+        value: 'last60Days',
+        description: 'Assinaturas criadas nos últimos 2 meses',
+      },
+      {
+        name: 'Últimos 180 dias',
+        value: 'last180Days',
+        description: 'Assinaturas criadas nos últimos 6 meses',
+      },
+      {
+        name: 'Mês Atual',
+        value: 'currentMonth',
+        description: 'Do início do mês até hoje',
+      },
+      {
+        name: 'Mês Passado',
+        value: 'lastMonth',
+        description: 'Todo o mês anterior',
+      },
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Do início do ano até hoje',
+      },
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Do início do trimestre até hoje',
+      },
+      {
+        name: 'Período Total',
+        value: 'allTime',
+        description: 'Desde a primeira venda até hoje',
+      },
+      {
+        name: 'Personalizado',
+        value: 'custom',
+        description: 'Definir datas específicas nos filtros adicionais',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione um período pré-definido para filtrar assinaturas criadas',
+    hint: 'Ao selecionar um período rápido, as datas são calculadas automaticamente. Use "Personalizado" para definir datas específicas',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
     displayName: 'Filtros Adicionais',
     name: 'filters',
     type: 'collection',
@@ -232,72 +304,6 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      {
-        displayName: 'Período Rápido',
-        name: 'quickPeriod',
-        type: 'options',
-        options: [
-          {
-            name: 'Personalizado',
-            value: 'custom',
-            description: 'Usar campos de data abaixo',
-          },
-          {
-            name: 'Últimos 30 dias',
-            value: 'last30Days',
-            description: 'Assinaturas criadas nos últimos 30 dias',
-          },
-          {
-            name: 'Últimas 24 horas',
-            value: 'last24Hours',
-            description: 'Assinaturas criadas nas últimas 24 horas',
-          },
-          {
-            name: 'Últimos 7 dias',
-            value: 'last7Days',
-            description: 'Assinaturas criadas na última semana',
-          },
-          {
-            name: 'Últimos 60 dias',
-            value: 'last60Days',
-            description: 'Assinaturas criadas nos últimos 2 meses',
-          },
-          {
-            name: 'Últimos 180 dias',
-            value: 'last180Days',
-            description: 'Assinaturas criadas nos últimos 6 meses',
-          },
-          {
-            name: 'Mês Atual',
-            value: 'currentMonth',
-            description: 'Do início do mês até hoje',
-          },
-          {
-            name: 'Mês Passado',
-            value: 'lastMonth',
-            description: 'Todo o mês anterior',
-          },
-          {
-            name: 'Ano Atual',
-            value: 'currentYear',
-            description: 'Do início do ano até hoje',
-          },
-          {
-            name: 'Trimestre Atual',
-            value: 'currentQuarter',
-            description: 'Do início do trimestre até hoje',
-          },
-          {
-            name: 'Período Total',
-            value: 'allTime',
-            description: 'Desde a primeira venda até hoje',
-          },
-        ],
-        default: 'custom',
-        noDataExpression: false,
-        description: 'Selecione um período pré-definido para filtrar assinaturas',
-        hint: 'Ao selecionar um período rápido, os campos de data serão preenchidos automaticamente',
-      },
       {
         displayName: 'Nome do Plano',
         name: 'plan',
@@ -363,7 +369,7 @@ export const description: INodeProperties[] = [
         hint: 'Busca assinaturas criadas a partir desta data',
         displayOptions: {
           show: {
-            quickPeriod: ['custom'],
+            '/quickPeriod': ['custom'],
           },
         },
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
@@ -417,7 +423,7 @@ export const description: INodeProperties[] = [
         hint: 'Busca assinaturas criadas até esta data',
         displayOptions: {
           show: {
-            quickPeriod: ['custom'],
+            '/quickPeriod': ['custom'],
           },
         },
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
@@ -692,8 +698,10 @@ export const execute = async function (
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       const status = this.getNodeParameter('status', i, []) as string | string[];
       
+      // Get quickPeriod from top level
+      const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
-        quickPeriod?: string;
         plan?: string;
         planId?: string;
         accessionDate?: string;
@@ -709,12 +717,12 @@ export const execute = async function (
       };
 
       // Processar período rápido
-      if (filters && filters.quickPeriod && filters.quickPeriod !== 'custom') {
+      if (quickPeriod && quickPeriod !== 'custom') {
         const now = new Date();
         let startDate: Date | undefined;
         let endDate: Date = now;
 
-        switch (filters.quickPeriod) {
+        switch (quickPeriod) {
           case 'last30Days':
             startDate = new Date(now);
             startDate.setDate(startDate.getDate() - 30);
@@ -771,7 +779,7 @@ export const execute = async function (
           
           // Log para debug
           this.logger.debug('Período rápido calculado:', {
-            quickPeriod: filters.quickPeriod,
+            quickPeriod: quickPeriod,
             startDate: filters.accessionDate,
             endDate: filters.endAccessionDate,
           });
@@ -800,12 +808,8 @@ export const execute = async function (
         'endDateNextCharge',
       ];
 
-      // Remover quickPeriod dos filtros antes de processar
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { quickPeriod, ...filtersWithoutQuickPeriod } = filters || {};
-
       // Usar buildQueryParams para campos simples
-      const queryParams = buildQueryParams(filtersWithoutQuickPeriod, fieldMapping, dateFields) as SubscriptionQueryParams;
+      const queryParams = buildQueryParams(filters, fieldMapping, dateFields) as SubscriptionQueryParams;
 
       // Processar produto baseado no modo selecionado
       if (productMode === 'list' && productId) {
@@ -861,17 +865,17 @@ export const execute = async function (
       // Se statusMode === 'all', não adiciona o parâmetro status (busca todos)
 
       // Campos que não precisam de mapeamento
-      if (filtersWithoutQuickPeriod?.plan) {
-        queryParams.plan = filtersWithoutQuickPeriod.plan;
+      if (filters?.plan) {
+        queryParams.plan = filters.plan;
       }
 
-      if (filtersWithoutQuickPeriod?.transaction) {
-        queryParams.transaction = filtersWithoutQuickPeriod.transaction;
+      if (filters?.transaction) {
+        queryParams.transaction = filters.transaction;
       }
 
       // Só adicionar trial se for explicitamente true
       // (default false não deve adicionar o parâmetro)
-      if (filtersWithoutQuickPeriod?.trial === true) {
+      if (filters?.trial === true) {
         queryParams.trial = true;
       }
 

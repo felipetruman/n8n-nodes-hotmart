@@ -40,9 +40,8 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            filters: {
-              quickPeriod: 'last30Days'
-            }
+            quickPeriod: 'last30Days',
+            filters: {}
           };
           return params[param] ?? defaultValue;
         });
@@ -92,9 +91,9 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            filters: {
-              quickPeriod: 'currentMonth'
-            }
+            quickPeriod: 'currentMonth'
+,
+            filters: {}
           };
           return params[param] ?? defaultValue;
         });
@@ -124,9 +123,9 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            filters: {
-              quickPeriod: 'lastMonth'
-            }
+            quickPeriod: 'lastMonth'
+,
+            filters: {}
           };
           return params[param] ?? defaultValue;
         });
@@ -160,9 +159,9 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            filters: {
-              quickPeriod: 'allTime'
-            }
+            quickPeriod: 'allTime'
+,
+            filters: {}
           };
           return params[param] ?? defaultValue;
         });
@@ -190,8 +189,8 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
+            quickPeriod: 'custom',
             filters: {
-              quickPeriod: 'custom',
               accessionDate: '2024-01-01',
               endAccessionDate: '2024-01-31'
             }
@@ -220,9 +219,9 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            filters: {
-              quickPeriod: 'last7Days'
-            }
+            quickPeriod: 'last7Days'
+,
+            filters: {}
           };
           return params[param] ?? defaultValue;
         });
