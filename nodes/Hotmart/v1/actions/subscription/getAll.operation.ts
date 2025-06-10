@@ -171,7 +171,6 @@ export const description: INodeProperties[] = [
     default: 'all',
     noDataExpression: false,
     description: 'Como você deseja filtrar as assinaturas por status?',
-    hint: 'Dica: "Todos os Status" é mais rápido para análises gerais',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -281,7 +280,7 @@ export const description: INodeProperties[] = [
     default: 'last30Days',
     noDataExpression: false,
     description: 'Selecione um período pré-definido para filtrar assinaturas criadas',
-    hint: 'Ao selecionar um período rápido, as datas são calculadas automaticamente. Use "Personalizado" para definir datas específicas',
+    hint: 'Datas são calculadas automaticamente. "Período Total" ativa automaticamente "Retornar Todos os Resultados"',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -675,7 +674,17 @@ export const execute = async function (
 
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
-      const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+      // Get quickPeriod to check if we should override returnAll
+      const quickPeriodCheck = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
+      // Se período total está selecionado, forçar returnAll para true
+      const returnAllParam = this.getNodeParameter('returnAll', i, false) as boolean;
+      const returnAll = quickPeriodCheck === 'allTime' ? true : returnAllParam;
+      
+      // Log quando override acontece
+      if (quickPeriodCheck === 'allTime' && !returnAllParam) {
+        this.logger?.info('Período Total selecionado: ativando automaticamente "Retornar Todos os Resultados"');
+      }
       
       // Get productMode from top level
       const productMode = this.getNodeParameter('productMode', i, 'all') as string;

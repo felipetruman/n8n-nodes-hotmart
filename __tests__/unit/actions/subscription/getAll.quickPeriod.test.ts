@@ -241,5 +241,61 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
         })
       );
     });
+
+    it('should automatically set returnAll to true when allTime is selected', async () => {
+      mockThis.getNodeParameter = jest.fn()
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          const params: Record<string, any> = {
+            returnAll: false, // User didn't check this
+            limit: 10,
+            productMode: 'all',
+            statusMode: 'all',
+            quickPeriod: 'allTime', // But selected all time
+            filters: {}
+          };
+          return params[param] ?? defaultValue;
+        });
+
+      // Mock multiple pages to verify returnAll behavior
+      mockHotmartApiRequest
+        .mockResolvedValueOnce({ items: [{id: 1}], page_info: { next_page_token: 'page2' } })
+        .mockResolvedValueOnce({ items: [{id: 2}], page_info: {} });
+
+      await execute.call(mockThis, testItems);
+
+      // Verificar que o logger foi chamado informando sobre o override
+      expect(mockThis.logger.info).toHaveBeenCalledWith(
+        'Período Total selecionado: ativando automaticamente "Retornar Todos os Resultados"'
+      );
+
+      // Verificar que foram feitas múltiplas chamadas (paginação)
+      expect(mockHotmartApiRequest).toHaveBeenCalledTimes(2);
+    });
+
+    it('should respect returnAll=false when period is not allTime', async () => {
+      mockThis.getNodeParameter = jest.fn()
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          const params: Record<string, any> = {
+            returnAll: false,
+            limit: 10,
+            productMode: 'all',
+            statusMode: 'all',
+            quickPeriod: 'last30Days',
+            filters: {}
+          };
+          return params[param] ?? defaultValue;
+        });
+
+      const mockResponse = { items: [{id: 1}, {id: 2}], page_info: { next_page_token: 'page2' } };
+      mockHotmartApiRequest.mockResolvedValueOnce(mockResponse);
+
+      await execute.call(mockThis, testItems);
+
+      // Verificar que foi feita apenas uma chamada (sem paginação)
+      expect(mockHotmartApiRequest).toHaveBeenCalledTimes(1);
+      
+      // Verificar que o logger de override NÃO foi chamado
+      expect(mockThis.logger.info).not.toHaveBeenCalled();
+    });
   });
 });
