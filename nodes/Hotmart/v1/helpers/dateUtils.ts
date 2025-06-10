@@ -163,3 +163,220 @@ export function processDateParameters(params: Record<string, unknown>, endpoint?
   
   return processed;
 }
+
+/**
+ * Calcula datas de início e fim para períodos pré-definidos
+ * @param {string} period - Identificador do período (ex: 'last30Days', 'currentMonth')
+ * @returns {{ startDate: Date, endDate: Date } | null} Objeto com datas calculadas ou null se período inválido
+ * @description Calcula automaticamente as datas baseado no período selecionado.
+ * Suporta períodos relativos, comerciais, filtros inteligentes e comparações.
+ * 
+ * @example
+ * // Período relativo
+ * calculatePeriodDates('last30Days')
+ * // Returns: { startDate: Date(30 dias atrás), endDate: Date(agora) }
+ * 
+ * @example
+ * // Período comercial
+ * calculatePeriodDates('currentQuarter')
+ * // Returns: { startDate: Date(início do trimestre), endDate: Date(agora) }
+ * 
+ * @example
+ * // Filtro inteligente
+ * calculatePeriodDates('renewalPeriod')
+ * // Returns: { startDate: Date(agora), endDate: Date(7 dias à frente) }
+ */
+export function calculatePeriodDates(period: string): { startDate: Date; endDate: Date } | null {
+  const now = new Date();
+  let startDate: Date;
+  let endDate: Date = now;
+
+  switch (period) {
+    // 📊 PERÍODOS RELATIVOS BÁSICOS
+    case 'last24Hours':
+      startDate = new Date(now);
+      startDate.setHours(startDate.getHours() - 24);
+      break;
+    
+    case 'last48Hours':
+      startDate = new Date(now);
+      startDate.setHours(startDate.getHours() - 48);
+      break;
+    
+    case 'last7Days':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 7);
+      break;
+    
+    case 'last2Weeks':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 14);
+      break;
+    
+    case 'last30Days':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 30);
+      break;
+    
+    case 'last60Days':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 60);
+      break;
+    
+    case 'last90Days':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 90);
+      break;
+    
+    case 'last180Days':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 180);
+      break;
+    
+    case 'last365Days':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 365);
+      break;
+
+    // 📅 PERÍODOS DE MESES
+    case 'currentMonth':
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      break;
+    
+    case 'lastMonth':
+      startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      endDate = new Date(now.getFullYear(), now.getMonth(), 0); // Último dia do mês anterior
+      break;
+
+    // 💼 PERÍODOS COMERCIAIS
+    case 'currentQuarter':
+      const currentQuarter = Math.floor(now.getMonth() / 3);
+      startDate = new Date(now.getFullYear(), currentQuarter * 3, 1);
+      break;
+    
+    case 'lastQuarter':
+      const lastQuarter = Math.floor(now.getMonth() / 3) - 1;
+      if (lastQuarter < 0) {
+        // Se estamos no Q1, último trimestre é Q4 do ano anterior
+        startDate = new Date(now.getFullYear() - 1, 9, 1); // Q4 = outubro (mês 9)
+        endDate = new Date(now.getFullYear() - 1, 11, 31); // Dezembro
+      } else {
+        startDate = new Date(now.getFullYear(), lastQuarter * 3, 1);
+        endDate = new Date(now.getFullYear(), (lastQuarter + 1) * 3, 0); // Último dia do trimestre
+      }
+      break;
+    
+    case 'currentSemester':
+      const currentSemester = Math.floor(now.getMonth() / 6);
+      startDate = new Date(now.getFullYear(), currentSemester * 6, 1);
+      break;
+    
+    case 'lastSemester':
+      const lastSemester = Math.floor(now.getMonth() / 6) - 1;
+      if (lastSemester < 0) {
+        // Se estamos no S1, último semestre é S2 do ano anterior
+        startDate = new Date(now.getFullYear() - 1, 6, 1); // Julho
+        endDate = new Date(now.getFullYear() - 1, 11, 31); // Dezembro
+      } else {
+        startDate = new Date(now.getFullYear(), lastSemester * 6, 1);
+        endDate = new Date(now.getFullYear(), (lastSemester + 1) * 6, 0);
+      }
+      break;
+    
+    case 'currentYear':
+      startDate = new Date(now.getFullYear(), 0, 1);
+      break;
+    
+    case 'lastYearComplete':
+      startDate = new Date(now.getFullYear() - 1, 0, 1);
+      endDate = new Date(now.getFullYear() - 1, 11, 31);
+      break;
+
+    // 🔄 FILTROS INTELIGENTES PARA ASSINATURAS
+    case 'renewalPeriod':
+      // Próximos 7 dias de renovações (futuro)
+      startDate = new Date(now);
+      endDate = new Date(now);
+      endDate.setDate(endDate.getDate() + 7);
+      break;
+    
+    case 'churnRisk':
+      // Assinaturas vencendo em 30 dias (futuro)
+      startDate = new Date(now);
+      endDate = new Date(now);
+      endDate.setDate(endDate.getDate() + 30);
+      break;
+    
+    case 'trialPeriod':
+      // Últimos 30 dias (período comum de trial)
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 30);
+      break;
+    
+    case 'recentCancellations':
+      // Cancelamentos dos últimos 7 dias
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 7);
+      break;
+
+    // 📈 COMPARAÇÕES E ANÁLISES
+    case 'samePeridLastYear':
+      // Mesmo período do ano passado (últimos 30 dias do ano anterior)
+      const yearAgo = new Date(now);
+      yearAgo.setFullYear(yearAgo.getFullYear() - 1);
+      startDate = new Date(yearAgo);
+      startDate.setDate(startDate.getDate() - 30);
+      endDate = yearAgo;
+      break;
+    
+    case 'previousPeriod':
+      // Período anterior (últimos 30 dias antes dos últimos 30 dias)
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 60); // 60 dias atrás
+      endDate = new Date(now);
+      endDate.setDate(endDate.getDate() - 30); // 30 dias atrás
+      break;
+
+    // 🌟 PERÍODOS ESPECIAIS
+    case 'allTime':
+      // Unix epoch - 1 de janeiro de 1970
+      startDate = new Date('1970-01-01T00:00:00Z');
+      break;
+    
+    case 'thisWeek':
+      // Início da semana (domingo)
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - startDate.getDay());
+      startDate.setHours(0, 0, 0, 0);
+      break;
+    
+    case 'lastWeek':
+      // Semana passada completa
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - startDate.getDay() - 7);
+      startDate.setHours(0, 0, 0, 0);
+      endDate = new Date(startDate);
+      endDate.setDate(endDate.getDate() + 6);
+      endDate.setHours(23, 59, 59, 999);
+      break;
+    
+    case 'yesterday':
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 1);
+      startDate.setHours(0, 0, 0, 0);
+      endDate = new Date(startDate);
+      endDate.setHours(23, 59, 59, 999);
+      break;
+    
+    case 'today':
+      startDate = new Date(now);
+      startDate.setHours(0, 0, 0, 0);
+      endDate = new Date(now);
+      break;
+
+    default:
+      return null; // Período não reconhecido
+  }
+
+  return { startDate, endDate };
+}

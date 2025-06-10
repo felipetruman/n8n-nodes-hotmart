@@ -14,6 +14,7 @@ import {
 } from '../common.descriptions';
 import { formatOutput } from '../../helpers/outputFormatter';
 import { buildQueryParams } from '../../helpers/queryBuilder';
+import { calculatePeriodDates } from '../../helpers/dateUtils';
 
 type SubscriptionListResponse = { items: SubscriptionItem[]; page_info?: { next_page_token?: string } };
 
@@ -221,30 +222,16 @@ export const description: INodeProperties[] = [
     name: 'quickPeriod',
     type: 'options',
     options: [
+      // 📅 PERÍODOS MAIS USADOS
       {
         name: 'Últimos 30 dias',
         value: 'last30Days',
         description: 'Assinaturas criadas nos últimos 30 dias',
       },
       {
-        name: 'Últimas 24 horas',
-        value: 'last24Hours',
-        description: 'Assinaturas criadas nas últimas 24 horas',
-      },
-      {
         name: 'Últimos 7 dias',
         value: 'last7Days',
         description: 'Assinaturas criadas na última semana',
-      },
-      {
-        name: 'Últimos 60 dias',
-        value: 'last60Days',
-        description: 'Assinaturas criadas nos últimos 2 meses',
-      },
-      {
-        name: 'Últimos 180 dias',
-        value: 'last180Days',
-        description: 'Assinaturas criadas nos últimos 6 meses',
       },
       {
         name: 'Mês Atual',
@@ -256,16 +243,131 @@ export const description: INodeProperties[] = [
         value: 'lastMonth',
         description: 'Todo o mês anterior',
       },
+      
+      // 📊 PERÍODOS RELATIVOS
+      {
+        name: 'Hoje',
+        value: 'today',
+        description: 'Assinaturas criadas hoje',
+      },
+      {
+        name: 'Ontem',
+        value: 'yesterday',
+        description: 'Assinaturas criadas ontem',
+      },
+      {
+        name: 'Últimas 24 horas',
+        value: 'last24Hours',
+        description: 'Assinaturas criadas nas últimas 24 horas',
+      },
+      {
+        name: 'Últimas 48 horas',
+        value: 'last48Hours',
+        description: 'Assinaturas criadas nas últimas 48 horas',
+      },
+      {
+        name: 'Esta Semana',
+        value: 'thisWeek',
+        description: 'Do início da semana até hoje',
+      },
+      {
+        name: 'Semana Passada',
+        value: 'lastWeek',
+        description: 'Toda a semana anterior',
+      },
+      {
+        name: 'Últimas 2 semanas',
+        value: 'last2Weeks',
+        description: 'Assinaturas criadas nas últimas 2 semanas',
+      },
+      {
+        name: 'Últimos 60 dias',
+        value: 'last60Days',
+        description: 'Assinaturas criadas nos últimos 2 meses',
+      },
+      {
+        name: 'Últimos 90 dias',
+        value: 'last90Days',
+        description: 'Assinaturas criadas nos últimos 3 meses',
+      },
+      {
+        name: 'Últimos 180 dias',
+        value: 'last180Days',
+        description: 'Assinaturas criadas nos últimos 6 meses',
+      },
+      {
+        name: 'Último Ano (365 dias)',
+        value: 'last365Days',
+        description: 'Assinaturas criadas nos últimos 365 dias',
+      },
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Do início do trimestre até hoje',
+      },
+      {
+        name: 'Trimestre Passado',
+        value: 'lastQuarter',
+        description: 'Todo o trimestre anterior',
+      },
+      {
+        name: 'Semestre Atual',
+        value: 'currentSemester',
+        description: 'Do início do semestre até hoje',
+      },
+      {
+        name: 'Semestre Passado',
+        value: 'lastSemester',
+        description: 'Todo o semestre anterior',
+      },
       {
         name: 'Ano Atual',
         value: 'currentYear',
         description: 'Do início do ano até hoje',
       },
       {
-        name: 'Trimestre Atual',
-        value: 'currentQuarter',
-        description: 'Do início do trimestre até hoje',
+        name: 'Ano Passado',
+        value: 'lastYearComplete',
+        description: 'Todo o ano anterior (1º jan a 31 dez)',
       },
+      
+      // 🔄 FILTROS INTELIGENTES PARA ASSINATURAS
+      {
+        name: 'Período de Renovação',
+        value: 'renewalPeriod',
+        description: 'Próximos 7 dias de renovações (para análise de cobrança)',
+      },
+      {
+        name: 'Risco de Churn',
+        value: 'churnRisk',
+        description: 'Assinaturas vencendo em 30 dias (risco de cancelamento)',
+      },
+      {
+        name: 'Período de Trial',
+        value: 'trialPeriod',
+        description: 'Assinaturas em período de teste (últimos 30 dias)',
+      },
+      {
+        name: 'Cancelamentos Recentes',
+        value: 'recentCancellations',
+        description: 'Cancelamentos dos últimos 7 dias',
+      },
+      
+      // 📈 COMPARAÇÕES E ANÁLISES
+      {
+        name: 'Mesmo Período Ano Passado',
+        value: 'samePeridLastYear',
+        description: 'Compara com o mesmo período do ano anterior',
+      },
+      {
+        name: 'Período Anterior',
+        value: 'previousPeriod',
+        description: 'Período anterior ao atual (para comparação)',
+      },
+      
+      // 🌟 PERÍODOS ESPECIAIS
       {
         name: 'Período Total',
         value: 'allTime',
@@ -710,66 +812,14 @@ export const execute = async function (
         endDateNextCharge?: string;
       };
 
-      // Processar período rápido
+      // Processar período rápido usando helper function
       if (quickPeriod) {
-        const now = new Date();
-        let startDate: Date | undefined;
-        let endDate: Date = now;
-
-        switch (quickPeriod) {
-          case 'last30Days':
-            startDate = new Date(now);
-            startDate.setDate(startDate.getDate() - 30);
-            break;
-          
-          case 'last24Hours':
-            startDate = new Date(now);
-            startDate.setHours(startDate.getHours() - 24);
-            break;
-          
-          case 'last7Days':
-            startDate = new Date(now);
-            startDate.setDate(startDate.getDate() - 7);
-            break;
-          
-          case 'last60Days':
-            startDate = new Date(now);
-            startDate.setDate(startDate.getDate() - 60);
-            break;
-          
-          case 'last180Days':
-            startDate = new Date(now);
-            startDate.setDate(startDate.getDate() - 180);
-            break;
-          
-          case 'currentMonth':
-            startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-            break;
-          
-          case 'lastMonth':
-            startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-            endDate = new Date(now.getFullYear(), now.getMonth(), 0); // Último dia do mês anterior
-            break;
-          
-          case 'currentYear':
-            startDate = new Date(now.getFullYear(), 0, 1);
-            break;
-          
-          case 'currentQuarter':
-            const currentQuarter = Math.floor(now.getMonth() / 3);
-            startDate = new Date(now.getFullYear(), currentQuarter * 3, 1);
-            break;
-          
-          case 'allTime':
-            // Unix epoch - 1 de janeiro de 1970
-            startDate = new Date('1970-01-01T00:00:00Z');
-            break;
-        }
-
-        // Se temos datas calculadas, sobrescrever os campos de data
-        if (startDate) {
-          filters.accessionDate = startDate.toISOString();
-          filters.endAccessionDate = endDate.toISOString();
+        const dateRange = calculatePeriodDates(quickPeriod);
+        
+        if (dateRange) {
+          // Sobrescrever os campos de data com as datas calculadas
+          filters.accessionDate = dateRange.startDate.toISOString();
+          filters.endAccessionDate = dateRange.endDate.toISOString();
           
           // Log para debug
           this.logger.debug('Período rápido calculado:', {
@@ -777,6 +827,9 @@ export const execute = async function (
             startDate: filters.accessionDate,
             endDate: filters.endAccessionDate,
           });
+        } else {
+          // Período não reconhecido
+          this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
         }
       }
 
