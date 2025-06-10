@@ -273,7 +273,6 @@ export const description: INodeProperties[] = [
       },
     ],
     default: 'last30Days',
-    noDataExpression: false,
     description: 'Selecione um período pré-definido para filtrar assinaturas criadas',
     hint: '={{$parameter.quickPeriod === "allTime" ? "Atenção: Buscar período total pode demorar vários minutos dependendo do volume de dados. Todos os resultados serão retornados automaticamente." : "Para datas específicas, use os campos de data nos Filtros Adicionais"}}',
     displayOptions: {
