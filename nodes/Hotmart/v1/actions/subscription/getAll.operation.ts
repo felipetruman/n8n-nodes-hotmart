@@ -218,59 +218,16 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'Categoria de Período',
-    name: 'periodCategory',
-    type: 'options',
-    options: [
-      {
-        name: '📅 Períodos Mais Usados',
-        value: 'common',
-        description: 'Períodos mais comuns para análises diárias',
-      },
-      {
-        name: '📊 Períodos Relativos',
-        value: 'relative',
-        description: 'Períodos baseados em dias, semanas e meses',
-      },
-      {
-        name: '💼 Períodos Comerciais',
-        value: 'business',
-        description: 'Trimestres, semestres e anos comerciais',
-      },
-      {
-        name: '🔄 Filtros Inteligentes',
-        value: 'smart',
-        description: 'Filtros específicos para gestão de assinaturas',
-      },
-      {
-        name: '📈 Análises Comparativas',
-        value: 'comparison',
-        description: 'Períodos para comparação e análise temporal',
-      },
-      {
-        name: '🌟 Período Especial',
-        value: 'special',
-        description: 'Período total desde o início',
-      },
-    ],
-    default: 'common',
-    noDataExpression: false,
-    description: 'Escolha o tipo de período que deseja usar para filtrar',
-    hint: 'Cada categoria oferece opções específicas para suas necessidades',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getAll'],
-      },
-    },
-  },
-  
-  // 📅 PERÍODOS MAIS USADOS
-  {
-    displayName: 'Período',
+    displayName: 'Período de Busca',
     name: 'quickPeriod',
     type: 'options',
     options: [
+      // 📅 PERÍODOS MAIS USADOS
+      {
+        name: '━━━ 📅 Períodos Mais Usados ━━━',
+        value: '_divider_common',
+        description: 'Períodos mais comuns para análises diárias',
+      },
       {
         name: 'Últimos 30 dias',
         value: 'last30Days',
@@ -296,25 +253,13 @@ export const description: INodeProperties[] = [
         value: 'currentYear',
         description: 'Do início do ano até hoje',
       },
-    ],
-    default: 'last30Days',
-    noDataExpression: false,
-    description: 'Selecione o período mais comum para sua análise',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getAll'],
-        periodCategory: ['common'],
+      
+      // 📊 PERÍODOS RELATIVOS
+      {
+        name: '━━━ 📊 Períodos Relativos ━━━',
+        value: '_divider_relative',
+        description: 'Períodos baseados em dias, semanas e meses',
       },
-    },
-  },
-  
-  // 📊 PERÍODOS RELATIVOS
-  {
-    displayName: 'Período',
-    name: 'quickPeriod',
-    type: 'options',
-    options: [
       {
         name: 'Hoje',
         value: 'today',
@@ -370,25 +315,13 @@ export const description: INodeProperties[] = [
         value: 'last365Days',
         description: '365 dias atrás até hoje',
       },
-    ],
-    default: 'last24Hours',
-    noDataExpression: false,
-    description: 'Selecione um período relativo baseado em dias ou semanas',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getAll'],
-        periodCategory: ['relative'],
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: '━━━ 💼 Períodos Comerciais ━━━',
+        value: '_divider_business',
+        description: 'Trimestres, semestres e anos comerciais',
       },
-    },
-  },
-  
-  // 💼 PERÍODOS COMERCIAIS
-  {
-    displayName: 'Período',
-    name: 'quickPeriod',
-    type: 'options',
-    options: [
       {
         name: 'Trimestre Atual',
         value: 'currentQuarter',
@@ -414,25 +347,13 @@ export const description: INodeProperties[] = [
         value: 'lastYearComplete',
         description: 'Todo o ano anterior (1º jan a 31 dez)',
       },
-    ],
-    default: 'currentQuarter',
-    noDataExpression: false,
-    description: 'Selecione um período comercial para análises corporativas',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getAll'],
-        periodCategory: ['business'],
+      
+      // 🔄 FILTROS INTELIGENTES
+      {
+        name: '━━━ 🔄 Filtros Inteligentes ━━━',
+        value: '_divider_smart',
+        description: 'Filtros específicos para gestão de assinaturas',
       },
-    },
-  },
-  
-  // 🔄 FILTROS INTELIGENTES
-  {
-    displayName: 'Período',
-    name: 'quickPeriod',
-    type: 'options',
-    options: [
       {
         name: 'Período de Renovação',
         value: 'renewalPeriod',
@@ -453,25 +374,13 @@ export const description: INodeProperties[] = [
         value: 'recentCancellations',
         description: 'Cancelamentos dos últimos 7 dias',
       },
-    ],
-    default: 'renewalPeriod',
-    noDataExpression: false,
-    description: 'Filtros específicos para gestão inteligente de assinaturas',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getAll'],
-        periodCategory: ['smart'],
+      
+      // 📈 ANÁLISES COMPARATIVAS
+      {
+        name: '━━━ 📈 Análises Comparativas ━━━',
+        value: '_divider_comparison',
+        description: 'Períodos para comparação e análise temporal',
       },
-    },
-  },
-  
-  // 📈 ANÁLISES COMPARATIVAS
-  {
-    displayName: 'Período',
-    name: 'quickPeriod',
-    type: 'options',
-    options: [
       {
         name: 'Mesmo Período Ano Passado',
         value: 'samePeridLastYear',
@@ -482,39 +391,27 @@ export const description: INodeProperties[] = [
         value: 'previousPeriod',
         description: 'Período anterior ao atual (para comparação)',
       },
-    ],
-    default: 'samePeridLastYear',
-    noDataExpression: false,
-    description: 'Períodos para análise comparativa e estudos temporais',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getAll'],
-        periodCategory: ['comparison'],
+      
+      // 🌟 PERÍODO ESPECIAL
+      {
+        name: '━━━ 🌟 Período Especial ━━━',
+        value: '_divider_special',
+        description: 'Período total desde o início',
       },
-    },
-  },
-  
-  // 🌟 PERÍODO ESPECIAL
-  {
-    displayName: 'Período',
-    name: 'quickPeriod',
-    type: 'options',
-    options: [
       {
         name: 'Período Total',
         value: 'allTime',
         description: 'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados. Todos os resultados serão retornados automaticamente.',
       },
     ],
-    default: 'allTime',
+    default: 'last30Days',
     noDataExpression: false,
-    description: 'Busca completa desde o início - Use com cuidado em bases grandes',
+    description: 'Selecione um período pré-definido para filtrar assinaturas criadas',
+    hint: 'Para datas específicas, use os campos de data nos Filtros Adicionais',
     displayOptions: {
       show: {
         resource: ['subscription'],
         operation: ['getAll'],
-        periodCategory: ['special'],
       },
     },
   },
@@ -927,8 +824,7 @@ export const execute = async function (
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       const status = this.getNodeParameter('status', i, []) as string | string[];
       
-      // Get period selection from top level  
-      const periodCategory = this.getNodeParameter('periodCategory', i, 'common') as string;
+      // Get quickPeriod from top level
       const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
       
       const filters = this.getNodeParameter('filters', i, {}) as {
@@ -947,7 +843,7 @@ export const execute = async function (
       };
 
       // Processar período rápido usando helper function
-      if (quickPeriod) {
+      if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
         const dateRange = calculatePeriodDates(quickPeriod);
         
         if (dateRange) {
