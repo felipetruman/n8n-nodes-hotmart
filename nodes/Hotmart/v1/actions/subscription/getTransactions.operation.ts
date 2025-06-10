@@ -595,7 +595,7 @@ export const description: INodeProperties[] = [
         name: 'transaction_date',
         type: 'dateTime',
         default: '',
-        description: 'Data inicial para buscar transações. Formato: YYYY-MM-DD',
+        description: 'Data inicial para buscar transações',
         hint: 'Busca transações realizadas a partir desta data',
       },
       {
@@ -603,7 +603,7 @@ export const description: INodeProperties[] = [
         name: 'end_transaction_date',
         type: 'dateTime',
         default: '',
-        description: 'Data final para buscar transações. Formato: YYYY-MM-DD',
+        description: 'Data final para buscar transações',
         hint: 'Busca transações realizadas até esta data',
       },
       {

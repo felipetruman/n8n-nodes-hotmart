@@ -63,9 +63,9 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     noDataExpression: false,
-    placeholder: 'prod_1234567890',
-    description: 'ID completo do produto. Formato: prod_[10 caracteres]',
-    hint: 'Use o ID exato como aparece na Hotmart',
+    placeholder: '1234567',
+    description: 'ID numérico do produto (7 dígitos)',
+    hint: 'Use apenas números. Exemplo: 1234567',
     displayOptions: {
       show: {
         resource: ['coupon'],
@@ -74,8 +74,8 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: '^prod_[a-zA-Z0-9]{10}$',
-      validationMessage: 'Formato inválido. Use: prod_XXXXXXXXXX (10 caracteres após prod_)',
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
     },
   },
   {
@@ -135,16 +135,16 @@ export const description: INodeProperties[] = [
         name: 'start_date',
         type: 'dateTime',
         default: '',
-        description: 'Data e hora em que o cupom começará a ser válido. Deixe vazio para ativar imediatamente',
-        hint: 'Útil para campanhas programadas como Black Friday ou lançamentos. O cupom só funcionará a partir desta data',
+        description: 'Data de validade inicial do cupom',
+        hint: 'Deixe vazio para ativar imediatamente. Útil para campanhas programadas',
       },
       {
         displayName: 'Data de Término',
         name: 'end_date',
         type: 'dateTime',
         default: '',
-        description: 'Data e hora em que o cupom expirará e não poderá mais ser usado. Deixe vazio para cupom sem prazo',
-        hint: 'Crie senso de urgência definindo uma data limite. Após esta data, o cupom será automaticamente desativado',
+        description: 'Data de expiração do cupom',
+        hint: 'Deixe vazio para cupom sem prazo. Crie senso de urgência com data limite',
       },
       {
         displayName: 'ID do Afiliado',
@@ -187,8 +187,8 @@ export const execute = async function (
         productId = this.getNodeParameter('product_id', i) as string;
       } else {
         productId = this.getNodeParameter('product_idManual', i) as string;
-        if (!productId || !/^prod_[a-zA-Z0-9]{10}$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Use formato: prod_XXXXXXXXXX`);
+        if (!productId || !/^[0-9]+$/.test(productId)) {
+          throw new Error(`ID do produto inválido: "${productId}". Use apenas números (ex: 1234567)`);
         }
       }
       const code = this.getNodeParameter('code', i) as string;

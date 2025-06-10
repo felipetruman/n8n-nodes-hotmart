@@ -301,8 +301,8 @@ export const description: INodeProperties[] = [
         name: 'startDate',
         type: 'dateTime',
         default: '',
-        description: 'Data inicial do período de comissões (formato: YYYY-MM-DD)',
-        hint: 'Deixe vazio para buscar desde o início',
+        description: 'Data inicial do período',
+        hint: 'Se não informada, a API retorna apenas os últimos 30 dias',
       },
       /* 3 */
       {
@@ -310,8 +310,8 @@ export const description: INodeProperties[] = [
         name: 'endDate',
         type: 'dateTime',
         default: '',
-        description: 'Data final do período de comissões (formato: YYYY-MM-DD)',
-        hint: 'Deixe vazio para buscar até hoje',
+        description: 'Data final do período',
+        hint: 'Se não informada, busca até a data atual',
       },
       /* 4 */
       {

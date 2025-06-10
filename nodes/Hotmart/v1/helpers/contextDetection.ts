@@ -195,8 +195,8 @@ export class ContextDetector {
   private static extractParameters(
     input: string, 
     pattern: ContextPattern
-  ): Record<string, any> {
-    const params: Record<string, any> = {};
+  ): Record<string, string | number | boolean> {
+    const params: Record<string, string | number | boolean> = {};
     
     // Extract subscription IDs
     const subIdMatch = input.match(/sub_[a-zA-Z0-9]+/);

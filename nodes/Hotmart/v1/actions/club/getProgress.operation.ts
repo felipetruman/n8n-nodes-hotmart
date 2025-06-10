@@ -50,6 +50,11 @@ export const execute = async function (
       const subdomain = this.getNodeParameter('subdomain', i) as string;
       const userId = this.getNodeParameter('user_id', i) as string;
 
+      // Validação obrigatória do subdomain
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+      }
+
       const qs: { subdomain: string } = { subdomain };
 
       const response = await hotmartApiRequest.call(

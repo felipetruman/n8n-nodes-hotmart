@@ -79,9 +79,12 @@ describe('Subscription - getTransactions', () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
 			if (param === 'returnAll') return false;
 			if (param === 'limit') return 50;
-			if (param === 'filters') return {
-				purchase_status: 'REFUNDED',
-				subscriber_code: 'sub_123',
+			// purchase_status agora usa padrão 3 níveis
+			if (param === 'purchaseStatusMode') return 'list';
+			if (param === 'purchase_status') return ['REFUNDED'];
+			// subscriber_code está em additionalFilters
+			if (param === 'additionalFilters') return {
+				subscriber_code: 'SUBKGB81N',
 			};
 			return defaultValue;
 		});
@@ -98,7 +101,7 @@ describe('Subscription - getTransactions', () => {
 			{
 				max_results: 50,
 				purchase_status: 'REFUNDED',
-				subscriber_code: 'sub_123',
+				subscriber_code: 'SUBKGB81N',
 			}
 		);
 	});
@@ -107,7 +110,7 @@ describe('Subscription - getTransactions', () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
 			if (param === 'returnAll') return false;
 			if (param === 'limit') return 50;
-			if (param === 'filters') return {
+			if (param === 'additionalFilters') return {
 				transaction_date: '2024-01-01T00:00:00.000Z',
 				end_transaction_date: '2024-12-31T00:00:00.000Z',
 			};
@@ -179,11 +182,13 @@ describe('Subscription - getTransactions', () => {
 	it('deve buscar todas as transações com paginação manual', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
 			if (param === 'returnAll') return true;
-			if (param === 'filters') return {
+			// purchase_payment_type usa padrão 3 níveis
+			if (param === 'paymentTypeMode') return 'list';
+			if (param === 'purchase_payment_type') return 'CREDIT_CARD';
+			if (param === 'additionalFilters') return {
 				transaction_date: '2024-01-01T00:00:00.000Z',
 				end_transaction_date: '2024-12-31T00:00:00.000Z',
 				offer_code: 'OFFER123',
-				purchase_payment_type: 'CREDIT_CARD',
 				subscriber_code: 'SUB123',
 			};
 			return defaultValue;
@@ -281,10 +286,12 @@ describe('Subscription - getTransactions', () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
 			if (param === 'returnAll') return false;
 			if (param === 'limit') return 50;
-			if (param === 'filters') return {
-				purchase_status: '',
+			// purchase_payment_type usa padrão 3 níveis
+			if (param === 'paymentTypeMode') return 'list';
+			if (param === 'purchase_payment_type') return 'CREDIT_CARD';
+			// additionalFilters apenas com offer_code undefined
+			if (param === 'additionalFilters') return {
 				offer_code: undefined,
-				purchase_payment_type: 'CREDIT_CARD',
 			};
 			return defaultValue;
 		});

@@ -77,9 +77,9 @@ describe('🧪 Validação LoadOptions - Status da Assinatura', () => {
       expect(activeOption!.description).toContain('ativa');
       expect(activeOption!.description).toContain('pagamentos');
 
-      const canceledOption = result.find((option: INodePropertyOptions) => option.value === 'CANCELED');
+      const canceledOption = result.find((option: INodePropertyOptions) => option.value === 'CANCELLED_BY_CUSTOMER');
       expect(canceledOption).toBeDefined();
-      expect(canceledOption!.name).toBe('Cancelada');
+      expect(canceledOption!.name).toBe('Cancelada pelo Cliente');
       expect(canceledOption!.description).toContain('cancelada');
     });
   });
@@ -171,7 +171,7 @@ describe('🧪 Validação LoadOptions - Status da Assinatura', () => {
       expect(result.length).toBeGreaterThan(1); // Deve ter múltiplas opções
       
       // Simular seleção múltipla
-      const selectedValues = ['ACTIVE', 'CANCELED', 'DELAYED'];
+      const selectedValues = ['ACTIVE', 'CANCELLED_BY_CUSTOMER', 'DELAYED'];
       selectedValues.forEach(value => {
         const option = result.find((opt: INodePropertyOptions) => opt.value === value);
         expect(option).toBeDefined();
@@ -193,7 +193,7 @@ describe('🧪 Validação LoadOptions - Status da Assinatura', () => {
 
         // Assert
         expect(result).toBeDefined();
-        expect(result).toHaveLength(7);
+        expect(result).toHaveLength(8);
       } finally {
         // Restore TTL padrão
         LoadOptionsCache.setDefaultTTL(5 * 60 * 1000);
@@ -251,12 +251,12 @@ describe('🧪 Validação LoadOptions - Status da Assinatura', () => {
         expect(String(option.description).length).toBeGreaterThan(10); // Suficientemente descritiva
         
         // Name deve ser conciso mas claro
-        expect(option.name.length).toBeLessThan(20); // Conciso
+        expect(option.name.length).toBeLessThan(25); // Conciso (ajustado para 'Cancelada pelo Cliente')
         expect(option.name.length).toBeGreaterThan(3); // Mas não muito curto
       });
 
       // Deve ter pelo menos as opções principais para IA
-      const essentialStatuses = ['ACTIVE', 'CANCELED', 'EXPIRED'];
+      const essentialStatuses = ['ACTIVE', 'CANCELLED_BY_CUSTOMER', 'DELAYED'];
       essentialStatuses.forEach(status => {
         const option = result.find((opt: INodePropertyOptions) => opt.value === status);
         expect(option).toBeDefined();
@@ -296,7 +296,7 @@ describe('📈 Relatório de Validação', () => {
     };
 
     expect(report.testPassed).toBe(true);
-    expect(report.performance.optionsCount).toBe(7);
+    expect(report.performance.optionsCount).toBe(8);
     expect(report.compliance.rfc009).toBe('COMPLIANT');
 
     console.log('✅ VALIDAÇÃO SPRINT 1 - SUCESSO!');

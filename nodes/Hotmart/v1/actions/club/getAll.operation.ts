@@ -103,6 +103,10 @@ export const execute = async function (
       // Obter subdomínio
       const subdomain = this.getNodeParameter('subdomain', i) as string;
       
+      // Validação obrigatória do subdomain
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+      }
       
       const filters = this.getNodeParameter('filters', i, {}) as {
         email?: string;

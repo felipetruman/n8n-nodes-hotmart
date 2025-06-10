@@ -21,8 +21,8 @@ interface MCPSubscriptionParams {
   Data_Final_da_Pr_xima_Cobran_a?: string;
 }
 
-export function adaptMCPToN8nParameters(mcpParams: MCPSubscriptionParams): Record<string, any> {
-  const n8nParams: Record<string, any> = {
+export function adaptMCPToN8nParameters(mcpParams: MCPSubscriptionParams): Record<string, string | boolean | string[] | number | Record<string, string | boolean>> {
+  const n8nParams: Record<string, string | boolean | string[] | number | Record<string, string | boolean>> = {
     resource: 'subscription',
     operation: 'getAll',
     returnAll: mcpParams.Retornar_Todos_os_Resultados,
@@ -47,52 +47,54 @@ export function adaptMCPToN8nParameters(mcpParams: MCPSubscriptionParams): Recor
   }
 
   // Adicionar filtros se existirem
+  const filters = n8nParams.filters as Record<string, string | boolean>;
+  
   if (mcpParams.Nome_do_Plano) {
-    n8nParams.filters.plan = mcpParams.Nome_do_Plano;
+    filters.plan = mcpParams.Nome_do_Plano;
   }
 
   if (mcpParams.ID_do_Plano) {
-    n8nParams.filters.planId = mcpParams.ID_do_Plano;
+    filters.planId = mcpParams.ID_do_Plano;
   }
 
   if (mcpParams.Data_de_In_cio_da_Assinatura) {
-    n8nParams.filters.accessionDate = mcpParams.Data_de_In_cio_da_Assinatura;
+    filters.accessionDate = mcpParams.Data_de_In_cio_da_Assinatura;
   }
 
   if (mcpParams.Data_Final_da_Assinatura) {
-    n8nParams.filters.endAccessionDate = mcpParams.Data_Final_da_Assinatura;
+    filters.endAccessionDate = mcpParams.Data_Final_da_Assinatura;
   }
 
   if (mcpParams.C_digo_do_Assinante) {
-    n8nParams.filters.subscriberCode = mcpParams.C_digo_do_Assinante;
+    filters.subscriberCode = mcpParams.C_digo_do_Assinante;
   }
 
   if (mcpParams['E-mail_do_Assinante']) {
-    n8nParams.filters.subscriberEmail = mcpParams['E-mail_do_Assinante'];
+    filters.subscriberEmail = mcpParams['E-mail_do_Assinante'];
   }
 
   if (mcpParams.C_digo_da_Transa__o) {
-    n8nParams.filters.transaction = mcpParams.C_digo_da_Transa__o;
+    filters.transaction = mcpParams.C_digo_da_Transa__o;
   }
 
   if (mcpParams.Per_odo_de_Teste !== undefined) {
-    n8nParams.filters.trial = mcpParams.Per_odo_de_Teste;
+    filters.trial = mcpParams.Per_odo_de_Teste;
   }
 
   if (mcpParams.Data_Inicial_de_Cancelamento) {
-    n8nParams.filters.cancelationDate = mcpParams.Data_Inicial_de_Cancelamento;
+    filters.cancelationDate = mcpParams.Data_Inicial_de_Cancelamento;
   }
 
   if (mcpParams.Data_Final_de_Cancelamento) {
-    n8nParams.filters.endCancelationDate = mcpParams.Data_Final_de_Cancelamento;
+    filters.endCancelationDate = mcpParams.Data_Final_de_Cancelamento;
   }
 
   if (mcpParams.Data_da_Pr_xima_Cobran_a) {
-    n8nParams.filters.dateNextCharge = mcpParams.Data_da_Pr_xima_Cobran_a;
+    filters.dateNextCharge = mcpParams.Data_da_Pr_xima_Cobran_a;
   }
 
   if (mcpParams.Data_Final_da_Pr_xima_Cobran_a) {
-    n8nParams.filters.endDateNextCharge = mcpParams.Data_Final_da_Pr_xima_Cobran_a;
+    filters.endDateNextCharge = mcpParams.Data_Final_da_Pr_xima_Cobran_a;
   }
 
   // Se returnAll for false, definir limite padrão
@@ -106,11 +108,12 @@ export function adaptMCPToN8nParameters(mcpParams: MCPSubscriptionParams): Recor
 /**
  * Detecta se os parâmetros vieram do MCP
  */
-export function isMCPRequest(params: any): boolean {
+export function isMCPRequest(params: unknown): boolean {
+  const obj = params as Record<string, unknown>;
   return (
-    'Retornar_Todos_os_Resultados' in params ||
-    'Status_da_Assinatura' in params ||
-    'ID_do_Produto' in params ||
-    'E-mail_do_Assinante' in params
+    'Retornar_Todos_os_Resultados' in obj ||
+    'Status_da_Assinatura' in obj ||
+    'ID_do_Produto' in obj ||
+    'E-mail_do_Assinante' in obj
   );
 }

@@ -153,7 +153,7 @@ export const description: INodeProperties[] = [
         name: 'accessionDate',
         type: 'dateTime',
         default: '',
-        description: 'Data inicial para filtrar assinaturas criadas. Formato: YYYY-MM-DD',
+        description: 'Data inicial para filtrar assinaturas criadas',
         hint: 'Considera assinaturas criadas a partir desta data',
       },
       {
@@ -161,7 +161,7 @@ export const description: INodeProperties[] = [
         name: 'endAccessionDate',
         type: 'dateTime',
         default: '',
-        description: 'Data final para filtrar assinaturas. Formato: YYYY-MM-DD',
+        description: 'Data final para filtrar assinaturas',
         hint: 'Considera assinaturas criadas até esta data',
       },
       {
@@ -169,7 +169,7 @@ export const description: INodeProperties[] = [
         name: 'dateNextCharge',
         type: 'dateTime',
         default: '',
-        description: 'Filtrar por data da próxima cobrança. Formato: YYYY-MM-DD',
+        description: 'Filtrar por data da próxima cobrança',
         hint: 'Útil para identificar cobranças futuras',
       },
     ],

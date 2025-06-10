@@ -12,7 +12,7 @@ interface ValidatorRule {
   field: string;
   resource: string;
   operation: string;
-  validator: (value: any, context: ExecutionContext) => ValidationResult;
+  validator: (value: unknown, context: ExecutionContext) => ValidationResult;
 }
 
 interface ValidationConfig {
@@ -37,7 +37,7 @@ export class AIValidator {
    */
   static validateField(
     fieldName: string,
-    value: any,
+    value: unknown,
     context: IExecuteFunctions,
     itemIndex: number = 0
   ): ValidationResult {
@@ -57,7 +57,7 @@ export class AIValidator {
       // Validação genérica baseada no tipo de campo
       return this.validateGeneric(fieldName, value, executionContext);
     } catch (error) {
-      console.warn(`AIValidator: Erro durante validação de ${fieldName}`, error);
+      // Erro de validação - retornando validação permissiva para não bloquear execução
       return {
         valid: true, // Em caso de erro, não bloquear
         error: `Erro interno de validação: ${error instanceof Error ? error.message : 'Desconhecido'}`
@@ -72,7 +72,7 @@ export class AIValidator {
     resource: string,
     operation: string,
     field: string,
-    validator: (value: any, context: ExecutionContext) => ValidationResult
+    validator: (value: unknown, context: ExecutionContext) => ValidationResult
   ): void {
     const key = `${resource}.${operation}.${field}`;
     this.validators.set(key, {
@@ -128,7 +128,7 @@ export class AIValidator {
    */
   private static validateGeneric(
     fieldName: string,
-    value: any,
+    value: unknown,
     _context: ExecutionContext
   ): ValidationResult {
     // Validações específicas por tipo de campo
@@ -159,7 +159,7 @@ export class AIValidator {
    */
   private static validateId(
     fieldName: string,
-    value: any,
+    value: unknown,
     _context: ExecutionContext
   ): ValidationResult {
     if (!value || value === '') {
@@ -175,22 +175,12 @@ export class AIValidator {
 
     // Validação específica para subscription ID
     if (fieldName.toLowerCase().includes('subscription')) {
-      if (!stringValue.startsWith('sub_')) {
-        return {
-          valid: false,
-          error: 'ID de assinatura deve começar com "sub_"',
-          suggestion: 'Use formato: sub_XXXXX',
-          alternatives: ['sub_abc123def456', 'sub_xyz789ghi012'],
-          aiHint: 'Procure por IDs que começam com "sub_" nos dados de entrada'
-        };
-      }
-
-      if (stringValue.length < 8) {
+      if (stringValue.length < 6) {
         return {
           valid: false,
           error: 'ID de assinatura muito curto',
-          suggestion: 'ID deve ter pelo menos 8 caracteres',
-          aiHint: 'IDs de assinatura típicos têm 15-20 caracteres'
+          suggestion: 'ID deve ter pelo menos 6 caracteres',
+          aiHint: 'IDs de assinatura podem ser: SUBKGB81N, QWE7WWK5 ou formato UUID'
         };
       }
     }
@@ -224,7 +214,7 @@ export class AIValidator {
   /**
    * Valida endereços de email
    */
-  private static validateEmail(value: any, context: ExecutionContext): ValidationResult {
+  private static validateEmail(value: unknown, context: ExecutionContext): ValidationResult {
     if (!value || value === '') {
       return {
         valid: context === 'ai', // AI pode deixar vazio para preenchimento posterior
@@ -253,7 +243,7 @@ export class AIValidator {
   /**
    * Valida datas
    */
-  private static validateDate(value: any, context: ExecutionContext): ValidationResult {
+  private static validateDate(value: unknown, context: ExecutionContext): ValidationResult {
     if (!value || value === '') {
       return {
         valid: context === 'ai',
@@ -298,7 +288,7 @@ export class AIValidator {
   /**
    * Valida URLs
    */
-  private static validateUrl(value: any, context: ExecutionContext): ValidationResult {
+  private static validateUrl(value: unknown, context: ExecutionContext): ValidationResult {
     if (!value || value === '') {
       return {
         valid: context === 'ai',
@@ -327,12 +317,12 @@ export class AIValidator {
   /**
    * Obtém sugestões baseadas em valor inválido
    */
-  static getAlternatives(fieldName: string, invalidValue: any): string[] {
+  static getAlternatives(fieldName: string, invalidValue: unknown): string[] {
     const stringValue = String(invalidValue).toLowerCase();
 
     // Sugestões baseadas em similaridade para campos comuns
     const commonSuggestions: Record<string, string[]> = {
-      subscription_id: ['sub_abc123def456', 'sub_xyz789ghi012', 'sub_123456789abc'],
+      subscription_id: ['SUBKGB81N', 'QWE7WWK5', '44c1db1e-c7f3-4ed3-ae33-12ed5fb69f8f'],
       product_id: ['123456', '789012', '456789'],
       email: ['user@example.com', 'cliente@hotmart.com', 'admin@empresa.com'],
       status: ['ACTIVE', 'CANCELED', 'SUSPENDED'],

@@ -1,8 +1,8 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/cancelList.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../nodes/Hotmart/v1/transport/request';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../nodes/Hotmart/v1/transport/request');
 
 describe('subscription/cancelList API Contract Tests', () => {
   let mockThis: any;
@@ -11,44 +11,53 @@ describe('subscription/cancelList API Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockThis = createMockExecuteFunctions();
-    mockApiRequest = request.hotmartApiRequestTyped as jest.Mock;
+    mockApiRequest = request.hotmartApiRequest as jest.Mock;
+    
+    // Mock credentials
+    mockThis.getCredentials.mockResolvedValue({
+      environment: 'production',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret'
+    });
   });
 
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
-      mockThis.getNodeParameter.mockReturnValue({});
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'subscriberCodes') return 'SUBKGB81N,QWE7WWK5';
+        if (param === 'options') return { sendMail: true };
+        return undefined;
+      });
+      mockApiRequest.mockResolvedValue({ success: true });
 
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        mockThis,
-        expect.any(String), // method
-        expect.stringContaining('/'), // endpoint
-        expect.any(Object), // body
-        expect.any(Object)  // query
+        'POST',
+        '/payments/api/v1/subscriptions/cancel',
+        expect.objectContaining({
+          subscriber_code: ['SUBKGB81N', 'QWE7WWK5'],
+          send_mail: true
+        })
       );
     });
 
     it('should send correct query parameters when filters applied', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'productMode') return 'manual';
-        if (param === 'productIdManual') return '1234567';
-        if (param === 'filters') return { subscriber_email: 'test@example.com' };
+        if (param === 'subscriberCodes') return 'SUB67E6CDA0,44c1db1e-c7f3-4ed3-ae33-12ed5fb69f8f,SUBTEST123';
+        if (param === 'options') return { sendMail: false };
         return undefined;
       });
 
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockApiRequest.mockResolvedValue({ success: true });
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
+        'POST',
+        '/payments/api/v1/subscriptions/cancel',
         expect.objectContaining({
-          product_id: '1234567',
-          subscriber_email: 'test@example.com'
+          subscriber_code: ['SUB67E6CDA0', '44c1db1e-c7f3-4ed3-ae33-12ed5fb69f8f', 'SUBTEST123'],
+          send_mail: false
         })
       );
     });
@@ -58,45 +67,45 @@ describe('subscription/cancelList API Contract Tests', () => {
     });
 
     it('should convert date fields to timestamps', async () => {
+      // Esta operação não possui parâmetros de data
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'filters') return { 
-          accession_date: '2024-01-01',
-          end_accession_date: '2024-12-31'
-        };
+        if (param === 'subscriberCodes') return 'QWE7WWK5';
+        if (param === 'options') return { sendMail: true };
         return undefined;
       });
 
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockApiRequest.mockResolvedValue({ success: true });
       await execute.call(mockThis, [{ json: {} }]);
 
-      const call = mockApiRequest.mock.calls[0];
-      const query = call[4];
-
-      expect(typeof query.accession_date).toBe('number');
-      expect(typeof query.end_accession_date).toBe('number');
+      expect(mockApiRequest).toHaveBeenCalledWith(
+        'POST',
+        '/payments/api/v1/subscriptions/cancel',
+        expect.objectContaining({
+          subscriber_code: ['QWE7WWK5'],
+          send_mail: true
+        })
+      );
     });
   });
 
   describe('Response Contract', () => {
     it('should handle standard list response', async () => {
       const mockResponse = {
-        items: [
-          { id: 1, status: 'ACTIVE' },
-          { id: 2, status: 'INACTIVE' }
-        ],
-        page_info: {
-          total_results: 2,
-          results_per_page: 50
-        }
+        success: true,
+        cancelled_subscriptions: ['SUBKGB81N', 'QWE7WWK5']
       };
 
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'subscriberCodes') return 'SUBKGB81N,QWE7WWK5';
+        if (param === 'options') return { sendMail: true };
+        return undefined;
+      });
       mockApiRequest.mockResolvedValue(mockResponse);
-      mockThis.getNodeParameter.mockReturnValue({});
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(2);
-      expect(result[0][0].json).toEqual(mockResponse.items[0]);
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toEqual(mockResponse);
     });
 
     it('should handle pagination correctly', async () => {
@@ -104,6 +113,11 @@ describe('subscription/cancelList API Contract Tests', () => {
     });
 
     it('should handle API errors gracefully', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'subscriberCodes') return 'ERROR999';
+        if (param === 'options') return { sendMail: true };
+        return undefined;
+      });
       mockApiRequest.mockRejectedValue(new Error('API Error: 401 Unauthorized'));
       mockThis.continueOnFail.mockReturnValue(true);
 

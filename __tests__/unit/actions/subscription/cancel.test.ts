@@ -22,14 +22,14 @@ describe('Subscription - cancel', () => {
 
 	it('deve cancelar assinatura com sucesso', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUBKGB81N';
 			if (param === 'options') return { sendMail: true };
 			return defaultValue;
 		});
 
 		const mockResponse = {
 			status: 'CANCELLED',
-			subscriber_code: 'sub_1234567890',
+			subscriber_code: 'SUBKGB81N',
 			creation_date: 1609459200000,
 			current_recurrence: 3,
 			date_last_recurrence: 1640995200000,
@@ -43,7 +43,7 @@ describe('Subscription - cancel', () => {
 
 		expect(mockHotmartApiRequest).toHaveBeenCalledWith(
 			'POST',
-			'/payments/api/v1/subscriptions/sub_1234567890/cancel',
+			'/payments/api/v1/subscriptions/SUBKGB81N/cancel',
 			{ send_mail: true }
 		);
 
@@ -53,7 +53,7 @@ describe('Subscription - cancel', () => {
 
 	it('deve cancelar sem enviar email quando sendMail é false', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUBKGB81N';
 			if (param === 'options') return { sendMail: false };
 			return defaultValue;
 		});
@@ -64,14 +64,14 @@ describe('Subscription - cancel', () => {
 
 		expect(mockHotmartApiRequest).toHaveBeenCalledWith(
 			'POST',
-			'/payments/api/v1/subscriptions/sub_1234567890/cancel',
+			'/payments/api/v1/subscriptions/SUBKGB81N/cancel',
 			{ send_mail: false }
 		);
 	});
 
 	it('deve usar sendMail true por padrão', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUBKGB81N';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -82,14 +82,14 @@ describe('Subscription - cancel', () => {
 
 		expect(mockHotmartApiRequest).toHaveBeenCalledWith(
 			'POST',
-			'/payments/api/v1/subscriptions/sub_1234567890/cancel',
+			'/payments/api/v1/subscriptions/SUBKGB81N/cancel',
 			{ send_mail: true }
 		);
 	});
 
 	it('deve lidar com erro da API', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_invalid';
+			if (param === 'subscriberCode') return 'INVALID123';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -104,7 +104,7 @@ describe('Subscription - cancel', () => {
 		mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 		
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_invalid';
+			if (param === 'subscriberCode') return 'INVALID123';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -120,7 +120,7 @@ describe('Subscription - cancel', () => {
 
 	it('deve processar sem itens de entrada', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUBKGB81N';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -135,7 +135,8 @@ describe('Subscription - cancel', () => {
 
 	it('should handle undefined response', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_123';
+			if (param === 'subscriberCode') return 'QWE7WWK5';
+			if (param === 'options') return {};
 			return defaultValue;
 		});
 

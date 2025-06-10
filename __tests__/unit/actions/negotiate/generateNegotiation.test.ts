@@ -32,7 +32,7 @@ describe('Negotiate - generateNegotiation', () => {
       };
 
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123') // subscriptionId
+        .mockReturnValueOnce('SUBKGB81N') // subscriptionId
         .mockReturnValueOnce('1,2,3') // recurrences
         .mockReturnValueOnce('CREDIT_CARD') // paymentType
         .mockReturnValueOnce({}); // additionalOptions
@@ -46,7 +46,7 @@ describe('Negotiate - generateNegotiation', () => {
         'POST',
         '/payments/api/v1/installments/negotiate',
         {
-          subscription_id: 'sub_123',
+          subscription_id: 'SUBKGB81N',
           recurrences: [1, 2, 3],
           payment_type: 'CREDIT_CARD',
         }
@@ -59,7 +59,7 @@ describe('Negotiate - generateNegotiation', () => {
       const mockResponse = { id: 'neg_123' };
 
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -76,7 +76,7 @@ describe('Negotiate - generateNegotiation', () => {
   describe('Recurrences validation', () => {
     it('should parse recurrences string correctly', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1, 2, 3, 4, 5') // with spaces
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -96,7 +96,7 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should throw error if no valid recurrences provided', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('invalid') // invalid recurrences
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -108,7 +108,7 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should throw error if more than 5 recurrences', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1,2,3,4,5,6') // 6 recurrences
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -120,7 +120,7 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should throw error if recurrence number is not positive', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('0,1,2') // 0 is invalid
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -134,10 +134,11 @@ describe('Negotiate - generateNegotiation', () => {
   describe('Payment types', () => {
     it('should require document for BILLET payment', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('BILLET')
-        .mockReturnValueOnce({}); // no document
+        .mockReturnValueOnce('') // no document
+        .mockReturnValueOnce({}); // additionalOptions
 
       await expect(
         execute.call(mockThis, [{ json: {} }])
@@ -146,10 +147,11 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should include document for BILLET payment', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('BILLET')
-        .mockReturnValueOnce({ document: '123.456.789-00' });
+        .mockReturnValueOnce('123.456.789-00') // document
+        .mockReturnValueOnce({}); // additionalOptions
 
       mockHotmartApiRequest.mockResolvedValue({});
 
@@ -167,10 +169,10 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should handle PIX payment type', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('PIX')
-        .mockReturnValueOnce({ document: '12345678900' });
+        .mockReturnValueOnce({}); // additionalOptions
 
       mockHotmartApiRequest.mockResolvedValue({});
 
@@ -181,7 +183,6 @@ describe('Negotiate - generateNegotiation', () => {
         '/payments/api/v1/installments/negotiate',
         expect.objectContaining({
           payment_type: 'PIX',
-          document: '12345678900',
         })
       );
     });
@@ -190,7 +191,7 @@ describe('Negotiate - generateNegotiation', () => {
   describe('Discount handling', () => {
     it('should include discount when provided', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({ discountValue: 10.5 });
@@ -213,7 +214,7 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should not include discount when value is 0', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({ discountValue: 0 });
@@ -233,7 +234,7 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should not include discount when not provided', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -255,7 +256,7 @@ describe('Negotiate - generateNegotiation', () => {
   describe('Error handling', () => {
     it('should throw error when API fails', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -270,7 +271,7 @@ describe('Negotiate - generateNegotiation', () => {
     it('should continue on fail when configured', async () => {
       mockThis.continueOnFail.mockReturnValue(true);
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('invalid')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -293,12 +294,12 @@ describe('Negotiate - generateNegotiation', () => {
 
       mockThis.getNodeParameter
         // Item 1
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({})
         // Item 2
-        .mockReturnValueOnce('sub_456')
+        .mockReturnValueOnce('QWE7WWK5')
         .mockReturnValueOnce('2,3')
         .mockReturnValueOnce('PIX')
         .mockReturnValueOnce({ document: '12345678900' });
@@ -322,12 +323,12 @@ describe('Negotiate - generateNegotiation', () => {
       
       mockThis.getNodeParameter
         // Item 1 - success
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({})
         // Item 2 - failure
-        .mockReturnValueOnce('sub_456')
+        .mockReturnValueOnce('QWE7WWK5')
         .mockReturnValueOnce('') // empty recurrences
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});
@@ -348,7 +349,7 @@ describe('Negotiate - generateNegotiation', () => {
 
     it('should handle undefined response', async () => {
       mockThis.getNodeParameter
-        .mockReturnValueOnce('sub_123')
+        .mockReturnValueOnce('SUBKGB81N')
         .mockReturnValueOnce('1')
         .mockReturnValueOnce('CREDIT_CARD')
         .mockReturnValueOnce({});

@@ -98,7 +98,9 @@ describe('Sales - getParticipantesVendas', () => {
 
   it('deve filtrar por role', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'filters') return { commissionAs: 'AFFILIATE' };
+      if (param === 'commissionAsMode') return 'list';
+      if (param === 'commissionAs') return 'AFFILIATE';
+      if (param === 'filters') return {};
       return defaultValue;
     });
 
@@ -131,15 +133,21 @@ describe('Sales - getParticipantesVendas', () => {
 
   it('deve aplicar todos os filtros disponíveis', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      // Campos com padrão 3 níveis
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'productIdManual') return 'prod_123';
+      if (param === 'transactionStatusMode') return 'list';
+      if (param === 'transactionStatus') return 'APPROVED';
+      if (param === 'commissionAsMode') return 'list';
+      if (param === 'commissionAs') return 'AFFILIATE';
+      
+      // Filtros adicionais
       if (param === 'filters') return {
-        productId: 'prod_123',
-        transactionStatus: 'APPROVED',
         startDate: '2024-01-01',
         endDate: '2024-01-31',
         transaction: 'trans_123',
         buyerName: 'John Doe',
         affiliateName: 'Jane Smith',
-        commissionAs: 'AFFILIATE',
         buyerEmail: 'john@example.com',
         salesSource: 'PRODUCER'
       };

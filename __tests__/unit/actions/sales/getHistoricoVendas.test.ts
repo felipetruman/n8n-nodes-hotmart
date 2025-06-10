@@ -28,9 +28,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should fetch sales history with returnAll=false', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
 
       const mockResponse = {
         items: [
@@ -59,11 +66,17 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should apply transaction status filter', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({ 
-          transactionStatus: ['APPROVED', 'CANCELED'] 
-        }) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'list';
+          if (param === 'transactionStatus') return 'APPROVED';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
 
       mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
 
@@ -75,19 +88,26 @@ describe('Sales - Get Historico Vendas Operation', () => {
         {},
         {
           max_results: 50,
-          transaction_status: ['APPROVED', 'CANCELED']
+          transaction_status: 'APPROVED'
         }
       );
     });
 
     it('should apply date filters', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({ 
-          startDate: '2024-01-01T00:00:00Z',
-          endDate: '2024-01-31T23:59:59Z'
-        }) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return { 
+            startDate: '2024-01-01T00:00:00Z',
+            endDate: '2024-01-31T23:59:59Z'
+          };
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
 
       mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
 
@@ -107,17 +127,24 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should apply all filters', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({ 
-          productId: 'prod_123',
-          buyerEmail: 'buyer@example.com',
-          transactionStatus: ['APPROVED'],
-          paymentType: 'CREDIT_CARD',
-          commissionAs: 'PRODUCER',
-          startDate: '2024-01-01T00:00:00Z',
-          endDate: '2024-01-31T23:59:59Z'
-        }) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'list';
+          if (param === 'transactionStatus') return 'APPROVED';
+          if (param === 'paymentTypeMode') return 'list';
+          if (param === 'paymentType') return 'CREDIT_CARD';
+          if (param === 'commissionAsMode') return 'list';
+          if (param === 'commissionAs') return 'PRODUCER';
+          if (param === 'productFilterMode') return 'list';
+          if (param === 'productId') return 'prod_123';
+          if (param === 'filters') return { 
+            buyerEmail: 'buyer@example.com',
+            startDate: '2024-01-01T00:00:00Z',
+            endDate: '2024-01-31T23:59:59Z'
+          };
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
 
       mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
 
@@ -131,7 +158,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
           max_results: 50,
           product_id: 'prod_123',
           buyer_email: 'buyer@example.com',
-          transaction_status: ['APPROVED'],
+          transaction_status: 'APPROVED',
           payment_type: 'CREDIT_CARD',
           commission_as: 'PRODUCER',
           start_date: 1704067200000,
@@ -142,8 +169,15 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should handle returnAll=true with pagination', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce({}); // filters
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return true;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          return defaultValue;
+        });
 
       // Simular duas páginas
       const page1 = {
@@ -167,9 +201,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should handle errors with continueOnFail=true', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
       mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 
       const error = new Error('API Error');
@@ -187,9 +228,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should throw error with continueOnFail=false', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
       mockThis.continueOnFail = jest.fn().mockReturnValue(false);
 
       const error = new Error('API Error');
@@ -200,9 +248,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should handle empty response', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(50); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          if (param === 'limit') return 50;
+          return defaultValue;
+        });
 
       mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
 
@@ -215,9 +270,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
       const emptyItems: INodeExecutionData[] = [];
       
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
 
       mockHotmartApiRequest.mockResolvedValueOnce({ 
         items: [{ transaction: 'HP123', status: 'approved' }] 
@@ -236,11 +298,18 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should handle filter with transaction field', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({ 
-          transaction: 'HP999888777'
-        }) // filters
-        .mockReturnValueOnce(10); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return { 
+            transaction: 'HP999888777'
+          };
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
 
       mockHotmartApiRequest.mockResolvedValueOnce({ 
         items: [{ transaction: 'HP999888777', status: 'approved' }] 
@@ -261,9 +330,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
     it('should handle response without items array', async () => {
       mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+        .mockImplementation((param: string, index: number, defaultValue?: any) => {
+          if (param === 'returnAll') return false;
+          if (param === 'transactionStatusMode') return 'all';
+          if (param === 'paymentTypeMode') return 'all';
+          if (param === 'commissionAsMode') return 'all';
+          if (param === 'productFilterMode') return 'all';
+          if (param === 'filters') return {};
+          if (param === 'limit') return 10;
+          return defaultValue;
+        });
 
       mockHotmartApiRequest.mockResolvedValueOnce({}); // Response without items
 

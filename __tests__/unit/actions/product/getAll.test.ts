@@ -47,8 +47,8 @@ describe('Product - Get All Operation', () => {
 
       const mockResponse = {
         items: [
-          { id: 'prod_1', name: 'Product 1' },
-          { id: 'prod_2', name: 'Product 2' }
+          { id: 'prod_1', name: 'Product 1', status: 'ACTIVE' },
+          { id: 'prod_2', name: 'Product 2', status: 'ACTIVE' }
         ]
       };
 
@@ -66,8 +66,8 @@ describe('Product - Get All Operation', () => {
       );
 
       expect(result).toEqual([[
-        { json: { ...mockResponse.items[0], name: 'prod_1 - Product 1', original_name: 'Product 1' }, pairedItem: { item: 0 } },
-        { json: { ...mockResponse.items[1], name: 'prod_2 - Product 2', original_name: 'Product 2' }, pairedItem: { item: 0 } }
+        { json: { ...mockResponse.items[0], name: 'prod_1 - Product 1 (Ativo)', original_name: 'Product 1', status_label: 'Ativo' }, pairedItem: { item: 0 } },
+        { json: { ...mockResponse.items[1], name: 'prod_2 - Product 2 (Ativo)', original_name: 'Product 2', status_label: 'Ativo' }, pairedItem: { item: 0 } }
       ]]);
     });
 
@@ -232,7 +232,7 @@ describe('Product - Get All Operation', () => {
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
           if (param === 'productFilterMode') return 'manual';
-          if (param === 'productIdManual') return 'prod_1234567890';
+          if (param === 'productIdManual') return '1234567';
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
@@ -249,7 +249,7 @@ describe('Product - Get All Operation', () => {
         '/products/api/v1/products',
         {},
         expect.objectContaining({
-          id: 'prod_1234567890',
+          id: '1234567',
           max_results: 10
         })
       );
@@ -492,7 +492,7 @@ describe('Product - Get All Operation', () => {
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'returnAll') return false;
           if (param === 'productFilterMode') return 'manual';
-          if (param === 'productIdManual') return 'prod_1234567890';
+          if (param === 'productIdManual') return '1234567';
           if (param === 'statusMode') return 'list';
           if (param === 'status') return 'ACTIVE';
           if (param === 'formatMode') return 'manual';
@@ -511,7 +511,7 @@ describe('Product - Get All Operation', () => {
         '/products/api/v1/products',
         {},
         expect.objectContaining({
-          id: 'prod_1234567890',
+          id: '1234567',
           status: 'ACTIVE',
           format: 'EBOOK',
           max_results: 10

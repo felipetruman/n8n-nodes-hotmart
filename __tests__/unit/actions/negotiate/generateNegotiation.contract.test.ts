@@ -1,8 +1,8 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/negotiate/generateNegotiation.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../nodes/Hotmart/v1/transport/request';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../nodes/Hotmart/v1/transport/request');
 
 describe('negotiate/generateNegotiation API Contract Tests', () => {
   let mockThis: any;
@@ -11,30 +11,47 @@ describe('negotiate/generateNegotiation API Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockThis = createMockExecuteFunctions();
-    mockApiRequest = request.hotmartApiRequestTyped as jest.Mock;
+    mockApiRequest = request.hotmartApiRequest as jest.Mock;
+    
+    // Mock credentials
+    mockThis.getCredentials.mockResolvedValue({
+      environment: 'production',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret'
+    });
   });
 
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
-      mockThis.getNodeParameter.mockReturnValue({});
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'subscriptionId') return 'ABC12DEF';
+        if (param === 'recurrences') return '1,2';
+        if (param === 'paymentType') return 'PIX';
+        if (param === 'additionalOptions') return {};
+        return undefined;
+      });
       mockApiRequest.mockResolvedValue({ items: [] });
 
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        mockThis,
-        expect.any(String), // method
-        expect.stringContaining('/'), // endpoint
-        expect.any(Object), // body
-        expect.any(Object)  // query
+        'POST',
+        '/payments/api/v1/installments/negotiate',
+        expect.objectContaining({
+          subscription_id: 'ABC12DEF',
+          recurrences: [1, 2],
+          payment_type: 'PIX'
+        })
       );
     });
 
     it('should send correct query parameters when filters applied', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'productMode') return 'manual';
-        if (param === 'productIdManual') return '1234567';
-        if (param === 'filters') return { subscriber_email: 'test@example.com' };
+        if (param === 'subscriptionId') return 'ABC12DEF';
+        if (param === 'recurrences') return '1,2,3';
+        if (param === 'paymentType') return 'BILLET';
+        if (param === 'document') return '123.456.789-00';
+        if (param === 'additionalOptions') return { discountValue: 50.00 };
         return undefined;
       });
 
@@ -42,13 +59,17 @@ describe('negotiate/generateNegotiation API Contract Tests', () => {
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
+        'POST',
+        '/payments/api/v1/installments/negotiate',
         expect.objectContaining({
-          product_id: '1234567',
-          subscriber_email: 'test@example.com'
+          subscription_id: 'ABC12DEF',
+          recurrences: [1, 2, 3],
+          payment_type: 'BILLET',
+          document: '12345678900',
+          discount: {
+            type: 'CUSTOM',
+            value: 50.00
+          }
         })
       );
     });
@@ -57,53 +78,74 @@ describe('negotiate/generateNegotiation API Contract Tests', () => {
       // Teste específico para parâmetros que podem ser arrays
     });
 
-    it('should convert date fields to timestamps', async () => {
+    it('should handle different payment types', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'filters') return { 
-          accession_date: '2024-01-01',
-          end_accession_date: '2024-12-31'
-        };
+        if (param === 'subscriptionId') return 'ABC12DEF';
+        if (param === 'recurrences') return '1';
+        if (param === 'paymentType') return 'PIX';
+        if (param === 'additionalOptions') return {};
         return undefined;
       });
 
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockApiRequest.mockResolvedValue({ payment_link: 'https://pix.example.com' });
       await execute.call(mockThis, [{ json: {} }]);
 
       const call = mockApiRequest.mock.calls[0];
-      const query = call[4];
+      const body = call[2];
 
-      expect(typeof query.accession_date).toBe('number');
-      expect(typeof query.end_accession_date).toBe('number');
+      expect(body.payment_type).toBe('PIX');
+      expect(body.document).toBeUndefined();
     });
   });
 
   describe('Response Contract', () => {
-    it('should handle standard list response', async () => {
+    it('should handle standard response', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'subscriptionId') return 'ABC12DEF';
+        if (param === 'recurrences') return '1,2';
+        if (param === 'paymentType') return 'PIX';
+        if (param === 'additionalOptions') return {};
+        return undefined;
+      });
       const mockResponse = {
-        items: [
-          { id: 1, status: 'ACTIVE' },
-          { id: 2, status: 'INACTIVE' }
-        ],
-        page_info: {
-          total_results: 2,
-          results_per_page: 50
-        }
+        payment_link: 'https://pay.hotmart.com/ABC123',
+        transaction_id: 'TXN123456',
+        amount: 150.00,
+        due_date: '2024-12-31'
       };
 
       mockApiRequest.mockResolvedValue(mockResponse);
-      mockThis.getNodeParameter.mockReturnValue({});
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(2);
-      expect(result[0][0].json).toEqual(mockResponse.items[0]);
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toEqual(mockResponse);
     });
 
-    it('should handle pagination correctly', async () => {
-      // Teste de paginação
+    it('should handle API request correctly', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'subscriptionId') return 'ABC12DEF';
+        if (param === 'recurrences') return '1';
+        if (param === 'paymentType') return 'PIX';
+        if (param === 'additionalOptions') return {};
+        return undefined;
+      });
+      
+      mockApiRequest.mockResolvedValue({});
+      await execute.call(mockThis, [{ json: {} }]);
+      
+      expect(mockApiRequest).toHaveBeenCalledTimes(1);
     });
 
     it('should handle API errors gracefully', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'subscriptionId') return 'ABC12DEF';
+        if (param === 'recurrences') return '1';
+        if (param === 'paymentType') return 'PIX';
+        if (param === 'additionalOptions') return {};
+        return undefined;
+      });
+      
       mockApiRequest.mockRejectedValue(new Error('API Error: 401 Unauthorized'));
       mockThis.continueOnFail.mockReturnValue(true);
 

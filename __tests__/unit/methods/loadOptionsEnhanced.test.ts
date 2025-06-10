@@ -56,10 +56,13 @@ describe('8 Novos LoadOptions Methods - RFC-009', () => {
       // Verificar status específicos obrigatórios
       const values = result.map((r: INodePropertyOptions) => r.value);
       expect(values).toContain('ACTIVE');
-      expect(values).toContain('CANCELED');
+      expect(values).toContain('INACTIVE');
       expect(values).toContain('DELAYED');
-      expect(values).toContain('EXPIRED');
-      expect(values).toContain('SUSPENDED');
+      expect(values).toContain('CANCELLED_BY_CUSTOMER');
+      expect(values).toContain('CANCELLED_BY_SELLER');
+      expect(values).toContain('CANCELLED_BY_ADMIN');
+      expect(values).toContain('STARTED');
+      expect(values).toContain('OVERDUE');
     });
 
     test('deve ter descrições AI-friendly', async () => {

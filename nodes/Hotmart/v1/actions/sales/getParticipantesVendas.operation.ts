@@ -301,8 +301,8 @@ export const description: INodeProperties[] = [
         name: 'startDate',
         type: 'dateTime',
         default: '',
-        description: 'Data inicial do período de análise (formato: YYYY-MM-DD)',
-        hint: 'Analise performance de afiliados por período',
+        description: 'Data inicial do período',
+        hint: 'Se não informada, a API retorna apenas os últimos 30 dias',
       },
       // 3. Data Final
       {
@@ -310,8 +310,8 @@ export const description: INodeProperties[] = [
         name: 'endDate',
         type: 'dateTime',
         default: '',
-        description: 'Data final do período de análise (formato: YYYY-MM-DD)',
-        hint: 'Compare períodos para identificar melhores afiliados',
+        description: 'Data final do período',
+        hint: 'Se não informada, busca até a data atual',
       },
       // 4. E-mail do Comprador
       {

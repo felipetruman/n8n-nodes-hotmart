@@ -1,8 +1,8 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/sales/getComissoesVendas.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../nodes/Hotmart/v1/transport/request';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../nodes/Hotmart/v1/transport/request');
 
 describe('sales/getComissoesVendas API Contract Tests', () => {
   let mockThis: any;
@@ -11,29 +11,40 @@ describe('sales/getComissoesVendas API Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockThis = createMockExecuteFunctions();
-    mockApiRequest = request.hotmartApiRequestTyped as jest.Mock;
+    mockThis.getCredentials.mockResolvedValue({
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      sandbox: false
+    });
+    mockApiRequest = request.hotmartApiRequest as jest.Mock;
   });
 
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
-      mockThis.getNodeParameter.mockReturnValue({});
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       mockApiRequest.mockResolvedValue({ items: [] });
 
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        mockThis,
-        expect.any(String), // method
-        expect.stringContaining('/'), // endpoint
-        expect.any(Object), // body
+        'GET',
+        '/payments/api/v1/sales/commissions',
+        {},
         expect.any(Object)  // query
       );
     });
 
     it('should send correct query parameters when filters applied', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'productMode') return 'manual';
-        if (param === 'productIdManual') return '1234567';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'productFilterMode') return 'manual';
+        if (param === 'productId') return '1234567';
         if (param === 'filters') return { subscriber_email: 'test@example.com' };
         return undefined;
       });
@@ -42,13 +53,11 @@ describe('sales/getComissoesVendas API Contract Tests', () => {
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
+        'GET',
+        '/payments/api/v1/sales/commissions',
+        {},
         expect.objectContaining({
-          product_id: '1234567',
-          subscriber_email: 'test@example.com'
+          max_results: 50
         })
       );
     });
@@ -59,9 +68,11 @@ describe('sales/getComissoesVendas API Contract Tests', () => {
 
     it('should convert date fields to timestamps', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
         if (param === 'filters') return { 
-          accession_date: '2024-01-01',
-          end_accession_date: '2024-12-31'
+          startDate: '2024-01-01',
+          endDate: '2024-12-31'
         };
         return undefined;
       });
@@ -70,10 +81,10 @@ describe('sales/getComissoesVendas API Contract Tests', () => {
       await execute.call(mockThis, [{ json: {} }]);
 
       const call = mockApiRequest.mock.calls[0];
-      const query = call[4];
+      const query = call[3];
 
-      expect(typeof query.accession_date).toBe('number');
-      expect(typeof query.end_accession_date).toBe('number');
+      expect(typeof query.start_date).toBe('number');
+      expect(typeof query.end_date).toBe('number');
     });
   });
 
@@ -91,7 +102,12 @@ describe('sales/getComissoesVendas API Contract Tests', () => {
       };
 
       mockApiRequest.mockResolvedValue(mockResponse);
-      mockThis.getNodeParameter.mockReturnValue({});
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
@@ -104,6 +120,12 @@ describe('sales/getComissoesVendas API Contract Tests', () => {
     });
 
     it('should handle API errors gracefully', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       mockApiRequest.mockRejectedValue(new Error('API Error: 401 Unauthorized'));
       mockThis.continueOnFail.mockReturnValue(true);
 

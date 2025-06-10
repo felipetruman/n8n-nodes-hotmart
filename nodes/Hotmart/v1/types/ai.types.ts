@@ -45,8 +45,8 @@ export interface ContextPattern {
 
 export interface Example {
   description: string;
-  input: Record<string, any>;
-  output: Record<string, any>;
+  input: Record<string, unknown>;
+  output: Record<string, unknown>;
 }
 
 export interface ValidationResult {
@@ -71,17 +71,17 @@ export interface ContextDetectionResult {
   resource?: string;
   operation?: string;
   confidence?: number;
-  suggestedParameters?: Record<string, any>;
+  suggestedParameters?: Record<string, string | number | boolean>;
 }
 
 export interface CacheEntry {
-  data: any;
+  data: unknown;
   timestamp: number;
 }
 
 export interface AIFieldContext {
   // Exemplos de valores válidos
-  examples?: Array<{ input: string; value: any }> | string[];
+  examples?: Array<{ input: string; value: unknown }> | string[];
   
   // Erros comuns a evitar
   commonMistakes?: string[];
@@ -90,7 +90,7 @@ export interface AIFieldContext {
   extractionHint?: string;
   
   // Mapeamento de linguagem natural para valores
-  naturalLanguageMap?: Record<string, any>;
+  naturalLanguageMap?: Record<string, unknown>;
   
   // Padrões de extração com regex
   extractionPatterns?: RegExp[];
@@ -102,7 +102,7 @@ export interface AIFieldContext {
   fallbackStrategy?: string;
   
   // Escolha padrão quando não há menção específica
-  defaultChoice?: any;
+  defaultChoice?: unknown;
   
   // Dica para decisão
   decisionHint?: string;

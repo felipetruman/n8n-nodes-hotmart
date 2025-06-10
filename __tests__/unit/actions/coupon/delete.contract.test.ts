@@ -1,8 +1,8 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/coupon/delete.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../nodes/Hotmart/v1/transport/request';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../nodes/Hotmart/v1/transport/request');
 
 describe('coupon/delete API Contract Tests', () => {
   let mockThis: any;
@@ -11,45 +11,50 @@ describe('coupon/delete API Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockThis = createMockExecuteFunctions();
-    mockApiRequest = request.hotmartApiRequestTyped as jest.Mock;
+    mockApiRequest = request.hotmartApiRequest as jest.Mock;
+    
+    // Mock credentials
+    mockThis.getCredentials.mockResolvedValue({
+      environment: 'production',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret'
+    });
   });
 
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
-      mockThis.getNodeParameter.mockReturnValue({});
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productFilterMode') return 'manual';
+        if (param === 'product_idManual') return '1234567';
+        if (param === 'couponFilterMode') return 'manual';
+        if (param === 'coupon_idManual') return 'coupon123';
+        return undefined;
+      });
+      mockApiRequest.mockResolvedValue({ success: true });
 
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        mockThis,
-        expect.any(String), // method
-        expect.stringContaining('/'), // endpoint
-        expect.any(Object), // body
-        expect.any(Object)  // query
+        'DELETE',
+        '/products/api/v1/coupon/coupon123'
       );
     });
 
     it('should send correct query parameters when filters applied', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'productMode') return 'manual';
-        if (param === 'productIdManual') return '1234567';
-        if (param === 'filters') return { subscriber_email: 'test@example.com' };
+        if (param === 'productFilterMode') return 'list';
+        if (param === 'product_id') return 'prod_7654321';
+        if (param === 'couponFilterMode') return 'manual';
+        if (param === 'coupon_idManual') return 'coupon456';
         return undefined;
       });
 
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockApiRequest.mockResolvedValue({ success: true });
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.objectContaining({
-          product_id: '1234567',
-          subscriber_email: 'test@example.com'
-        })
+        'DELETE',
+        '/products/api/v1/coupon/coupon456'
       );
     });
 
@@ -59,44 +64,44 @@ describe('coupon/delete API Contract Tests', () => {
 
     it('should convert date fields to timestamps', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'filters') return { 
-          accession_date: '2024-01-01',
-          end_accession_date: '2024-12-31'
-        };
+        if (param === 'productFilterMode') return 'manual';
+        if (param === 'product_idManual') return '9999999';
+        if (param === 'couponFilterMode') return 'list';
+        if (param === 'coupon_id') return 'coupon_with_dates';
         return undefined;
       });
 
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockApiRequest.mockResolvedValue({ success: true });
       await execute.call(mockThis, [{ json: {} }]);
 
-      const call = mockApiRequest.mock.calls[0];
-      const query = call[4];
-
-      expect(typeof query.accession_date).toBe('number');
-      expect(typeof query.end_accession_date).toBe('number');
+      // Delete operations don't have query parameters
+      expect(mockApiRequest).toHaveBeenCalledWith(
+        'DELETE',
+        '/products/api/v1/coupon/coupon_with_dates'
+      );
     });
   });
 
   describe('Response Contract', () => {
     it('should handle standard list response', async () => {
       const mockResponse = {
-        items: [
-          { id: 1, status: 'ACTIVE' },
-          { id: 2, status: 'INACTIVE' }
-        ],
-        page_info: {
-          total_results: 2,
-          results_per_page: 50
-        }
+        success: true,
+        message: 'Coupon deleted successfully'
       };
 
       mockApiRequest.mockResolvedValue(mockResponse);
-      mockThis.getNodeParameter.mockReturnValue({});
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productFilterMode') return 'list';
+        if (param === 'product_id') return 'prod_delete';
+        if (param === 'couponFilterMode') return 'manual';
+        if (param === 'coupon_idManual') return 'coupon_to_delete';
+        return undefined;
+      });
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(2);
-      expect(result[0][0].json).toEqual(mockResponse.items[0]);
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toEqual(mockResponse);
     });
 
     it('should handle pagination correctly', async () => {
@@ -106,6 +111,13 @@ describe('coupon/delete API Contract Tests', () => {
     it('should handle API errors gracefully', async () => {
       mockApiRequest.mockRejectedValue(new Error('API Error: 401 Unauthorized'));
       mockThis.continueOnFail.mockReturnValue(true);
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productFilterMode') return 'manual';
+        if (param === 'product_idManual') return '0000000';
+        if (param === 'couponFilterMode') return 'manual';
+        if (param === 'coupon_idManual') return 'error_coupon';
+        return undefined;
+      });
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 

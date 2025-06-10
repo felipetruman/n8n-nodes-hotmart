@@ -20,14 +20,14 @@ describe('Subscription - reactivate', () => {
 
 	it('deve reativar assinatura com sucesso', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUB67E6CDA0';
 			if (param === 'options') return { charge: true };
 			return defaultValue;
 		});
 
 		const mockResponse = {
 			status: 'ACTIVE',
-			subscriber_code: 'sub_1234567890',
+			subscriber_code: 'SUB67E6CDA0',
 			reactivation_date: 1641024000000,
 			next_charge_date: 1643616000000,
 		};
@@ -38,7 +38,7 @@ describe('Subscription - reactivate', () => {
 
 		expect(mockHotmartApiRequest).toHaveBeenCalledWith(
 			'POST',
-			'/payments/api/v1/subscriptions/sub_1234567890/reactivate',
+			'/payments/api/v1/subscriptions/SUB67E6CDA0/reactivate',
 			{ charge: true }
 		);
 
@@ -48,7 +48,7 @@ describe('Subscription - reactivate', () => {
 
 	it('deve reativar sem cobrança imediata', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUB67E6CDA0';
 			if (param === 'options') return { charge: false };
 			return defaultValue;
 		});
@@ -59,14 +59,14 @@ describe('Subscription - reactivate', () => {
 
 		expect(mockHotmartApiRequest).toHaveBeenCalledWith(
 			'POST',
-			'/payments/api/v1/subscriptions/sub_1234567890/reactivate',
+			'/payments/api/v1/subscriptions/SUB67E6CDA0/reactivate',
 			{ charge: false }
 		);
 	});
 
 	it('deve usar charge true por padrão', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUB67E6CDA0';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -77,14 +77,14 @@ describe('Subscription - reactivate', () => {
 
 		expect(mockHotmartApiRequest).toHaveBeenCalledWith(
 			'POST',
-			'/payments/api/v1/subscriptions/sub_1234567890/reactivate',
+			'/payments/api/v1/subscriptions/SUB67E6CDA0/reactivate',
 			{ charge: true }
 		);
 	});
 
 	it('deve lidar com erro quando assinatura já está ativa', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_active';
+			if (param === 'subscriberCode') return 'ACTIVE123';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -99,7 +99,7 @@ describe('Subscription - reactivate', () => {
 		mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 		
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_invalid';
+			if (param === 'subscriberCode') return 'INVALID456';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -115,7 +115,7 @@ describe('Subscription - reactivate', () => {
 
 	it('deve processar sem itens de entrada', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_1234567890';
+			if (param === 'subscriberCode') return 'SUB67E6CDA0';
 			if (param === 'options') return {};
 			return defaultValue;
 		});
@@ -130,7 +130,7 @@ describe('Subscription - reactivate', () => {
 
 	it('should handle undefined response', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-			if (param === 'subscriberCode') return 'sub_123';
+			if (param === 'subscriberCode') return 'QWE7WWK5';
 			return defaultValue;
 		});
 

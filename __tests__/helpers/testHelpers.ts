@@ -4,6 +4,10 @@ export function createMockExecuteFunctions(overrides?: Partial<IExecuteFunctions
   return {
     getNodeParameter: jest.fn(),
     getCredentials: jest.fn(),
+    getNode: jest.fn().mockReturnValue({
+      name: 'TestNode',
+      type: 'n8n-nodes-hotmart.hotmart'
+    }),
     helpers: {
       request: jest.fn(),
       requestOAuth2: jest.fn(),

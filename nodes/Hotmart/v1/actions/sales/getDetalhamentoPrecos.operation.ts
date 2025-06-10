@@ -300,8 +300,8 @@ export const description: INodeProperties[] = [
         name: 'startDate',
         type: 'dateTime',
         default: '',
-        description: 'Data inicial do período de análise (formato: YYYY-MM-DD)',
-        hint: 'Útil para análise de evolução de custos',
+        description: 'Data inicial do período',
+        hint: 'Se não informada, a API retorna apenas os últimos 30 dias',
       },
       /* 3 */
       {
@@ -309,8 +309,8 @@ export const description: INodeProperties[] = [
         name: 'endDate',
         type: 'dateTime',
         default: '',
-        description: 'Data final do período de análise (formato: YYYY-MM-DD)',
-        hint: 'Compare períodos para identificar tendências',
+        description: 'Data final do período',
+        hint: 'Se não informada, busca até a data atual',
       },
       /* 4 */
       {

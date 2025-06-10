@@ -48,6 +48,11 @@ export const execute = async function (
       const subdomain = this.getNodeParameter('subdomain', i) as string;
       const isExtra = this.getNodeParameter('is_extra', i, false) as boolean;
 
+      // Validação obrigatória do subdomain
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+      }
+
       const qs: { subdomain: string; is_extra?: boolean } = { subdomain };
       
       if (isExtra) qs.is_extra = true;

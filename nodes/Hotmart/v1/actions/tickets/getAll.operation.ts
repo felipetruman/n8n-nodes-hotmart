@@ -374,11 +374,10 @@ export const description: INodeProperties[] = [
       {
         displayName: 'Última Atualização',
         name: 'last_update',
-        type: 'number',
+        type: 'dateTime',
         default: '',
-        placeholder: '1640995200000',
-        description: 'Data da última atualização do ingresso (timestamp em milissegundos)',
-        hint: 'Use timestamp Unix em milissegundos. Exemplo: new Date("2024-01-01").getTime() retorna 1704067200000',
+        description: 'Data da última atualização do ingresso',
+        hint: 'Selecione a data de atualização',
       },
       {
         displayName: 'ID do Lote',

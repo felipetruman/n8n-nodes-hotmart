@@ -1,8 +1,8 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getSummary.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../nodes/Hotmart/v1/transport/request';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../nodes/Hotmart/v1/transport/request');
 
 describe('subscription/getSummary API Contract Tests', () => {
   let mockThis: any;
@@ -11,22 +11,36 @@ describe('subscription/getSummary API Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockThis = createMockExecuteFunctions();
-    mockApiRequest = request.hotmartApiRequestTyped as jest.Mock;
+    mockApiRequest = request.hotmartApiRequest as jest.Mock;
+    
+    // Mock credentials
+    mockThis.getCredentials.mockResolvedValue({
+      environment: 'production',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret'
+    });
   });
 
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
-      mockThis.getNodeParameter.mockReturnValue({});
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       mockApiRequest.mockResolvedValue({ items: [] });
 
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        mockThis,
-        expect.any(String), // method
-        expect.stringContaining('/'), // endpoint
-        expect.any(Object), // body
-        expect.any(Object)  // query
+        'GET',
+        '/payments/api/v1/subscriptions/summary',
+        {},
+        expect.objectContaining({
+          max_results: 50
+        })
       );
     });
 
@@ -34,7 +48,9 @@ describe('subscription/getSummary API Contract Tests', () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
         if (param === 'productMode') return 'manual';
         if (param === 'productIdManual') return '1234567';
-        if (param === 'filters') return { subscriber_email: 'test@example.com' };
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return { subscriberCode: 'ABC123' };
         return undefined;
       });
 
@@ -42,26 +58,41 @@ describe('subscription/getSummary API Contract Tests', () => {
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
+        'GET',
+        '/payments/api/v1/subscriptions/summary',
+        {},
         expect.objectContaining({
-          product_id: '1234567',
-          subscriber_email: 'test@example.com'
+          product_id: 1234567,
+          subscriber_code: 'ABC123',
+          max_results: 50
         })
       );
     });
 
-    it('should handle array parameters correctly', async () => {
-      // Teste específico para parâmetros que podem ser arrays
+    it('should handle empty items array', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
+
+      mockApiRequest.mockResolvedValue({ items: [] });
+      const result = await execute.call(mockThis, []);
+
+      expect(result[0]).toHaveLength(0);
+      expect(mockApiRequest).toHaveBeenCalled();
     });
 
     it('should convert date fields to timestamps', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
         if (param === 'filters') return { 
-          accession_date: '2024-01-01',
-          end_accession_date: '2024-12-31'
+          accessionDate: '2024-01-01',
+          endAccessionDate: '2024-12-31'
         };
         return undefined;
       });
@@ -70,7 +101,7 @@ describe('subscription/getSummary API Contract Tests', () => {
       await execute.call(mockThis, [{ json: {} }]);
 
       const call = mockApiRequest.mock.calls[0];
-      const query = call[4];
+      const query = call[3];
 
       expect(typeof query.accession_date).toBe('number');
       expect(typeof query.end_accession_date).toBe('number');
@@ -78,32 +109,65 @@ describe('subscription/getSummary API Contract Tests', () => {
   });
 
   describe('Response Contract', () => {
-    it('should handle standard list response', async () => {
+    it('should handle standard summary response', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       const mockResponse = {
         items: [
-          { id: 1, status: 'ACTIVE' },
-          { id: 2, status: 'INACTIVE' }
-        ],
-        page_info: {
-          total_results: 2,
-          results_per_page: 50
-        }
+          {
+            product_id: 1234567,
+            product_name: 'Curso Online',
+            total_subscriptions: 150,
+            active_subscriptions: 120,
+            canceled_subscriptions: 30,
+            monthly_revenue: 5000.50
+          }
+        ]
       };
 
       mockApiRequest.mockResolvedValue(mockResponse);
-      mockThis.getNodeParameter.mockReturnValue({});
+
+      const result = await execute.call(mockThis, [{ json: {} }]);
+
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toEqual(mockResponse.items[0]);
+    });
+
+    it('should handle multiple summary items', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
+      const mockResponse = {
+        items: [
+          { product_id: 1, total_subscriptions: 100 },
+          { product_id: 2, total_subscriptions: 200 }
+        ]
+      };
+
+      mockApiRequest.mockResolvedValue(mockResponse);
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
       expect(result[0]).toHaveLength(2);
-      expect(result[0][0].json).toEqual(mockResponse.items[0]);
-    });
-
-    it('should handle pagination correctly', async () => {
-      // Teste de paginação
     });
 
     it('should handle API errors gracefully', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       mockApiRequest.mockRejectedValue(new Error('API Error: 401 Unauthorized'));
       mockThis.continueOnFail.mockReturnValue(true);
 

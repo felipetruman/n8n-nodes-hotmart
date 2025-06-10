@@ -1,287 +1,231 @@
-name: CI - Integração Contínua
+name: 🚀 CI - Validação Completa
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, 'feat/**' ]
   pull_request:
-    branches: [ main ]
-    types: [ opened, synchronize, reopened ]
+    branches: [ main, develop ]
 
 jobs:
-  # Job 1: Verificação de Qualidade
-  quality:
-    name: 🔍 Qualidade de Código
-    runs-on: ubuntu-latest
-    
-    steps:
-    - name: 📥 Checkout do código
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0  # Full history para análises
-    
-    - name: 🔧 Configurar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18.x'
-        
-    - name: 📦 Instalar pnpm
-      uses: pnpm/action-setup@v2
-      with:
-        version: 8
-        
-    - name: 💾 Cache de dependências
-      uses: actions/cache@v3
-      with:
-        path: |
-          ~/.pnpm-store
-          **/node_modules
-        key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-        restore-keys: |
-          ${{ runner.os }}-pnpm-
-          
-    - name: 📦 Instalar dependências
-      run: pnpm install --frozen-lockfile
-      
-    - name: 🎨 Verificar formatação (Lint)
-      run: pnpm lint
-      
-    - name: 📝 Verificar tipos TypeScript
-      run: pnpm typecheck
-      
-    - name: 🔨 Compilar projeto
-      run: pnpm build
-      
-    - name: 📊 Verificar tamanho do bundle
-      run: |
-        echo "📦 Tamanho do build:"
-        du -sh dist/
-        find dist -name "*.js" -exec ls -lh {} \; | awk '{print $5, $9}'
-
-  # Job 2: Testes
   test:
-    name: 🧪 Testes
+    name: 🧪 Testes e Validação
     runs-on: ubuntu-latest
-    needs: quality
     
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
-        
+        node-version: [18.x, 20.x, 22.x]
+    
     steps:
-    - name: 📥 Checkout do código
+    - name: 📥 Checkout código
       uses: actions/checkout@v4
       
-    - name: 🔧 Configurar Node.js ${{ matrix.node-version }}
+    - name: 📦 Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8
+        
+    - name: 🟢 Setup Node.js ${{ matrix.node-version }}
       uses: actions/setup-node@v4
       with:
         node-version: ${{ matrix.node-version }}
+        cache: 'pnpm'
         
-    - name: 📦 Instalar pnpm
-      uses: pnpm/action-setup@v2
-      with:
-        version: 8
-        
-    - name: 💾 Cache de dependências
-      uses: actions/cache@v3
-      with:
-        path: |
-          ~/.pnpm-store
-          **/node_modules
-        key: ${{ runner.os }}-node${{ matrix.node-version }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
-        
-    - name: 📦 Instalar dependências
+    - name: 📱 Instalar dependências
       run: pnpm install --frozen-lockfile
       
-    - name: 🧪 Executar testes
-      run: pnpm test:ci
-      env:
-        CI: true
-        
-    - name: 📊 Gerar relatório de cobertura
-      if: matrix.node-version == '18.x'  # Apenas uma vez
+    - name: 🔍 Lint check
+      run: pnpm lint
+      
+    - name: 🔧 TypeScript check
+      run: pnpm typecheck
+      
+    - name: 🏗️ Build
+      run: pnpm build
+      
+    - name: 🧪 Testes unitários
+      run: pnpm test:unit
+      
+    - name: 🔗 Testes de integração
+      run: pnpm test:integration
+      
+    - name: 📋 Validação de pacote n8n
+      run: pnpm test:package-validation
+      
+    - name: 📊 Cobertura de testes
       run: pnpm test:coverage
       
-    - name: 📈 Upload cobertura para Codecov
-      if: matrix.node-version == '18.x'
+    - name: 📤 Upload cobertura para Codecov
       uses: codecov/codecov-action@v3
       with:
-        token: ${{ secrets.CODECOV_TOKEN }}
-        files: ./coverage/lcov.info
+        file: ./coverage/lcov.info
         flags: unittests
-        name: n8n-nodes-hotmart
+        name: codecov-umbrella
         fail_ci_if_error: false
-        
-    - name: 💾 Armazenar relatórios de teste
-      if: always() && matrix.node-version == '18.x'
-      uses: actions/upload-artifact@v3
-      with:
-        name: test-reports
-        path: |
-          coverage/
-          test-report-*.json
-        retention-days: 7
 
-  # Job 3: Segurança
-  security:
-    name: 🔒 Verificação de Segurança
+  e2e-tests:
+    name: 🧪 Testes E2E (End-to-End)
     runs-on: ubuntu-latest
-    needs: quality
-    
-    steps:
-    - name: 📥 Checkout do código
-      uses: actions/checkout@v4
-      
-    - name: 🔧 Configurar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18.x'
-        
-    - name: 📦 Instalar pnpm
-      uses: pnpm/action-setup@v2
-      with:
-        version: 8
-        
-    - name: 🔍 Audit de dependências
-      run: pnpm audit --production
-      continue-on-error: true  # Não falhar o CI, apenas reportar
-      
-    - name: 🛡️ Verificar vulnerabilidades com Snyk
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: snyk/actions/node@master
-      continue-on-error: true
-      env:
-        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-      with:
-        args: --severity-threshold=high
-
-  # Job 4: Análise de Código
-  analyze:
-    name: 📊 Análise de Código
-    runs-on: ubuntu-latest
-    needs: quality
-    if: github.event_name == 'pull_request'
-    
-    steps:
-    - name: 📥 Checkout do código
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        
-    - name: 🔧 Configurar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18.x'
-        
-    - name: 📦 Instalar pnpm
-      uses: pnpm/action-setup@v2
-      with:
-        version: 8
-        
-    - name: 📦 Instalar dependências
-      run: pnpm install --frozen-lockfile
-      
-    - name: 🔍 SonarCloud Scan
-      if: env.SONAR_TOKEN != ''
-      uses: SonarSource/sonarcloud-github-action@master
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        
-    - name: 📏 Verificar complexidade do código
-      run: |
-        echo "📊 Análise de complexidade:"
-        npx complexity-report-cli nodes/ --format json > complexity-report.json || true
-        
-    - name: 🚨 Comentar no PR
-      if: always()
-      uses: actions/github-script@v6
-      with:
-        script: |
-          const fs = require('fs');
-          let comment = '## 📊 Relatório de Análise\n\n';
-          
-          // Adicionar métricas básicas
-          comment += '### ✅ Verificações Passadas\n';
-          comment += '- Lint ✓\n';
-          comment += '- TypeScript ✓\n';
-          comment += '- Build ✓\n';
-          
-          github.rest.issues.createComment({
-            issue_number: context.issue.number,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            body: comment
-          });
-
-  # Job 5: Release (apenas no main)
-  release-check:
-    name: 🚀 Verificar Release
-    runs-on: ubuntu-latest
-    needs: [quality, test, security]
+    needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     
     steps:
-    - name: 📥 Checkout do código
+    - name: 📥 Checkout código
       uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        
-    - name: 🔧 Configurar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '18.x'
-        
-    - name: 📦 Instalar pnpm
-      uses: pnpm/action-setup@v2
+      
+    - name: 📦 Setup pnpm
+      uses: pnpm/action-setup@v4
       with:
         version: 8
         
-    - name: 📦 Instalar dependências
+    - name: 🟢 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'pnpm'
+        
+    - name: 📱 Instalar dependências
       run: pnpm install --frozen-lockfile
       
-    - name: 🏷️ Verificar necessidade de release
-      id: check
+    - name: 🏗️ Build do projeto
+      run: pnpm build
+      
+    - name: 📦 Criar e instalar pacote
       run: |
-        # Verificar se há commits de feat ou fix desde a última tag
-        LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
-        COMMITS=$(git log $LAST_TAG..HEAD --pretty=format:"%s" | grep -E "^(feat|fix):" | wc -l)
+        pnpm pack
+        mkdir -p ~/.n8n/nodes
+        npm install --prefix ~/.n8n/nodes ./n8n-nodes-hotmart-*.tgz
         
-        if [ "$COMMITS" -gt 0 ]; then
-          echo "needs_release=true" >> $GITHUB_OUTPUT
-          echo "📦 Nova release necessária! ($COMMITS commits de feat/fix)"
-        else
-          echo "needs_release=false" >> $GITHUB_OUTPUT
-          echo "✅ Nenhuma mudança requer release"
+    - name: 🐳 Iniciar n8n para testes E2E
+      run: |
+        # Instalar n8n globalmente
+        npm install -g n8n@latest
+        
+        # Configurar n8n
+        mkdir -p ~/.n8n
+        echo "N8N_SKIP_WEBHOOK_DEREGISTRATION_SHUTDOWN=true" >> ~/.n8n/.env
+        
+        # Iniciar n8n em background
+        nohup n8n start &
+        echo $! > n8n.pid
+        
+        # Aguardar n8n inicializar
+        echo "⏳ Aguardando n8n inicializar..."
+        for i in {1..30}; do
+          if curl -s http://localhost:5678/healthz >/dev/null 2>&1; then
+            echo "✅ n8n iniciado com sucesso!"
+            break
+          fi
+          echo "🔄 Tentativa $i/30..."
+          sleep 2
+        done
+        
+    - name: 🧪 Testes E2E - API Real
+      run: pnpm test:e2e:api
+      env:
+        E2E_HOTMART_CLIENT_ID: ${{ secrets.E2E_HOTMART_CLIENT_ID }}
+        E2E_HOTMART_CLIENT_SECRET: ${{ secrets.E2E_HOTMART_CLIENT_SECRET }}
+        E2E_HOTMART_BASE_URL: "https://sandbox.hotmart.com"
+        SKIP_E2E: ${{ !secrets.E2E_HOTMART_CLIENT_ID && 'true' || 'false' }}
+        
+    - name: 🔗 Testes E2E - Integração n8n
+      run: pnpm test:e2e:integration
+      env:
+        E2E_N8N_BASE_URL: "http://localhost:5678"
+        
+    - name: 🎨 Testes E2E - Interface UI
+      run: pnpm test:e2e:ui
+      env:
+        E2E_N8N_BASE_URL: "http://localhost:5678"
+        E2E_HEADLESS: "true"
+        
+    - name: 📸 Upload screenshots
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: e2e-screenshots
+        path: __tests__/e2e/screenshots/
+        retention-days: 7
+        
+    - name: 🧹 Cleanup
+      if: always()
+      run: |
+        if [ -f n8n.pid ]; then
+          kill $(cat n8n.pid) || true
         fi
-        
-    - name: 📋 Gerar CHANGELOG preview
-      if: steps.check.outputs.needs_release == 'true'
-      run: |
-        echo "📝 Preview do CHANGELOG:"
-        npx conventional-changelog-cli -p angular -i CHANGELOG.md -s --dry-run
+        pkill -f n8n || true
 
-  # Job 6: Notificação de Status
-  notify:
-    name: 📢 Notificar Status
+  build-verification:
+    name: 🔍 Verificação de Build
     runs-on: ubuntu-latest
-    needs: [quality, test, security]
-    if: always()
+    needs: test
     
     steps:
-    - name: 📊 Resumo do CI
-      run: |
-        echo "## 📊 Resumo da Build"
-        echo ""
-        echo "- Quality: ${{ needs.quality.result }}"
-        echo "- Tests: ${{ needs.test.result }}"
-        echo "- Security: ${{ needs.security.result }}"
-        echo ""
+    - name: 📥 Checkout código
+      uses: actions/checkout@v4
+      
+    - name: 📦 Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8
         
-        if [ "${{ needs.quality.result }}" == "success" ] && \
-           [ "${{ needs.test.result }}" == "success" ] && \
-           [ "${{ needs.security.result }}" == "success" ]; then
-          echo "✅ **Build bem-sucedida!**"
-        else
-          echo "❌ **Build falhou!**"
-          exit 1
-        fi
+    - name: 🟢 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'pnpm'
+        
+    - name: 📱 Instalar dependências
+      run: pnpm install --frozen-lockfile
+      
+    - name: 🏗️ Build do projeto
+      run: pnpm build
+      
+    - name: 📦 Criar pacote
+      run: pnpm pack
+      
+    - name: 🔍 Verificar estrutura do pacote
+      run: |
+        echo "📋 Verificando estrutura do pacote..."
+        tar -tzf n8n-nodes-hotmart-*.tgz | head -20
+        echo "📊 Tamanho do pacote:"
+        ls -lh n8n-nodes-hotmart-*.tgz
+        echo "✅ Pacote criado com sucesso!"
+
+  package-validation:
+    name: 📋 Validação Específica n8n
+    runs-on: ubuntu-latest
+    needs: build-verification
+    
+    steps:
+    - name: 📥 Checkout código
+      uses: actions/checkout@v4
+      
+    - name: 📦 Setup pnpm
+      uses: pnpm/action-setup@v4
+      with:
+        version: 8
+        
+    - name: 🟢 Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'pnpm'
+        
+    - name: 📱 Instalar dependências
+      run: pnpm install --frozen-lockfile
+      
+    - name: 🏗️ Build
+      run: pnpm build
+      
+    - name: 📋 Validação completa de pacote n8n
+      run: |
+        echo "🔍 Executando validação personalizada..."
+        pnpm test:package-validation
+        echo "✅ Pacote aprovado para comunidade n8n!"
+        
+    - name: 🎯 Resumo final
+      run: |
+        echo "🎉 VALIDAÇÃO COMPLETA APROVADA!"
+        echo "📦 Pacote: n8n-nodes-hotmart"
+        echo "✅ Todos os 27 requisitos atendidos"
+        echo "🚀 Pronto para publicação na comunidade n8n"

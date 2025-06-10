@@ -82,6 +82,11 @@
   value: 'lastYear',
   description: '365 dias atrás até hoje'
 },
+{
+  name: 'Período Total',
+  value: 'allTime',
+  description: 'Desde a primeira venda até hoje'
+},
 ```
 
 ### 4. **Períodos Fiscais** 📋
@@ -259,6 +264,13 @@ export function getDateRangeFromPreset(preset: string): { start: Date, end: Date
       return {
         start: subDays(blackFriday, 1),
         end: addDays(blackFriday, 3)
+      };
+    
+    case 'allTime':
+      // Desde o Unix epoch (01/01/1970) até hoje
+      return {
+        start: new Date('1970-01-01T00:00:00Z'),
+        end: now
       };
     
     // ... outros casos

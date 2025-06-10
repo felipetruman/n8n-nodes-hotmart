@@ -9,6 +9,7 @@ import {
   NodeApiError,
 } from 'n8n-workflow';
 import { ERROR_HINTS, getErrorMessageByStatus, createErrorMessage } from '../constants/errors';
+import { processDateParameters } from '../helpers/dateUtils';
 
 /**
  * Makes an authenticated HTTP request to the Hotmart API
@@ -46,24 +47,21 @@ export async function hotmartApiRequest<T>(
       ? 'https://developers.hotmart.com'
       : 'https://sandbox.hotmart.com';
 
+  // Processar datas automaticamente antes de processar arrays
+  // Passa o endpoint para tratamento especial de Tickets/Events
+  const queryWithDates = processDateParameters(query as Record<string, unknown>, endpoint) as IDataObject;
+  
   // Processar query params manualmente para arrays
   let finalUrl = `${baseUrl}${endpoint}`;
   
-  // DEBUG: Log da requisição
-  console.log('\n🔵 ====== HOTMART HTTP REQUEST ======');
-  console.log(`📍 ${method} ${finalUrl}`);
-  if (Object.keys(query).length > 0) {
-    console.log('📋 Query Params:', JSON.stringify(query, null, 2));
-  }
-  if (Object.keys(body).length > 0) {
-    console.log('📦 Body:', JSON.stringify(body, null, 2));
-  }
+  // DEBUG: Log da requisição (removido para produção)
+  // Informações de debug agora são enviadas apenas para o logger do n8n
   
   const processedQuery: IDataObject = {};
   const arrayParams: string[] = [];
 
   // Separar arrays dos outros parâmetros
-  Object.entries(query).forEach(([key, value]) => {
+  Object.entries(queryWithDates).forEach(([key, value]) => {
     if (Array.isArray(value)) {
       // Para arrays, criar múltiplos parâmetros
       value.forEach(v => {
@@ -117,18 +115,16 @@ export async function hotmartApiRequest<T>(
       body: fullResponse?.body || {}
     });
     
-    // DEBUG: Log da resposta
-    console.log('\n🟢 ====== HOTMART HTTP RESPONSE ======');
-    console.log(`✅ Status: ${fullResponse?.statusCode || 200}`);
-    console.log(`📊 Response:`, JSON.stringify(fullResponse?.body || {}, null, 2).substring(0, 500) + '...');
-    console.log('=====================================\n');
+    // DEBUG: Log da resposta (removido para produção)
+    // Status e resposta agora são enviados apenas para o logger do n8n
 
     // Adicionar informações de debug ao resultado
     const result = fullResponse && fullResponse.body ? fullResponse.body : {} as T;
     
     // Se estiver em modo debug, adicionar _request info
     if (process.env.NODE_ENV === 'development' || process.env.DEBUG) {
-      (result as any)._debug = {
+      const debugResult = result as T & { _debug?: Record<string, unknown> };
+      debugResult._debug = {
         request: {
           method: options.method,
           url: options.url,

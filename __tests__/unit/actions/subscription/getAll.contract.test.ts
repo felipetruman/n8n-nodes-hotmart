@@ -1,6 +1,6 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
 
 jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
 
@@ -11,22 +11,37 @@ describe('subscription/getAll API Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockThis = createMockExecuteFunctions();
-    mockApiRequest = request.hotmartApiRequestTyped as jest.Mock;
+    mockApiRequest = requestTyped.hotmartApiRequestTyped as jest.Mock;
+    
+    // Mock credentials
+    mockThis.getCredentials.mockResolvedValue({
+      environment: 'production',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret'
+    });
   });
 
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
-      mockThis.getNodeParameter.mockReturnValue({});
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'returnAll') return true;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       mockApiRequest.mockResolvedValue({ items: [] });
 
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
         mockThis,
-        expect.any(String), // method
-        expect.stringContaining('/'), // endpoint
-        expect.any(Object), // body
-        expect.any(Object)  // query
+        'GET',
+        '/payments/api/v1/subscriptions',
+        {},
+        expect.objectContaining({
+          max_results: 500
+        })
       );
     });
 
@@ -34,7 +49,11 @@ describe('subscription/getAll API Contract Tests', () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
         if (param === 'productMode') return 'manual';
         if (param === 'productIdManual') return '1234567';
-        if (param === 'filters') return { subscriber_email: 'test@example.com' };
+        if (param === 'statusMode') return 'manual';
+        if (param === 'statusManual') return 'ACTIVE';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return { subscriberEmail: 'test@example.com' };
         return undefined;
       });
 
@@ -42,13 +61,15 @@ describe('subscription/getAll API Contract Tests', () => {
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
+        mockThis,
+        'GET',
+        '/payments/api/v1/subscriptions',
+        {},
         expect.objectContaining({
           product_id: '1234567',
-          subscriber_email: 'test@example.com'
+          status: ['ACTIVE'],
+          subscriber_email: 'test@example.com',
+          max_results: 50
         })
       );
     });
@@ -59,9 +80,12 @@ describe('subscription/getAll API Contract Tests', () => {
 
     it('should convert date fields to timestamps', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'returnAll') return true;
         if (param === 'filters') return { 
-          accession_date: '2024-01-01',
-          end_accession_date: '2024-12-31'
+          accessionDate: '2024-01-01',
+          endAccessionDate: '2024-12-31'
         };
         return undefined;
       });
@@ -70,7 +94,7 @@ describe('subscription/getAll API Contract Tests', () => {
       await execute.call(mockThis, [{ json: {} }]);
 
       const call = mockApiRequest.mock.calls[0];
-      const query = call[4];
+      const query = call[4]; // 5º parâmetro é query no hotmartApiRequestTyped
 
       expect(typeof query.accession_date).toBe('number');
       expect(typeof query.end_accession_date).toBe('number');
@@ -79,6 +103,14 @@ describe('subscription/getAll API Contract Tests', () => {
 
   describe('Response Contract', () => {
     it('should handle standard list response', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       const mockResponse = {
         items: [
           { id: 1, status: 'ACTIVE' },
@@ -91,7 +123,6 @@ describe('subscription/getAll API Contract Tests', () => {
       };
 
       mockApiRequest.mockResolvedValue(mockResponse);
-      mockThis.getNodeParameter.mockReturnValue({});
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
@@ -104,6 +135,14 @@ describe('subscription/getAll API Contract Tests', () => {
     });
 
     it('should handle API errors gracefully', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'returnAll') return false;
+        if (param === 'limit') return 50;
+        if (param === 'filters') return {};
+        return undefined;
+      });
       mockApiRequest.mockRejectedValue(new Error('API Error: 401 Unauthorized'));
       mockThis.continueOnFail.mockReturnValue(true);
 

@@ -1,4 +1,4 @@
-import { NodeOperationError } from 'n8n-workflow';
+import { NodeOperationError, IExecuteFunctions, ILoadOptionsFunctions, IHookFunctions, IWebhookFunctions } from 'n8n-workflow';
 import { AIErrorResponse } from '../types/ai.types';
 
 /**
@@ -140,7 +140,7 @@ export class AIFriendlyError extends Error {
   /**
    * Convert to n8n NodeOperationError
    */
-  toNodeError(node: any): NodeOperationError {
+  toNodeError(node: IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions | IWebhookFunctions): NodeOperationError {
     const aiResponse = this.toAIResponse();
     
     // Formata mensagem amigável para n8n
@@ -155,7 +155,7 @@ ${aiResponse.recovery.map((step, i) => `${i + 1}. ${step}`).join('\n')}
 📚 Documentação: ${aiResponse.help}
     `.trim();
 
-    return new NodeOperationError(node, formattedMessage, {
+    return new NodeOperationError(node.getNode(), formattedMessage, {
       description: aiResponse.suggestion,
     });
   }
@@ -169,13 +169,25 @@ export class AIErrorHandler {
   /**
    * Wraps API errors in AI-friendly format
    */
-  static handleApiError(error: any, context?: string): AIFriendlyError {
+  static handleApiError(error: unknown, context?: string): AIFriendlyError {
+    // Type guard for error object
+    const apiError = error as {
+      response?: {
+        data?: {
+          code?: string;
+          message?: string;
+        };
+      };
+      code?: string;
+      message?: string;
+    };
+    
     // Parse Hotmart API errors
-    if (error.response?.data) {
-      const apiError = error.response.data;
+    if (apiError.response?.data) {
+      const errorData = apiError.response.data;
       
       // Map known API errors
-      if (apiError.code === 'UNAUTHORIZED') {
+      if (errorData.code === 'UNAUTHORIZED') {
         return new AIFriendlyError(
           'Falha na autenticação com a API Hotmart',
           'AUTH_FAILED',
@@ -183,14 +195,14 @@ export class AIErrorHandler {
         );
       }
       
-      if (apiError.code === 'NOT_FOUND') {
+      if (errorData.code === 'NOT_FOUND') {
         return new AIFriendlyError(
           `${context || 'Recurso'} não encontrado`,
           `${context?.toUpperCase() || 'RESOURCE'}_NOT_FOUND`
         );
       }
       
-      if (apiError.code === 'RATE_LIMIT') {
+      if (errorData.code === 'RATE_LIMIT') {
         return new AIFriendlyError(
           'Limite de requisições excedido',
           'RATE_LIMIT_EXCEEDED',
@@ -200,7 +212,7 @@ export class AIErrorHandler {
     }
 
     // Handle network errors
-    if (error.code === 'ECONNREFUSED') {
+    if (apiError.code === 'ECONNREFUSED') {
       return new AIFriendlyError(
         'Não foi possível conectar à API Hotmart',
         'SERVICE_UNAVAILABLE',
@@ -208,7 +220,7 @@ export class AIErrorHandler {
       );
     }
 
-    if (error.code === 'ETIMEDOUT') {
+    if (apiError.code === 'ETIMEDOUT') {
       return new AIFriendlyError(
         'Tempo limite excedido ao conectar com Hotmart',
         'TIMEOUT',
@@ -218,7 +230,7 @@ export class AIErrorHandler {
 
     // Default error
     return new AIFriendlyError(
-      error.message || 'Erro desconhecido',
+      apiError.message || 'Erro desconhecido',
       'UNKNOWN_ERROR',
       'Verifique os logs para mais detalhes'
     );
@@ -229,7 +241,7 @@ export class AIErrorHandler {
    */
   static validationError(
     field: string,
-    value: any,
+    value: unknown,
     expectedFormat: string
   ): AIFriendlyError {
     return new AIFriendlyError(

@@ -117,8 +117,10 @@ export const execute = async function (
     try {
       // Obter subdomínio diretamente (sem padrão 3 níveis - não há endpoint para listar)
       const subdomain = this.getNodeParameter('subdomain', i) as string;
+      
+      // Validação obrigatória do subdomain
       if (!subdomain || subdomain.trim() === '') {
-        throw new Error('Subdomínio é obrigatório');
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
       }
       const moduleId = this.getNodeParameter('module_id', i) as string;
       const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;

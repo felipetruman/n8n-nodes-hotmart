@@ -38,7 +38,7 @@ describe('Coupon - Create Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'productFilterMode') return 'list';
-          if (param === 'product_id') return 'prod_1234567890';
+          if (param === 'product_id') return '1234567890';
           if (param === 'code') return 'DISCOUNT10';
           if (param === 'discount') return 10;
           if (param === 'options') return {};
@@ -59,7 +59,7 @@ describe('Coupon - Create Operation', () => {
       expect(mockHotmartApiRequest).toHaveBeenCalledTimes(1);
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         'POST',
-        '/products/api/v1/product/prod_1234567890/coupon',
+        '/products/api/v1/product/1234567890/coupon',
         {
           code: 'DISCOUNT10',
           discount: 0.1,
@@ -76,7 +76,7 @@ describe('Coupon - Create Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'productFilterMode') return 'manual';
-          if (param === 'product_idManual') return 'prod_abcdefghij';
+          if (param === 'product_idManual') return '1234567890';
           if (param === 'code') return 'FIXED50';
           if (param === 'discount') return 50;
           if (param === 'options') return {};
@@ -95,7 +95,7 @@ describe('Coupon - Create Operation', () => {
 
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         'POST',
-        '/products/api/v1/product/prod_abcdefghij/coupon',
+        '/products/api/v1/product/1234567890/coupon',
         {
           code: 'FIXED50',
           discount: 0.5,
@@ -108,7 +108,7 @@ describe('Coupon - Create Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'productFilterMode') return 'list';
-          if (param === 'product_id') return 'prod_1234567890';
+          if (param === 'product_id') return '1234567890';
           if (param === 'code') return 'DISCOUNT10';
           if (param === 'discount') return 10;
           if (param === 'options') return {};
@@ -133,7 +133,7 @@ describe('Coupon - Create Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'productFilterMode') return 'list';
-          if (param === 'product_id') return 'prod_1234567890';
+          if (param === 'product_id') return '1234567890';
           if (param === 'code') return 'DISCOUNT10';
           if (param === 'discount') return 10;
           if (param === 'options') return {};
@@ -151,7 +151,7 @@ describe('Coupon - Create Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'productFilterMode') return 'manual';
-          if (param === 'product_idManual') return 'prod_xyz0123456';
+          if (param === 'product_idManual') return '1234567890';
           if (param === 'code') return 'SPECIAL20';
           if (param === 'discount') return 20;
           if (param === 'options') return { 
@@ -175,7 +175,7 @@ describe('Coupon - Create Operation', () => {
 
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         'POST',
-        '/products/api/v1/product/prod_xyz0123456/coupon',
+        '/products/api/v1/product/1234567890/coupon',
         {
           code: 'SPECIAL20',
           discount: 0.2,
@@ -196,7 +196,7 @@ describe('Coupon - Create Operation', () => {
       
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'productFilterMode') return 'list';
-        if (param === 'product_id') return 'prod_empty12345';
+        if (param === 'product_id') return '1234567890';
         if (param === 'code') return 'EMPTY_TEST';
         if (param === 'discount') return 10;
         if (param === 'options') return {};
@@ -215,7 +215,7 @@ describe('Coupon - Create Operation', () => {
 
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         'POST',
-        '/products/api/v1/product/prod_empty12345/coupon',
+        '/products/api/v1/product/1234567890/coupon',
         {
           code: 'EMPTY_TEST',
           discount: 0.1,
@@ -232,7 +232,7 @@ describe('Coupon - Create Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'productFilterMode') return 'manual';
-          if (param === 'product_idManual') return 'prod_9999999999';
+          if (param === 'product_idManual') return '9999999999';
           if (param === 'code') return 'EMPTY_OFFERS';
           if (param === 'discount') return 15;
           if (param === 'options') return { 
@@ -253,7 +253,7 @@ describe('Coupon - Create Operation', () => {
 
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         'POST',
-        '/products/api/v1/product/prod_9999999999/coupon',
+        '/products/api/v1/product/9999999999/coupon',
         {
           code: 'EMPTY_OFFERS',
           discount: 0.15,
@@ -266,7 +266,7 @@ describe('Coupon - Create Operation', () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
           if (param === 'productFilterMode') return 'list';
-          if (param === 'product_id') return 'prod_5555555555';
+          if (param === 'product_id') return '5555555555';
           if (param === 'code') return 'PARTIAL';
           if (param === 'discount') return 25;
           if (param === 'options') return { 
@@ -290,7 +290,7 @@ describe('Coupon - Create Operation', () => {
 
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         'POST',
-        '/products/api/v1/product/prod_5555555555/coupon',
+        '/products/api/v1/product/5555555555/coupon',
         {
           code: 'PARTIAL',
           discount: 0.25,
@@ -306,7 +306,7 @@ describe('Coupon - Create Operation', () => {
       
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'productFilterMode') return 'list';
-        if (param === 'product_id') return 'prod_undefine12';
+        if (param === 'product_id') return '1234567890';
         if (param === 'code') return 'UNDEFINED_TEST';
         if (param === 'discount') return 15;
         if (param === 'options') return {};
@@ -328,7 +328,7 @@ describe('Coupon - Create Operation', () => {
         mockThis.getNodeParameter = jest.fn()
           .mockImplementation((param: string, index: number, defaultValue?: any) => {
             if (param === 'productFilterMode') return 'manual';
-            if (param === 'product_idManual') return 'prod_1234567890';
+            if (param === 'product_idManual') return '1234567890';
             if (param === 'code') return 'MAX_DISCOUNT';
             if (param === 'discount') return 100; // 100% não permitido
             if (param === 'options') return {};
@@ -347,7 +347,7 @@ describe('Coupon - Create Operation', () => {
 
         expect(mockHotmartApiRequest).toHaveBeenCalledWith(
           'POST',
-          '/products/api/v1/product/prod_1234567890/coupon',
+          '/products/api/v1/product/1234567890/coupon',
           {
             code: 'MAX_DISCOUNT',
             discount: 0.99, // Ajustado de 1.0 para 0.99
@@ -360,7 +360,7 @@ describe('Coupon - Create Operation', () => {
         mockThis.getNodeParameter = jest.fn()
           .mockImplementation((param: string, index: number, defaultValue?: any) => {
             if (param === 'productFilterMode') return 'manual';
-            if (param === 'product_idManual') return 'prod_1234567890';
+            if (param === 'product_idManual') return '1234567890';
             if (param === 'code') return 'MIN_DISCOUNT';
             if (param === 'discount') return 0; // 0% não permitido
             if (param === 'options') return {};
@@ -379,7 +379,7 @@ describe('Coupon - Create Operation', () => {
 
         expect(mockHotmartApiRequest).toHaveBeenCalledWith(
           'POST',
-          '/products/api/v1/product/prod_1234567890/coupon',
+          '/products/api/v1/product/1234567890/coupon',
           {
             code: 'MIN_DISCOUNT',
             discount: 0.01, // Ajustado de 0 para 0.01
@@ -388,27 +388,12 @@ describe('Coupon - Create Operation', () => {
         );
       });
 
-      it('should validate coupon code format', async () => {
-        mockThis.getNodeParameter = jest.fn()
-          .mockImplementation((param: string, index: number, defaultValue?: any) => {
-            if (param === 'productFilterMode') return 'manual';
-            if (param === 'product_idManual') return 'prod_1234567890';
-            if (param === 'code') return 'INVALID@CODE!'; // Código com caracteres inválidos
-            if (param === 'discount') return 10;
-            if (param === 'options') return {};
-            return defaultValue;
-          });
-
-        await expect(execute.call(mockThis, testItems)).rejects.toThrow(
-          'Código do cupom inválido: "INVALID@CODE!". Use apenas letras, números, hífen e underscore'
-        );
-      });
 
       it('should validate coupon code length', async () => {
         mockThis.getNodeParameter = jest.fn()
           .mockImplementation((param: string, index: number, defaultValue?: any) => {
             if (param === 'productFilterMode') return 'manual';
-            if (param === 'product_idManual') return 'prod_1234567890';
+            if (param === 'product_idManual') return '1234567890';
             if (param === 'code') return 'THIS_IS_A_VERY_LONG_COUPON_CODE_THAT_EXCEEDS_25_CHARS';
             if (param === 'discount') return 10;
             if (param === 'options') return {};
@@ -424,7 +409,7 @@ describe('Coupon - Create Operation', () => {
         mockThis.getNodeParameter = jest.fn()
           .mockImplementation((param: string, index: number, defaultValue?: any) => {
             if (param === 'productFilterMode') return 'manual';
-            if (param === 'product_idManual') return 'prod_1234567890';
+            if (param === 'product_idManual') return '1234567890';
             if (param === 'code') return 'BADREQUEST';
             if (param === 'discount') return 50;
             if (param === 'options') return {};

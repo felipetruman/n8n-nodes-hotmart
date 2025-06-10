@@ -300,8 +300,8 @@ export const description: INodeProperties[] = [
         name: 'startDate',
         type: 'dateTime',
         default: '',
-        description: 'Data inicial para análise de métricas. Formato: YYYY-MM-DD',
-        hint: 'Defina períodos para comparação de resultados',
+        description: 'Data inicial do período',
+        hint: 'Se não informada, a API retorna apenas os últimos 30 dias',
       },
       // 3. Data Final
       {
@@ -309,8 +309,8 @@ export const description: INodeProperties[] = [
         name: 'endDate',
         type: 'dateTime',
         default: '',
-        description: 'Data final para análise de métricas. Formato: YYYY-MM-DD',
-        hint: 'Compare diferentes períodos de vendas',
+        description: 'Data final do período',
+        hint: 'Se não informada, busca até a data atual',
       },
       // 4. Origem da Venda (SRC)
       {

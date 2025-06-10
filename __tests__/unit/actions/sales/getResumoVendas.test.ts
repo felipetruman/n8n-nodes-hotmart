@@ -100,15 +100,21 @@ describe('Sales - getResumoVendas', () => {
 
   it('deve aplicar todos os filtros disponíveis', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      // Campos com padrão 3 níveis
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'productIdManual') return 'prod_123';
+      if (param === 'transactionStatusMode') return 'list';
+      if (param === 'transactionStatus') return 'APPROVED';
+      if (param === 'paymentTypeMode') return 'list';
+      if (param === 'paymentType') return 'CREDIT_CARD';
+      
+      // Filtros adicionais
       if (param === 'filters') return {
-        productId: 'prod_123',
-        transactionStatus: 'APPROVED',
         startDate: '2024-01-01',
         endDate: '2024-01-31',
         transaction: 'trans_123',
         salesSource: 'PRODUCER',
         affiliateName: 'John Doe',
-        paymentType: 'CREDIT_CARD',
         offerCode: 'OFFER123'
       };
       return defaultValue;

@@ -1,8 +1,8 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/tickets/getInfo.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../nodes/Hotmart/v1/transport/request';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../nodes/Hotmart/v1/transport/request');
 
 describe('tickets/getInfo API Contract Tests', () => {
   let mockThis: any;
@@ -11,45 +11,46 @@ describe('tickets/getInfo API Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockThis = createMockExecuteFunctions();
-    mockApiRequest = request.hotmartApiRequestTyped as jest.Mock;
+    mockApiRequest = request.hotmartApiRequest as jest.Mock;
+    
+    // Mock credentials
+    mockThis.getCredentials.mockResolvedValue({
+      environment: 'production',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret'
+    });
   });
 
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
-      mockThis.getNodeParameter.mockReturnValue({});
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'eventMode') return 'manual';
+        if (param === 'eventIdManual') return 'event123';
+        return undefined;
+      });
+      mockApiRequest.mockResolvedValue({});
 
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        mockThis,
-        expect.any(String), // method
-        expect.stringContaining('/'), // endpoint
-        expect.any(Object), // body
-        expect.any(Object)  // query
+        'GET',
+        '/events/api/v1/event123/info'
       );
     });
 
     it('should send correct query parameters when filters applied', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'productMode') return 'manual';
-        if (param === 'productIdManual') return '1234567';
-        if (param === 'filters') return { subscriber_email: 'test@example.com' };
+        if (param === 'eventMode') return 'list';
+        if (param === 'event_id') return 'event456';
         return undefined;
       });
 
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockApiRequest.mockResolvedValue({});
       await execute.call(mockThis, [{ json: {} }]);
 
       expect(mockApiRequest).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.anything(),
-        expect.objectContaining({
-          product_id: '1234567',
-          subscriber_email: 'test@example.com'
-        })
+        'GET',
+        '/events/api/v1/event456/info'
       );
     });
 
@@ -58,45 +59,42 @@ describe('tickets/getInfo API Contract Tests', () => {
     });
 
     it('should convert date fields to timestamps', async () => {
+      // Esta operação não possui parâmetros de data nem query parameters
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'filters') return { 
-          accession_date: '2024-01-01',
-          end_accession_date: '2024-12-31'
-        };
+        if (param === 'eventMode') return 'manual';
+        if (param === 'eventIdManual') return 'event789';
         return undefined;
       });
 
-      mockApiRequest.mockResolvedValue({ items: [] });
+      mockApiRequest.mockResolvedValue({});
       await execute.call(mockThis, [{ json: {} }]);
 
-      const call = mockApiRequest.mock.calls[0];
-      const query = call[4];
-
-      expect(typeof query.accession_date).toBe('number');
-      expect(typeof query.end_accession_date).toBe('number');
+      expect(mockApiRequest).toHaveBeenCalledWith(
+        'GET',
+        '/events/api/v1/event789/info'
+      );
     });
   });
 
   describe('Response Contract', () => {
     it('should handle standard list response', async () => {
       const mockResponse = {
-        items: [
-          { id: 1, status: 'ACTIVE' },
-          { id: 2, status: 'INACTIVE' }
-        ],
-        page_info: {
-          total_results: 2,
-          results_per_page: 50
-        }
+        id: 'event123',
+        name: 'Evento de Teste',
+        status: 'ACTIVE'
       };
 
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'eventMode') return 'manual';
+        if (param === 'eventIdManual') return 'event123';
+        return undefined;
+      });
       mockApiRequest.mockResolvedValue(mockResponse);
-      mockThis.getNodeParameter.mockReturnValue({});
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(2);
-      expect(result[0][0].json).toEqual(mockResponse.items[0]);
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toEqual(mockResponse);
     });
 
     it('should handle pagination correctly', async () => {
@@ -104,6 +102,11 @@ describe('tickets/getInfo API Contract Tests', () => {
     });
 
     it('should handle API errors gracefully', async () => {
+      mockThis.getNodeParameter.mockImplementation((param: string) => {
+        if (param === 'eventMode') return 'manual';
+        if (param === 'eventIdManual') return 'eventError';
+        return undefined;
+      });
       mockApiRequest.mockRejectedValue(new Error('API Error: 401 Unauthorized'));
       mockThis.continueOnFail.mockReturnValue(true);
 

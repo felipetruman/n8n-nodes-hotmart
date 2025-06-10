@@ -5,7 +5,7 @@
  * Reduz latência em >80% para chamadas repetidas
  */
 
-interface CacheEntry<T> {
+interface CacheEntry<T = unknown> {
   data: T;
   timestamp: number;
   ttl: number;
@@ -23,7 +23,7 @@ interface CacheStats {
 }
 
 export class LoadOptionsCache {
-  private static cache = new Map<string, CacheEntry<any>>();
+  private static cache = new Map<string, CacheEntry>();
   private static defaultTTL = 5 * 60 * 1000; // 5 minutos em ms
   private static maxEntries = 100; // Limite de entradas para evitar memory leak
   private static stats = {
@@ -73,7 +73,7 @@ export class LoadOptionsCache {
     } catch (error) {
       // Em caso de erro, tentar retornar cache expirado se disponível
       if (cached) {
-        console.warn(`LoadOptionsCache: Erro ao buscar ${key}, usando cache expirado`, error);
+        // Erro ao buscar dados - tentando usar cache expirado como fallback
         return cached.data as T;
       }
       throw error;
@@ -232,7 +232,7 @@ export class LoadOptionsCache {
   /**
    * Gera chave de cache baseada em parâmetros
    */
-  static generateKey(prefix: string, ...params: any[]): string {
+  static generateKey(prefix: string, ...params: unknown[]): string {
     const normalizedParams = params.map(p => {
       if (typeof p === 'object') {
         return JSON.stringify(p);
@@ -246,12 +246,12 @@ export class LoadOptionsCache {
   /**
    * Pré-aquece cache com dados específicos
    */
-  static async warmup(entries: Array<{ key: string; fetcher: () => Promise<any>; ttl?: number }>): Promise<void> {
+  static async warmup(entries: Array<{ key: string; fetcher: () => Promise<unknown>; ttl?: number }>): Promise<void> {
     const promises = entries.map(async ({ key, fetcher, ttl }) => {
       try {
         await this.get(key, fetcher, ttl);
-      } catch (error) {
-        console.warn(`LoadOptionsCache: Falha no warmup da key ${key}`, error);
+      } catch {
+        // Falha no warmup da key - continuando com outras entradas
       }
     });
     

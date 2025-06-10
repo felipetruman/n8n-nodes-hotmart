@@ -52,7 +52,10 @@ describe('Sales - getDetalhamentoPrecos', () => {
 
   it('deve aplicar filtros de produto', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'filters') return { productId: 'prod_123' };
+      // product agora usa padrão 3 níveis
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'productIdManual') return 'prod_123';
+      if (param === 'filters') return {};
       return defaultValue;
     });
 
@@ -85,10 +88,16 @@ describe('Sales - getDetalhamentoPrecos', () => {
 
   it('deve aplicar todos os tipos de filtros', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      // Campos com padrão 3 níveis
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'productIdManual') return 'prod_123';
+      if (param === 'transactionStatusMode') return 'list';
+      if (param === 'transactionStatus') return 'APPROVED';
+      if (param === 'paymentTypeMode') return 'list';
+      if (param === 'paymentType') return 'CREDIT_CARD';
+      
+      // Filtros adicionais
       if (param === 'filters') return {
-        productId: 'prod_123',
-        transactionStatus: 'APPROVED',
-        paymentType: 'CREDIT_CARD',
         startDate: '2024-01-01',
         endDate: '2024-01-31',
         transaction: 'trans_123'
