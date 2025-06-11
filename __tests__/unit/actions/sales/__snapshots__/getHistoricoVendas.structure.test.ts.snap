@@ -93,7 +93,13 @@ exports[`sales/getHistoricoVendas Structure Tests Field Structure Validation sho
     "type": "string",
   },
   {
-    "hasOptions": 8,
+    "hasOptions": undefined,
+    "name": "quickPeriod",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": 7,
     "name": "filters",
     "required": false,
     "type": "collection",
