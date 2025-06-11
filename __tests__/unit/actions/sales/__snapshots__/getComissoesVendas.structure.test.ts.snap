@@ -75,6 +75,12 @@ exports[`sales/getComissoesVendas Structure Tests Field Structure Validation sho
     "type": "string",
   },
   {
+    "hasOptions": undefined,
+    "name": "quickPeriod",
+    "required": false,
+    "type": "options",
+  },
+  {
     "hasOptions": 3,
     "name": "filters",
     "required": false,

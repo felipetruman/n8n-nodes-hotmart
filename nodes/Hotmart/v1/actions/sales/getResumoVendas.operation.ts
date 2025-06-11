@@ -8,7 +8,7 @@ import {
   transactionStatusOptions,
   paymentTypeOptions,
 } from '../common.descriptions';
-import { convertToTimestamp } from '../../helpers/dateUtils';
+import { convertToTimestamp, calculatePeriodDates } from '../../helpers/dateUtils';
 import { getAllItems } from '../../helpers/pagination';
 
 export const description: INodeProperties[] = [
@@ -279,6 +279,135 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
     },
   },
+  
+  // PERÍODO DE BUSCA - Campo principal antes dos filtros
+  {
+    displayName: 'Período de Análise',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
+      // 📅 PERÍODOS MAIS USADOS
+      {
+        name: '━━━ 📅 Períodos Mais Usados ━━━',
+        value: '_divider_common',
+        description: 'Períodos mais comuns para resumos de vendas',
+      },
+      {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Resumo dos últimos 30 dias',
+      },
+      {
+        name: 'Últimos 7 dias',
+        value: 'last7Days',
+        description: 'Resumo da última semana',
+      },
+      {
+        name: 'Hoje',
+        value: 'today',
+        description: 'Resumo de hoje',
+      },
+      {
+        name: 'Ontem',
+        value: 'yesterday',
+        description: 'Resumo de ontem',
+      },
+      {
+        name: 'Mês Atual',
+        value: 'currentMonth',
+        description: 'Resumo do mês atual',
+      },
+      {
+        name: 'Mês Passado',
+        value: 'lastMonth',
+        description: 'Resumo do mês anterior completo',
+      },
+      
+      // 📈 ANÁLISES DE DESEMPENHO
+      {
+        name: '━━━ 📈 Análises de Desempenho ━━━',
+        value: '_divider_performance',
+        description: 'Períodos para análise comparativa',
+      },
+      {
+        name: 'Comparar com Mês Anterior',
+        value: 'previousPeriod',
+        description: 'Compare com o período anterior',
+      },
+      {
+        name: 'Comparar com Ano Anterior',
+        value: 'samePeridLastYear',
+        description: 'Compare com mesmo período do ano passado',
+      },
+      
+      // 🛍️ PERÍODOS SAZONAIS
+      {
+        name: '━━━ 🛍️ Datas Comerciais ━━━',
+        value: '_divider_seasonal',
+        description: 'Análise de períodos sazonais',
+      },
+      {
+        name: 'Black Friday (Última)',
+        value: 'lastBlackFriday',
+        description: 'Resumo da última Black Friday',
+      },
+      {
+        name: 'Natal (Último)',
+        value: 'lastChristmas',
+        description: 'Resumo do período natalino',
+      },
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: '━━━ 💼 Períodos Comerciais ━━━',
+        value: '_divider_business',
+        description: 'Trimestres, semestres e anos',
+      },
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Resumo do trimestre atual',
+      },
+      {
+        name: 'Trimestre Passado',
+        value: 'lastQuarter',
+        description: 'Resumo do trimestre anterior',
+      },
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Resumo do ano atual',
+      },
+      {
+        name: 'Ano Passado',
+        value: 'lastYearComplete',
+        description: 'Resumo do ano anterior completo',
+      },
+      
+      // 🌟 PERÍODO ESPECIAL
+      {
+        name: '━━━ 🌟 Período Especial ━━━',
+        value: '_divider_special',
+        description: 'Análise completa',
+      },
+      {
+        name: 'Período Total',
+        value: 'allTime',
+        description: 'Resumo completo desde o início - ATENÇÃO: Pode demorar.',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione um período para análise de métricas consolidadas',
+    hint: 'Para datas específicas, use os campos nos Filtros',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -395,6 +524,9 @@ export const execute = async function (
         transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
       }
       
+      // Get quickPeriod do nível principal
+      const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         startDate?: string;
         endDate?: string;
@@ -403,6 +535,27 @@ export const execute = async function (
         affiliateName?: string;
         offerCode?: string;
       };
+      
+      // Processar período rápido se não for divider
+      if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
+        const dateRange = calculatePeriodDates(quickPeriod);
+        
+        if (dateRange) {
+          // Sobrescrever os campos de data com as datas calculadas
+          filters.startDate = dateRange.startDate.toISOString();
+          filters.endDate = dateRange.endDate.toISOString();
+          
+          // Log para debug
+          this.logger.debug('Período rápido calculado para resumo:', {
+            quickPeriod: quickPeriod,
+            startDate: filters.startDate,
+            endDate: filters.endDate,
+          });
+        } else {
+          // Período não reconhecido
+          this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+        }
+      }
 
       const queryParams: SalesQueryParams = {};
 

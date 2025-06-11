@@ -9,7 +9,7 @@ import {
   commissionAsOptions,
 } from '../common.descriptions';
 import { getAllItems } from '../../helpers/pagination';
-import { convertToTimestamp } from '../../helpers/dateUtils';
+import { convertToTimestamp, calculatePeriodDates } from '../../helpers/dateUtils';
 
 export const description: INodeProperties[] = [
   {
@@ -280,6 +280,196 @@ export const description: INodeProperties[] = [
     },
   },
   
+  // PERÍODO DE BUSCA - Campo principal antes dos filtros
+  {
+    displayName: 'Período de Busca',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
+      // 📅 PERÍODOS MAIS USADOS
+      {
+        name: '━━━ 📅 Períodos Mais Usados ━━━',
+        value: '_divider_common',
+        description: 'Períodos mais comuns para análises de comissões',
+      },
+      {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Comissões dos últimos 30 dias',
+      },
+      {
+        name: 'Últimos 7 dias',
+        value: 'last7Days',
+        description: 'Comissões da última semana',
+      },
+      {
+        name: 'Hoje',
+        value: 'today',
+        description: 'Comissões de hoje',
+      },
+      {
+        name: 'Ontem',
+        value: 'yesterday',
+        description: 'Comissões de ontem',
+      },
+      {
+        name: 'Mês Atual',
+        value: 'currentMonth',
+        description: 'Comissões do mês atual',
+      },
+      {
+        name: 'Mês Passado',
+        value: 'lastMonth',
+        description: 'Comissões do mês anterior completo',
+      },
+      
+      // 🛍️ PERÍODOS SAZONAIS DE VENDAS
+      {
+        name: '━━━ 🛍️ Datas Comerciais ━━━',
+        value: '_divider_seasonal',
+        description: 'Períodos importantes para vendas',
+      },
+      {
+        name: 'Black Friday (Última)',
+        value: 'lastBlackFriday',
+        description: 'Comissões da última Black Friday',
+      },
+      {
+        name: 'Cyber Monday (Última)',
+        value: 'cyberMonday',
+        description: 'Segunda-feira após Black Friday',
+      },
+      {
+        name: 'Natal (Último)',
+        value: 'lastChristmas',
+        description: 'Comissões do período natalino',
+      },
+      {
+        name: 'Dia dos Namorados',
+        value: 'valentinesDay',
+        description: 'Comissões do Dia dos Namorados',
+      },
+      {
+        name: 'Dia das Mães',
+        value: 'mothersDay',
+        description: 'Comissões do Dia das Mães',
+      },
+      {
+        name: 'Dia dos Pais',
+        value: 'fathersDay',
+        description: 'Comissões do Dia dos Pais',
+      },
+      {
+        name: 'Páscoa',
+        value: 'easter',
+        description: 'Comissões da semana da Páscoa',
+      },
+      {
+        name: 'Carnaval',
+        value: 'carnival',
+        description: 'Comissões do período de Carnaval',
+      },
+      
+      // 📈 ANÁLISES DE COMISSÕES
+      {
+        name: '━━━ 📈 Análises de Comissões ━━━',
+        value: '_divider_commission_analysis',
+        description: 'Períodos para análise de desempenho',
+      },
+      {
+        name: 'Comparar com Mês Anterior',
+        value: 'previousPeriod',
+        description: 'Mesmo período do mês passado',
+      },
+      {
+        name: 'Comparar com Ano Anterior',
+        value: 'samePeridLastYear',
+        description: 'Mesmo período do ano passado',
+      },
+      
+      // 📊 PERÍODOS RELATIVOS
+      {
+        name: '━━━ 📊 Períodos Relativos ━━━',
+        value: '_divider_relative',
+        description: 'Períodos baseados em dias, semanas e meses',
+      },
+      {
+        name: 'Esta Semana',
+        value: 'thisWeek',
+        description: 'Do início da semana até hoje',
+      },
+      {
+        name: 'Semana Passada',
+        value: 'lastWeek',
+        description: 'Toda a semana anterior',
+      },
+      {
+        name: 'Últimas 24 horas',
+        value: 'last24Hours',
+        description: 'Exatamente 24 horas atrás',
+      },
+      {
+        name: 'Últimas 48 horas',
+        value: 'last48Hours',
+        description: 'Exatamente 48 horas atrás',
+      },
+      {
+        name: 'Últimos 90 dias',
+        value: 'last90Days',
+        description: '3 meses de comissões',
+      },
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: '━━━ 💼 Períodos Comerciais ━━━',
+        value: '_divider_business',
+        description: 'Trimestres, semestres e anos comerciais',
+      },
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Do início do trimestre até hoje',
+      },
+      {
+        name: 'Trimestre Passado',
+        value: 'lastQuarter',
+        description: 'Todo o trimestre anterior',
+      },
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Do início do ano até hoje',
+      },
+      {
+        name: 'Ano Passado',
+        value: 'lastYearComplete',
+        description: 'Todo o ano anterior',
+      },
+      
+      // 🌟 PERÍODO ESPECIAL
+      {
+        name: '━━━ 🌟 Período Especial ━━━',
+        value: '_divider_special',
+        description: 'Período total desde o início',
+      },
+      {
+        name: 'Período Total',
+        value: 'allTime',
+        description: 'Todas as comissões desde o início - ATENÇÃO: Pode demorar vários minutos.',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione um período pré-definido para filtrar comissões',
+    hint: 'Para datas específicas, use os campos de data nos Filtros',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getComissoesVendas'],
+      },
+    },
+  },
+  
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -367,11 +557,35 @@ export const execute = async function (
         commissionAs = this.getNodeParameter('commissionAsManual', i) as string;
       }
       
+      // Get quickPeriod do nível principal
+      const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         startDate?: string;
         endDate?: string;
         transaction?: string;
       };
+      
+      // Processar período rápido se não for divider
+      if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
+        const dateRange = calculatePeriodDates(quickPeriod);
+        
+        if (dateRange) {
+          // Sobrescrever os campos de data com as datas calculadas
+          filters.startDate = dateRange.startDate.toISOString();
+          filters.endDate = dateRange.endDate.toISOString();
+          
+          // Log para debug
+          this.logger.debug('Período rápido calculado para comissões:', {
+            quickPeriod: quickPeriod,
+            startDate: filters.startDate,
+            endDate: filters.endDate,
+          });
+        } else {
+          // Período não reconhecido
+          this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+        }
+      }
 
       const queryParams: SalesQueryParams = {};
 

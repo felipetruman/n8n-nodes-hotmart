@@ -25,6 +25,7 @@ describe('Sales - getComissoesVendas', () => {
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
+      if (param === 'quickPeriod') return undefined; // Sem período rápido
       if (param === 'filters') return {};
       return defaultValue;
     });
@@ -72,6 +73,7 @@ describe('Sales - getComissoesVendas', () => {
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
+      if (param === 'quickPeriod') return undefined; // Sem período rápido
       if (param === 'filters') return {
         startDate: '2024-01-01',
         endDate: '2024-01-31',
