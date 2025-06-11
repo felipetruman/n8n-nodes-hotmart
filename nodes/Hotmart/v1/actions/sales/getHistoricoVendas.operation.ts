@@ -11,6 +11,7 @@ import {
 } from '../common.descriptions';
 import { formatOutput } from '../../helpers/outputFormatter';
 import { buildQueryParams } from '../../helpers/queryBuilder';
+import { calculatePeriodDates } from '../../helpers/dateUtils';
 
 type SalesHistoryResponse = { items: SalesHistoryItem[]; page_info?: { next_page_token?: string } };
 
@@ -357,6 +358,226 @@ export const description: INodeProperties[] = [
     },
   },
   
+  // PERÍODO DE BUSCA - Campo principal antes dos filtros
+  {
+    displayName: 'Período de Busca',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
+      // 📅 PERÍODOS MAIS USADOS
+      {
+        name: '━━━ 📅 Períodos Mais Usados ━━━',
+        value: '_divider_common',
+        description: 'Períodos mais comuns para análises de vendas',
+      },
+      {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Vendas dos últimos 30 dias',
+      },
+      {
+        name: 'Últimos 7 dias',
+        value: 'last7Days',
+        description: 'Vendas da última semana',
+      },
+      {
+        name: 'Hoje',
+        value: 'today',
+        description: 'Vendas de hoje',
+      },
+      {
+        name: 'Ontem',
+        value: 'yesterday',
+        description: 'Vendas de ontem',
+      },
+      {
+        name: 'Mês Atual',
+        value: 'currentMonth',
+        description: 'Vendas do mês atual',
+      },
+      {
+        name: 'Mês Passado',
+        value: 'lastMonth',
+        description: 'Vendas do mês anterior completo',
+      },
+      
+      // 🛍️ PERÍODOS SAZONAIS DE VENDAS
+      {
+        name: '━━━ 🛍️ Datas Comerciais ━━━',
+        value: '_divider_seasonal',
+        description: 'Períodos importantes para vendas',
+      },
+      {
+        name: 'Black Friday (Última)',
+        value: 'lastBlackFriday',
+        description: 'Vendas da última Black Friday (4ª sexta de novembro)',
+      },
+      {
+        name: 'Cyber Monday (Última)',
+        value: 'cyberMonday',
+        description: 'Segunda-feira após Black Friday',
+      },
+      {
+        name: 'Natal (Último)',
+        value: 'lastChristmas',
+        description: 'Vendas do período natalino (15 a 31 de dezembro)',
+      },
+      {
+        name: 'Dia dos Namorados',
+        value: 'valentinesDay',
+        description: 'Vendas do Dia dos Namorados (5 a 12 de junho)',
+      },
+      {
+        name: 'Dia das Mães',
+        value: 'mothersDay',
+        description: 'Vendas do Dia das Mães (semana antes até o dia)',
+      },
+      {
+        name: 'Dia dos Pais',
+        value: 'fathersDay',
+        description: 'Vendas do Dia dos Pais (semana antes até o dia)',
+      },
+      {
+        name: 'Páscoa',
+        value: 'easter',
+        description: 'Vendas da semana da Páscoa',
+      },
+      {
+        name: 'Carnaval',
+        value: 'carnival',
+        description: 'Vendas do período de Carnaval',
+      },
+      
+      // 📈 ANÁLISES DE VENDAS
+      {
+        name: '━━━ 📈 Análises de Vendas ━━━',
+        value: '_divider_sales_analysis',
+        description: 'Períodos para análise de desempenho',
+      },
+      {
+        name: 'Comparar com Mês Anterior',
+        value: 'previousPeriod',
+        description: 'Mesmo período do mês passado para comparação',
+      },
+      {
+        name: 'Comparar com Ano Anterior',
+        value: 'samePeridLastYear',
+        description: 'Mesmo período do ano passado',
+      },
+      
+      // 📊 PERÍODOS RELATIVOS
+      {
+        name: '━━━ 📊 Períodos Relativos ━━━',
+        value: '_divider_relative',
+        description: 'Períodos baseados em dias, semanas e meses',
+      },
+      {
+        name: 'Esta Semana',
+        value: 'thisWeek',
+        description: 'Do início da semana até hoje',
+      },
+      {
+        name: 'Semana Passada',
+        value: 'lastWeek',
+        description: 'Toda a semana anterior',
+      },
+      {
+        name: 'Últimas 2 semanas',
+        value: 'last2Weeks',
+        description: '14 dias atrás até hoje',
+      },
+      {
+        name: 'Últimas 24 horas',
+        value: 'last24Hours',
+        description: 'Exatamente 24 horas atrás até agora',
+      },
+      {
+        name: 'Últimas 48 horas',
+        value: 'last48Hours',
+        description: 'Exatamente 48 horas atrás até agora',
+      },
+      {
+        name: 'Últimos 60 dias',
+        value: 'last60Days',
+        description: '2 meses aproximadamente',
+      },
+      {
+        name: 'Últimos 90 dias',
+        value: 'last90Days',
+        description: '3 meses aproximadamente',
+      },
+      {
+        name: 'Últimos 180 dias',
+        value: 'last180Days',
+        description: '6 meses aproximadamente',
+      },
+      {
+        name: 'Último Ano (365 dias)',
+        value: 'last365Days',
+        description: '365 dias atrás até hoje',
+      },
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: '━━━ 💼 Períodos Comerciais ━━━',
+        value: '_divider_business',
+        description: 'Trimestres, semestres e anos comerciais',
+      },
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Do início do trimestre até hoje',
+      },
+      {
+        name: 'Trimestre Passado',
+        value: 'lastQuarter',
+        description: 'Todo o trimestre anterior',
+      },
+      {
+        name: 'Semestre Atual',
+        value: 'currentSemester',
+        description: 'Do início do semestre até hoje',
+      },
+      {
+        name: 'Semestre Passado',
+        value: 'lastSemester',
+        description: 'Todo o semestre anterior',
+      },
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Do início do ano até hoje',
+      },
+      {
+        name: 'Ano Passado',
+        value: 'lastYearComplete',
+        description: 'Todo o ano anterior (1º jan a 31 dez)',
+      },
+      
+      // 🌟 PERÍODO ESPECIAL
+      {
+        name: '━━━ 🌟 Período Especial ━━━',
+        value: '_divider_special',
+        description: 'Período total desde o início',
+      },
+      {
+        name: 'Período Total',
+        value: 'allTime',
+        description: 'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados.',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione um período pré-definido para filtrar vendas',
+    hint: 'Para datas específicas, use os campos de data nos Filtros',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getHistoricoVendas'],
+      },
+    },
+  },
+  
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -372,20 +593,7 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      // 1. Período Pré-definido
-      {
-        displayName: 'Período',
-        name: 'dateRange',
-        type: 'options',
-        typeOptions: {
-          loadOptionsMethod: 'getTimeRangePresets',
-        },
-        default: '',
-        description: 'Selecione um período pré-definido ou use datas customizadas abaixo',
-        placeholder: 'Escolha um período',
-        hint: 'Alternativa rápida às datas customizadas',
-      },
-      // 3. Data Inicial
+      // Data Inicial
       {
         displayName: 'Data Inicial',
         name: 'startDate',
@@ -508,6 +716,9 @@ export const execute = async function (
         }
       }
       
+      // Get quickPeriod do nível principal
+      const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         dateRange?: string;
         startDate?: string;
@@ -518,6 +729,27 @@ export const execute = async function (
         buyerEmail?: string;
         offerCode?: string;
       };
+      
+      // Processar período rápido se não for divider
+      if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
+        const dateRange = calculatePeriodDates(quickPeriod);
+        
+        if (dateRange) {
+          // Sobrescrever os campos de data com as datas calculadas
+          filters.startDate = dateRange.startDate.toISOString();
+          filters.endDate = dateRange.endDate.toISOString();
+          
+          // Log para debug
+          this.logger.debug('Período rápido calculado para vendas:', {
+            quickPeriod: quickPeriod,
+            startDate: filters.startDate,
+            endDate: filters.endDate,
+          });
+        } else {
+          // Período não reconhecido
+          this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+        }
+      }
 
       // Processar campos com padrão 3 níveis - PRODUTO
       const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;

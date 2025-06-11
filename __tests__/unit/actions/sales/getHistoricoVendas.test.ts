@@ -34,6 +34,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'paymentTypeMode') return 'all';
           if (param === 'commissionAsMode') return 'all';
           if (param === 'productFilterMode') return 'all';
+          if (param === 'quickPeriod') return undefined; // Sem período rápido
           if (param === 'filters') return {};
           if (param === 'limit') return 10;
           return defaultValue;
@@ -73,6 +74,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'paymentTypeMode') return 'all';
           if (param === 'commissionAsMode') return 'all';
           if (param === 'productFilterMode') return 'all';
+          if (param === 'quickPeriod') return undefined; // Sem período rápido
           if (param === 'filters') return {};
           if (param === 'limit') return 50;
           return defaultValue;
@@ -101,6 +103,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'paymentTypeMode') return 'all';
           if (param === 'commissionAsMode') return 'all';
           if (param === 'productFilterMode') return 'all';
+          if (param === 'quickPeriod') return undefined; // Sem período rápido
           if (param === 'filters') return { 
             startDate: '2024-01-01T00:00:00Z',
             endDate: '2024-01-31T23:59:59Z'
@@ -137,6 +140,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'commissionAs') return 'PRODUCER';
           if (param === 'productFilterMode') return 'list';
           if (param === 'productId') return 'prod_123';
+          if (param === 'quickPeriod') return undefined; // Sem período rápido
           if (param === 'filters') return { 
             buyerEmail: 'buyer@example.com',
             startDate: '2024-01-01T00:00:00Z',

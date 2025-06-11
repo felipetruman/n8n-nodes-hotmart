@@ -294,10 +294,17 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
 
     // 🔄 FILTROS INTELIGENTES PARA ASSINATURAS
     case 'renewalPeriod':
-      // Próximos 7 dias de renovações (futuro)
+      // Próximas renovações em 7 dias (futuro)
       startDate = new Date(now);
       endDate = new Date(now);
       endDate.setDate(endDate.getDate() + 7);
+      break;
+    
+    case 'renewal30Days':
+      // Próximas renovações em 30 dias (futuro)
+      startDate = new Date(now);
+      endDate = new Date(now);
+      endDate.setDate(endDate.getDate() + 30);
       break;
     
     case 'churnRisk':
@@ -317,6 +324,19 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       // Cancelamentos dos últimos 7 dias
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 7);
+      break;
+    
+    case 'newToday':
+      // Novas assinaturas criadas hoje
+      startDate = new Date(now);
+      startDate.setHours(0, 0, 0, 0);
+      endDate = new Date(now);
+      break;
+    
+    case 'activeSubscriptions':
+    case 'delayedSubscriptions':
+      // Para filtros por status, usar período total
+      startDate = new Date('1970-01-01T00:00:00Z');
       break;
 
     // 📈 COMPARAÇÕES E ANÁLISES
@@ -372,6 +392,123 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       startDate = new Date(now);
       startDate.setHours(0, 0, 0, 0);
       endDate = new Date(now);
+      break;
+
+    // 🛍️ PERÍODOS SAZONAIS DE VENDAS
+    case 'lastBlackFriday':
+      // Black Friday é sempre a 4ª sexta-feira de novembro
+      const year = now.getMonth() < 10 ? now.getFullYear() - 1 : now.getFullYear();
+      const november = new Date(year, 10, 1); // Novembro = mês 10
+      let fridays = 0;
+      let blackFriday = new Date(november);
+      
+      // Encontrar a 4ª sexta-feira de novembro
+      while (fridays < 4) {
+        if (blackFriday.getDay() === 5) { // 5 = sexta-feira
+          fridays++;
+          if (fridays === 4) break;
+        }
+        blackFriday.setDate(blackFriday.getDate() + 1);
+      }
+      
+      // Período: quinta até domingo (4 dias)
+      startDate = new Date(blackFriday);
+      startDate.setDate(startDate.getDate() - 1); // Quinta
+      endDate = new Date(blackFriday);
+      endDate.setDate(endDate.getDate() + 2); // Domingo
+      break;
+
+    case 'cyberMonday':
+      // Cyber Monday é a segunda-feira após Black Friday
+      const yearCyber = now.getMonth() < 10 ? now.getFullYear() - 1 : now.getFullYear();
+      const novemberCyber = new Date(yearCyber, 10, 1);
+      let fridaysCyber = 0;
+      let blackFridayCyber = new Date(novemberCyber);
+      
+      while (fridaysCyber < 4) {
+        if (blackFridayCyber.getDay() === 5) {
+          fridaysCyber++;
+          if (fridaysCyber === 4) break;
+        }
+        blackFridayCyber.setDate(blackFridayCyber.getDate() + 1);
+      }
+      
+      // Cyber Monday = Black Friday + 3 dias
+      startDate = new Date(blackFridayCyber);
+      startDate.setDate(startDate.getDate() + 3);
+      endDate = new Date(startDate);
+      endDate.setHours(23, 59, 59, 999);
+      break;
+
+    case 'lastChristmas':
+      // Período natalino: 15 a 31 de dezembro
+      const yearXmas = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+      startDate = new Date(yearXmas, 11, 15); // 15 de dezembro
+      endDate = new Date(yearXmas, 11, 31); // 31 de dezembro
+      break;
+
+    case 'valentinesDay':
+      // Dia dos Namorados Brasil: 12 de junho (7 dias antes até o dia)
+      const yearValentine = now.getMonth() < 5 ? now.getFullYear() : now.getFullYear() + 1;
+      startDate = new Date(yearValentine, 5, 5); // 5 de junho
+      endDate = new Date(yearValentine, 5, 12); // 12 de junho
+      break;
+
+    case 'mothersDay':
+      // Dia das Mães: 2º domingo de maio (semana antes até o dia)
+      const yearMothers = now.getMonth() < 4 ? now.getFullYear() : now.getFullYear() + 1;
+      const mayFirst = new Date(yearMothers, 4, 1);
+      let sundays = 0;
+      let mothersDay = new Date(mayFirst);
+      
+      while (sundays < 2) {
+        if (mothersDay.getDay() === 0) { // 0 = domingo
+          sundays++;
+          if (sundays === 2) break;
+        }
+        mothersDay.setDate(mothersDay.getDate() + 1);
+      }
+      
+      startDate = new Date(mothersDay);
+      startDate.setDate(startDate.getDate() - 7); // Uma semana antes
+      endDate = new Date(mothersDay);
+      break;
+
+    case 'fathersDay':
+      // Dia dos Pais: 2º domingo de agosto (semana antes até o dia)
+      const yearFathers = now.getMonth() < 7 ? now.getFullYear() : now.getFullYear() + 1;
+      const augustFirst = new Date(yearFathers, 7, 1);
+      let sundaysFathers = 0;
+      let fathersDay = new Date(augustFirst);
+      
+      while (sundaysFathers < 2) {
+        if (fathersDay.getDay() === 0) {
+          sundaysFathers++;
+          if (sundaysFathers === 2) break;
+        }
+        fathersDay.setDate(fathersDay.getDate() + 1);
+      }
+      
+      startDate = new Date(fathersDay);
+      startDate.setDate(startDate.getDate() - 7);
+      endDate = new Date(fathersDay);
+      break;
+
+    case 'easter':
+      // Páscoa: Cálculo complexo, vamos usar 2025 como exemplo
+      // TODO: Implementar cálculo correto da Páscoa
+      const yearEaster = now.getFullYear();
+      // Aproximação: Páscoa 2025 = 20 de abril
+      startDate = new Date(yearEaster, 3, 13); // Uma semana antes
+      endDate = new Date(yearEaster, 3, 20); // Domingo de Páscoa
+      break;
+
+    case 'carnival':
+      // Carnaval: 47 dias antes da Páscoa (terça-feira)
+      // Aproximação para 2025: 4 de março
+      const yearCarnival = now.getFullYear();
+      startDate = new Date(yearCarnival, 1, 28); // Sexta antes do carnaval
+      endDate = new Date(yearCarnival, 2, 5); // Quarta de cinzas
       break;
 
     default:

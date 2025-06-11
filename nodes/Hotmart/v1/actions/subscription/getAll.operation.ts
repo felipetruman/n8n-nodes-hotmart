@@ -348,31 +348,51 @@ export const description: INodeProperties[] = [
         description: 'Todo o ano anterior (1º jan a 31 dez)',
       },
       
-      // 🔄 FILTROS INTELIGENTES
+      // 🔄 GESTÃO DE ASSINATURAS
       {
-        name: '━━━ 🔄 Filtros Inteligentes ━━━',
-        value: '_divider_smart',
-        description: 'Filtros específicos para gestão de assinaturas',
+        name: '━━━ 🔄 Gestão de Assinaturas ━━━',
+        value: '_divider_subscription',
+        description: 'Filtros específicos para assinaturas recorrentes',
       },
       {
-        name: 'Período de Renovação',
+        name: 'Próximas Renovações (7 dias)',
         value: 'renewalPeriod',
-        description: 'Próximos 7 dias de renovações (análise de cobrança)',
+        description: 'Assinaturas que serão renovadas nos próximos 7 dias',
+      },
+      {
+        name: 'Próximas Renovações (30 dias)',
+        value: 'renewal30Days',
+        description: 'Assinaturas que serão renovadas nos próximos 30 dias',
       },
       {
         name: 'Risco de Churn',
         value: 'churnRisk',
-        description: 'Assinaturas vencendo em 30 dias (risco de cancelamento)',
+        description: 'Assinaturas com risco de cancelamento (vencendo em 30 dias)',
       },
       {
-        name: 'Período de Trial',
+        name: 'Assinaturas em Trial',
         value: 'trialPeriod',
-        description: 'Assinaturas em período de teste (últimos 30 dias)',
+        description: 'Assinaturas em período de teste',
       },
       {
         name: 'Cancelamentos Recentes',
         value: 'recentCancellations',
-        description: 'Cancelamentos dos últimos 7 dias',
+        description: 'Assinaturas canceladas nos últimos 7 dias',
+      },
+      {
+        name: 'Novas Assinaturas (Hoje)',
+        value: 'newToday',
+        description: 'Assinaturas criadas hoje',
+      },
+      {
+        name: 'Assinaturas Ativas',
+        value: 'activeSubscriptions',
+        description: 'Todas as assinaturas com status ACTIVE',
+      },
+      {
+        name: 'Assinaturas com Atraso',
+        value: 'delayedSubscriptions',
+        description: 'Assinaturas com pagamento em atraso (DELAYED)',
       },
       
       // 📈 ANÁLISES COMPARATIVAS
@@ -844,22 +864,56 @@ export const execute = async function (
 
       // Processar período rápido usando helper function
       if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
-        const dateRange = calculatePeriodDates(quickPeriod);
-        
-        if (dateRange) {
-          // Sobrescrever os campos de data com as datas calculadas
-          filters.accessionDate = dateRange.startDate.toISOString();
-          filters.endAccessionDate = dateRange.endDate.toISOString();
+        // Casos especiais para filtros inteligentes de assinaturas
+        if (quickPeriod === 'activeSubscriptions' || quickPeriod === 'delayedSubscriptions') {
+          // Estes filtros precisam de tratamento especial no status
+          const dateRange = calculatePeriodDates(quickPeriod);
+          if (dateRange) {
+            filters.accessionDate = dateRange.startDate.toISOString();
+            filters.endAccessionDate = dateRange.endDate.toISOString();
+          }
           
-          // Log para debug
-          this.logger.debug('Período rápido calculado:', {
-            quickPeriod: quickPeriod,
-            startDate: filters.accessionDate,
-            endDate: filters.endAccessionDate,
-          });
+          // Forçar status específico se não foi selecionado manualmente
+          if (statusMode === 'all') {
+            if (quickPeriod === 'activeSubscriptions') {
+              // Será processado depois para adicionar status ACTIVE
+            } else if (quickPeriod === 'delayedSubscriptions') {
+              // Será processado depois para adicionar status DELAYED
+            }
+          }
+        } else if (quickPeriod === 'renewalPeriod' || quickPeriod === 'renewal30Days' || quickPeriod === 'churnRisk') {
+          // Estes períodos usam data da próxima cobrança (futuro)
+          const dateRange = calculatePeriodDates(quickPeriod);
+          if (dateRange) {
+            filters.dateNextCharge = dateRange.startDate.toISOString();
+            filters.endDateNextCharge = dateRange.endDate.toISOString();
+          }
+        } else if (quickPeriod === 'recentCancellations') {
+          // Usa campos de data de cancelamento
+          const dateRange = calculatePeriodDates(quickPeriod);
+          if (dateRange) {
+            filters.cancelationDate = dateRange.startDate.toISOString();
+            filters.endCancelationDate = dateRange.endDate.toISOString();
+          }
         } else {
-          // Período não reconhecido
-          this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+          // Outros períodos usam data de criação (accession_date)
+          const dateRange = calculatePeriodDates(quickPeriod);
+          
+          if (dateRange) {
+            // Sobrescrever os campos de data com as datas calculadas
+            filters.accessionDate = dateRange.startDate.toISOString();
+            filters.endAccessionDate = dateRange.endDate.toISOString();
+            
+            // Log para debug
+            this.logger.debug('Período rápido calculado:', {
+              quickPeriod: quickPeriod,
+              startDate: filters.accessionDate,
+              endDate: filters.endAccessionDate,
+            });
+          } else {
+            // Período não reconhecido
+            this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+          }
         }
       }
 
@@ -938,8 +992,17 @@ export const execute = async function (
           queryParams.status = statusArray;
           this.logger.debug('Status manual processado:', { status: queryParams.status });
         }
+      } else if (statusMode === 'all') {
+        // Casos especiais onde o período rápido define um status específico
+        if (quickPeriod === 'activeSubscriptions') {
+          queryParams.status = ['ACTIVE'];
+          this.logger.debug('Filtro inteligente aplicado: Assinaturas Ativas');
+        } else if (quickPeriod === 'delayedSubscriptions') {
+          queryParams.status = ['DELAYED'];
+          this.logger.debug('Filtro inteligente aplicado: Assinaturas com Atraso');
+        }
       }
-      // Se statusMode === 'all', não adiciona o parâmetro status (busca todos)
+      // Se statusMode === 'all' e não há filtro especial, não adiciona o parâmetro status (busca todos)
 
       // Campos que não precisam de mapeamento
       if (filters?.plan) {
