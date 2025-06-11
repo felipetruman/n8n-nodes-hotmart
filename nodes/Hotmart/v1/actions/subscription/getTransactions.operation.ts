@@ -3,6 +3,7 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
 import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import type { SubscriptionTransaction, SubscriptionQueryParams } from '../../types';
+import { calculatePeriodDates } from '../../helpers/dateUtils';
 
 type TransactionListResponse = { items: SubscriptionTransaction[]; page_info?: { next_page_token?: string } };
 import {
@@ -545,6 +546,197 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Período de Busca',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
+      // 📅 PERÍODOS MAIS USADOS
+      {
+        name: '━━━ 📅 Períodos Mais Usados ━━━',
+        value: '_divider_common',
+        description: 'Períodos mais comuns para análises diárias',
+      },
+      {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Transações realizadas nos últimos 30 dias',
+      },
+      {
+        name: 'Últimos 7 dias',
+        value: 'last7Days',
+        description: 'Transações realizadas na última semana',
+      },
+      {
+        name: 'Mês Atual',
+        value: 'currentMonth',
+        description: 'Do início do mês até hoje',
+      },
+      {
+        name: 'Mês Passado',
+        value: 'lastMonth',
+        description: 'Todo o mês anterior',
+      },
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Do início do ano até hoje',
+      },
+      
+      // 📊 PERÍODOS RELATIVOS
+      {
+        name: '━━━ 📊 Períodos Relativos ━━━',
+        value: '_divider_relative',
+        description: 'Períodos baseados em dias, semanas e meses',
+      },
+      {
+        name: 'Hoje',
+        value: 'today',
+        description: 'Transações realizadas hoje',
+      },
+      {
+        name: 'Ontem',
+        value: 'yesterday',
+        description: 'Transações realizadas ontem',
+      },
+      {
+        name: 'Últimas 24 horas',
+        value: 'last24Hours',
+        description: 'Exatamente 24 horas atrás até agora',
+      },
+      {
+        name: 'Últimas 48 horas',
+        value: 'last48Hours',
+        description: 'Exatamente 48 horas atrás até agora',
+      },
+      {
+        name: 'Esta Semana',
+        value: 'thisWeek',
+        description: 'Do início da semana até hoje',
+      },
+      {
+        name: 'Semana Passada',
+        value: 'lastWeek',
+        description: 'Toda a semana anterior',
+      },
+      {
+        name: 'Últimas 2 semanas',
+        value: 'last2Weeks',
+        description: '14 dias atrás até hoje',
+      },
+      {
+        name: 'Últimos 60 dias',
+        value: 'last60Days',
+        description: '2 meses aproximadamente',
+      },
+      {
+        name: 'Últimos 90 dias',
+        value: 'last90Days',
+        description: '3 meses aproximadamente',
+      },
+      {
+        name: 'Últimos 180 dias',
+        value: 'last180Days',
+        description: '6 meses aproximadamente',
+      },
+      {
+        name: 'Último Ano (365 dias)',
+        value: 'last365Days',
+        description: '365 dias atrás até hoje',
+      },
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: '━━━ 💼 Períodos Comerciais ━━━',
+        value: '_divider_business',
+        description: 'Trimestres, semestres e anos comerciais',
+      },
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Do início do trimestre até hoje',
+      },
+      {
+        name: 'Trimestre Passado',
+        value: 'lastQuarter',
+        description: 'Todo o trimestre anterior',
+      },
+      {
+        name: 'Semestre Atual',
+        value: 'currentSemester',
+        description: 'Do início do semestre até hoje',
+      },
+      {
+        name: 'Semestre Passado',
+        value: 'lastSemester',
+        description: 'Todo o semestre anterior',
+      },
+      {
+        name: 'Ano Passado',
+        value: 'lastYearComplete',
+        description: 'Todo o ano anterior (1º jan a 31 dez)',
+      },
+      
+      // 💰 ANÁLISE DE TRANSAÇÕES
+      {
+        name: '━━━ 💰 Análise de Transações ━━━',
+        value: '_divider_transactions',
+        description: 'Filtros específicos para análise de pagamentos',
+      },
+      {
+        name: 'Cobranças de Hoje',
+        value: 'chargedToday',
+        description: 'Transações cobradas hoje',
+      },
+      {
+        name: 'Cobranças com Sucesso (7 dias)',
+        value: 'successfulCharges7Days',
+        description: 'Transações aprovadas nos últimos 7 dias',
+      },
+      {
+        name: 'Cobranças com Falha (7 dias)',
+        value: 'failedCharges7Days',
+        description: 'Transações recusadas nos últimos 7 dias',
+      },
+      {
+        name: 'Pagamentos Pendentes',
+        value: 'pendingPayments',
+        description: 'Transações aguardando processamento',
+      },
+      {
+        name: 'Chargebacks (30 dias)',
+        value: 'chargebacks30Days',
+        description: 'Contestações nos últimos 30 dias',
+      },
+      {
+        name: 'Reembolsos (30 dias)',
+        value: 'refunds30Days',
+        description: 'Reembolsos processados nos últimos 30 dias',
+      },
+      
+      // 🌟 PERÍODO ESPECIAL
+      {
+        name: '━━━ 🌟 Período Especial ━━━',
+        value: '_divider_special',
+        description: 'Período total desde o início',
+      },
+      {
+        name: 'Período Total',
+        value: 'allTime',
+        description: 'Todas as transações desde o início - ATENÇÃO: Pode demorar muito',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione um período pré-definido para filtrar transações',
+    hint: 'Para datas específicas, use os campos de data nos Filtros Adicionais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getTransactions'],
+      },
+    },
+  },
+  {
     displayName: 'Filtros Adicionais',
     name: 'additionalFilters',
     type: 'collection',
@@ -641,6 +833,9 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       
+      // Get quickPeriod from top level
+      const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
       // Processar filtro de produto com padrão 3 níveis
       const productMode = this.getNodeParameter('productMode', i, 'all') as string;
       let productId: string | undefined;
@@ -711,6 +906,37 @@ export const execute = async function (
         offer_code?: string;
         subscriber_code?: string;
       };
+
+      // Processar período rápido usando helper function
+      if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
+        // Casos especiais para filtros inteligentes de transações
+        if (quickPeriod === 'chargedToday' || quickPeriod === 'successfulCharges7Days' || 
+            quickPeriod === 'failedCharges7Days' || quickPeriod === 'pendingPayments' ||
+            quickPeriod === 'chargebacks30Days' || quickPeriod === 'refunds30Days') {
+          // Estes filtros usam data de transação
+          const dateRange = calculatePeriodDates(quickPeriod);
+          if (dateRange) {
+            additionalFilters.transaction_date = dateRange.startDate.toISOString();
+            additionalFilters.end_transaction_date = dateRange.endDate.toISOString();
+          }
+        } else {
+          // Outros períodos também usam data de transação
+          const dateRange = calculatePeriodDates(quickPeriod);
+          
+          if (dateRange) {
+            // Sobrescrever os campos de data com as datas calculadas
+            additionalFilters.transaction_date = dateRange.startDate.toISOString();
+            additionalFilters.end_transaction_date = dateRange.endDate.toISOString();
+            
+            // Log para debug
+            this.logger?.debug('Período rápido calculado:', {
+              quickPeriod: quickPeriod,
+              startDate: additionalFilters.transaction_date,
+              endDate: additionalFilters.end_transaction_date,
+            });
+          }
+        }
+      }
 
       const queryParams: SubscriptionQueryParams = {};
       

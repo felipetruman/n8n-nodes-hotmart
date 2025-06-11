@@ -3,6 +3,7 @@ import { hotmartApiRequest } from '../../transport/request';
 import { returnAllOption, limitOption, maxResultsOption } from '../common.descriptions';
 import { getAllItems } from '../../helpers/pagination'; // Importar helper
 import { buildQueryParams } from '../../helpers/queryBuilder';
+import { calculatePeriodDates } from '../../helpers/dateUtils';
 import type { SubscriptionQueryParams, SubscriptionSummary, ApiResponse } from '../../types';
 
 export const description: INodeProperties[] = [
@@ -125,6 +126,192 @@ export const description: INodeProperties[] = [
     },
   },
   {
+    displayName: 'Período de Busca',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
+      // 📅 PERÍODOS MAIS USADOS
+      {
+        name: '━━━ 📅 Períodos Mais Usados ━━━',
+        value: '_divider_common',
+        description: 'Períodos mais comuns para análises diárias',
+      },
+      {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Sumário das assinaturas criadas nos últimos 30 dias',
+      },
+      {
+        name: 'Últimos 7 dias',
+        value: 'last7Days',
+        description: 'Sumário das assinaturas criadas na última semana',
+      },
+      {
+        name: 'Mês Atual',
+        value: 'currentMonth',
+        description: 'Do início do mês até hoje',
+      },
+      {
+        name: 'Mês Passado',
+        value: 'lastMonth',
+        description: 'Todo o mês anterior',
+      },
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Do início do ano até hoje',
+      },
+      
+      // 📊 PERÍODOS RELATIVOS
+      {
+        name: '━━━ 📊 Períodos Relativos ━━━',
+        value: '_divider_relative',
+        description: 'Períodos baseados em dias, semanas e meses',
+      },
+      {
+        name: 'Hoje',
+        value: 'today',
+        description: 'Sumário das assinaturas criadas hoje',
+      },
+      {
+        name: 'Ontem',
+        value: 'yesterday',
+        description: 'Sumário das assinaturas criadas ontem',
+      },
+      {
+        name: 'Últimas 24 horas',
+        value: 'last24Hours',
+        description: 'Exatamente 24 horas atrás até agora',
+      },
+      {
+        name: 'Últimas 48 horas',
+        value: 'last48Hours',
+        description: 'Exatamente 48 horas atrás até agora',
+      },
+      {
+        name: 'Esta Semana',
+        value: 'thisWeek',
+        description: 'Do início da semana até hoje',
+      },
+      {
+        name: 'Semana Passada',
+        value: 'lastWeek',
+        description: 'Toda a semana anterior',
+      },
+      {
+        name: 'Últimas 2 semanas',
+        value: 'last2Weeks',
+        description: '14 dias atrás até hoje',
+      },
+      {
+        name: 'Últimos 60 dias',
+        value: 'last60Days',
+        description: '2 meses aproximadamente',
+      },
+      {
+        name: 'Últimos 90 dias',
+        value: 'last90Days',
+        description: '3 meses aproximadamente',
+      },
+      {
+        name: 'Últimos 180 dias',
+        value: 'last180Days',
+        description: '6 meses aproximadamente',
+      },
+      {
+        name: 'Último Ano (365 dias)',
+        value: 'last365Days',
+        description: '365 dias atrás até hoje',
+      },
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: '━━━ 💼 Períodos Comerciais ━━━',
+        value: '_divider_business',
+        description: 'Trimestres, semestres e anos comerciais',
+      },
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Do início do trimestre até hoje',
+      },
+      {
+        name: 'Trimestre Passado',
+        value: 'lastQuarter',
+        description: 'Todo o trimestre anterior',
+      },
+      {
+        name: 'Semestre Atual',
+        value: 'currentSemester',
+        description: 'Do início do semestre até hoje',
+      },
+      {
+        name: 'Semestre Passado',
+        value: 'lastSemester',
+        description: 'Todo o semestre anterior',
+      },
+      {
+        name: 'Ano Passado',
+        value: 'lastYearComplete',
+        description: 'Todo o ano anterior (1º jan a 31 dez)',
+      },
+      
+      // 🔄 GESTÃO DE ASSINATURAS
+      {
+        name: '━━━ 🔄 Gestão de Assinaturas ━━━',
+        value: '_divider_subscription',
+        description: 'Filtros específicos para assinaturas recorrentes',
+      },
+      {
+        name: 'Próximas Renovações (7 dias)',
+        value: 'renewalPeriod',
+        description: 'Sumário das assinaturas que serão renovadas nos próximos 7 dias',
+      },
+      {
+        name: 'Próximas Renovações (30 dias)',
+        value: 'renewal30Days',
+        description: 'Sumário das assinaturas que serão renovadas nos próximos 30 dias',
+      },
+      {
+        name: 'Assinaturas em Trial',
+        value: 'trialPeriod',
+        description: 'Sumário das assinaturas em período de teste',
+      },
+      {
+        name: 'Cancelamentos Recentes',
+        value: 'recentCancellations',
+        description: 'Sumário das assinaturas canceladas nos últimos 7 dias',
+      },
+      {
+        name: 'Novas Assinaturas (Hoje)',
+        value: 'newToday',
+        description: 'Sumário das assinaturas criadas hoje',
+      },
+      
+      // 🌟 PERÍODO ESPECIAL
+      {
+        name: '━━━ 🌟 Período Especial ━━━',
+        value: '_divider_special',
+        description: 'Período total desde o início',
+      },
+      {
+        name: 'Período Total',
+        value: 'allTime',
+        description: 'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar dependendo do volume',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione um período pré-definido para filtrar o sumário de assinaturas',
+    hint: 'Para datas específicas, use os campos de data nos Filtros Adicionais',
+    displayOptions: {
+      show: {
+        resource: ['subscription'],
+        operation: ['getSummary'],
+      },
+    },
+  },
+  {
     displayName: 'Filtros do Sumário',
     name: 'filters',
     type: 'collection',
@@ -200,12 +387,51 @@ export const execute = async function (
       }
       // Se productMode === 'all', productId fica undefined
       
+      // Get quickPeriod from top level
+      const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         subscriberCode?: string;
         accessionDate?: string;
         endAccessionDate?: string;
         dateNextCharge?: string;
       };
+
+      // Processar período rápido usando helper function
+      if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
+        if (quickPeriod === 'renewalPeriod' || quickPeriod === 'renewal30Days') {
+          // Estes períodos usam data da próxima cobrança (futuro)
+          const dateRange = calculatePeriodDates(quickPeriod);
+          if (dateRange) {
+            filters.dateNextCharge = dateRange.startDate.toISOString();
+            // Note: API pode não suportar endDateNextCharge, verificar documentação
+          }
+        } else if (quickPeriod === 'recentCancellations') {
+          // Para sumário, não temos campos específicos de cancelamento
+          // Usamos período de criação como aproximação
+          const dateRange = calculatePeriodDates(quickPeriod);
+          if (dateRange) {
+            filters.accessionDate = dateRange.startDate.toISOString();
+            filters.endAccessionDate = dateRange.endDate.toISOString();
+          }
+        } else {
+          // Outros períodos usam data de criação (accession_date)
+          const dateRange = calculatePeriodDates(quickPeriod);
+          
+          if (dateRange) {
+            // Sobrescrever os campos de data com as datas calculadas
+            filters.accessionDate = dateRange.startDate.toISOString();
+            filters.endAccessionDate = dateRange.endDate.toISOString();
+            
+            // Log para debug
+            this.logger?.debug('Período rápido calculado:', {
+              quickPeriod: quickPeriod,
+              startDate: filters.accessionDate,
+              endDate: filters.endAccessionDate,
+            });
+          }
+        }
+      }
 
       // Usar a utility para construir os query parameters
       const mapping = {

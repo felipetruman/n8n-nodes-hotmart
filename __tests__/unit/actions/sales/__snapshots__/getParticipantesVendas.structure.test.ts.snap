@@ -75,6 +75,12 @@ exports[`sales/getParticipantesVendas Structure Tests Field Structure Validation
     "type": "string",
   },
   {
+    "hasOptions": undefined,
+    "name": "quickPeriod",
+    "required": false,
+    "type": "options",
+  },
+  {
     "hasOptions": 7,
     "name": "filters",
     "required": false,

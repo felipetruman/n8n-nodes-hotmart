@@ -442,27 +442,69 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
 
     case 'lastChristmas':
       // Período natalino: 15 a 31 de dezembro
-      const yearXmas = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+      // Se estamos em janeiro, pega o natal do ano passado
+      // Se estamos antes de dezembro ou em dezembro, pega o natal do ano passado
+      const currentMonthXmas = now.getMonth();
+      const yearXmas = currentMonthXmas < 11 ? now.getFullYear() - 1 : now.getFullYear();
       startDate = new Date(yearXmas, 11, 15); // 15 de dezembro
       endDate = new Date(yearXmas, 11, 31); // 31 de dezembro
       break;
 
     case 'valentinesDay':
       // Dia dos Namorados Brasil: 12 de junho (7 dias antes até o dia)
-      const yearValentine = now.getMonth() < 5 ? now.getFullYear() : now.getFullYear() + 1;
+      // Se estamos antes de junho (0-4), pega o ano anterior
+      // Se estamos em junho ou depois (5-11), pega o ano atual
+      const currentMonthValentine = now.getMonth();
+      const currentDay = now.getDate();
+      let yearValentine;
+      
+      if (currentMonthValentine < 5) {
+        // Janeiro a maio: pega ano anterior
+        yearValentine = now.getFullYear() - 1;
+      } else if (currentMonthValentine === 5 && currentDay <= 12) {
+        // Junho 1-12: ainda é o período atual
+        yearValentine = now.getFullYear();
+      } else {
+        // Após 12 de junho: pega o ano atual
+        yearValentine = now.getFullYear();
+      }
+      
       startDate = new Date(yearValentine, 5, 5); // 5 de junho
       endDate = new Date(yearValentine, 5, 12); // 12 de junho
       break;
 
     case 'mothersDay':
       // Dia das Mães: 2º domingo de maio (semana antes até o dia)
-      const yearMothers = now.getMonth() < 4 ? now.getFullYear() : now.getFullYear() + 1;
+      // Se já passou maio, pega o ano atual. Se não, pega o ano anterior
+      let yearMothers;
+      
+      // Calcular o 2º domingo de maio do ano atual primeiro
+      const mayCurrentYear = new Date(now.getFullYear(), 4, 1);
+      let sundaysCount = 0;
+      let mothersDayThisYear = new Date(mayCurrentYear);
+      
+      while (sundaysCount < 2) {
+        if (mothersDayThisYear.getDay() === 0) {
+          sundaysCount++;
+          if (sundaysCount === 2) break;
+        }
+        mothersDayThisYear.setDate(mothersDayThisYear.getDate() + 1);
+      }
+      
+      // Verificar se já passou
+      if (now > mothersDayThisYear) {
+        yearMothers = now.getFullYear();
+      } else {
+        yearMothers = now.getFullYear() - 1;
+      }
+      
+      // Recalcular para o ano correto
       const mayFirst = new Date(yearMothers, 4, 1);
       let sundays = 0;
       let mothersDay = new Date(mayFirst);
       
       while (sundays < 2) {
-        if (mothersDay.getDay() === 0) { // 0 = domingo
+        if (mothersDay.getDay() === 0) {
           sundays++;
           if (sundays === 2) break;
         }
@@ -470,13 +512,36 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       }
       
       startDate = new Date(mothersDay);
-      startDate.setDate(startDate.getDate() - 7); // Uma semana antes
+      startDate.setDate(startDate.getDate() - 7);
       endDate = new Date(mothersDay);
       break;
 
     case 'fathersDay':
       // Dia dos Pais: 2º domingo de agosto (semana antes até o dia)
-      const yearFathers = now.getMonth() < 7 ? now.getFullYear() : now.getFullYear() + 1;
+      // Similar ao Dia das Mães, verifica se já passou
+      let yearFathers;
+      
+      // Calcular o 2º domingo de agosto do ano atual
+      const augustCurrentYear = new Date(now.getFullYear(), 7, 1);
+      let sundaysFathersCount = 0;
+      let fathersDayThisYear = new Date(augustCurrentYear);
+      
+      while (sundaysFathersCount < 2) {
+        if (fathersDayThisYear.getDay() === 0) {
+          sundaysFathersCount++;
+          if (sundaysFathersCount === 2) break;
+        }
+        fathersDayThisYear.setDate(fathersDayThisYear.getDate() + 1);
+      }
+      
+      // Verificar se já passou
+      if (now > fathersDayThisYear) {
+        yearFathers = now.getFullYear();
+      } else {
+        yearFathers = now.getFullYear() - 1;
+      }
+      
+      // Recalcular para o ano correto
       const augustFirst = new Date(yearFathers, 7, 1);
       let sundaysFathers = 0;
       let fathersDay = new Date(augustFirst);

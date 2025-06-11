@@ -134,6 +134,7 @@ describe('Sales - getDetalhamentoPrecos', () => {
     
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return true;
+      if (param === 'quickPeriod') return '_divider_common'; // Desabilita período rápido
       if (param === 'filters') return {};
       if (param === 'maxResults') return 100;
       return defaultValue;
