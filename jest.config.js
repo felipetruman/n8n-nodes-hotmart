@@ -32,6 +32,23 @@ module.exports = {
       setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
     },
     {
+      displayName: 'complete-suite',
+      preset: 'ts-jest',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/__tests__/complete-suite/**/*.test.ts'],
+      transform: {
+        '^.+\\.tsx?$': ['ts-jest', {
+          tsconfig: {
+            esModuleInterop: true,
+            allowSyntheticDefaultImports: true,
+            strict: false,
+            skipLibCheck: true,
+          }
+        }],
+      },
+      setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+    },
+    {
       displayName: 'integration',
       preset: 'ts-jest',
       testEnvironment: 'node',

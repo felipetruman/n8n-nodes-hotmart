@@ -1,0 +1,338 @@
+{
+  "timestamp": "2025-06-12T16:57:31.514Z",
+  "sandbox": [
+    {
+      "endpoint": "product.getAll",
+      "status": "error",
+      "statusCode": 403,
+      "error": "[ACL not found access authorization because the required authority(ies) was(were) not found., ACL not found authorization granted of access to resource.]",
+      "errorType": "unknown"
+    },
+    {
+      "endpoint": "subscription.getAll",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 263,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.getSummary",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 263,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.getTransactions",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 263,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.getPurchases",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 263,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.cancel",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 274887,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.cancelList",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 274887,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.reactivate",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 274887,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.reactivateList",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 274887,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "subscription.changeBillingDate",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 274887,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    },
+    {
+      "endpoint": "sales.getHistoricoVendas",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "sales.getComissoesVendas",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "sales.getResumoVendas",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "sales.getParticipantesVendas",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "sales.getDetalhamentoPrecos",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": false,
+      "itemCount": 0,
+      "responseKeys": []
+    },
+    {
+      "endpoint": "sales.solicitarReembolso",
+      "status": "skipped",
+      "reason": "Operação perigosa para sandbox"
+    },
+    {
+      "endpoint": "coupon.create",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": false,
+      "itemCount": 0,
+      "responseKeys": []
+    },
+    {
+      "endpoint": "coupon.get",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "coupon.delete",
+      "status": "skipped",
+      "reason": "Operação perigosa para sandbox"
+    },
+    {
+      "endpoint": "club.getModules",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "club.getPages",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "club.getAll",
+      "status": "error",
+      "statusCode": 403,
+      "error": "unauthorized_client",
+      "errorType": "unauthorized_client"
+    },
+    {
+      "endpoint": "club.getProgress",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": false,
+      "itemCount": 0,
+      "responseKeys": []
+    },
+    {
+      "endpoint": "tickets.getAll",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": false,
+      "itemCount": 0,
+      "responseKeys": []
+    },
+    {
+      "endpoint": "tickets.getInfo",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": false,
+      "itemCount": 0,
+      "responseKeys": []
+    },
+    {
+      "endpoint": "negotiate.generateNegotiation",
+      "status": "success",
+      "statusCode": 200,
+      "hasData": true,
+      "itemCount": 274887,
+      "responseKeys": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ]
+    }
+  ],
+  "comparison": {
+    "product.getAll": {
+      "sandbox": "error"
+    },
+    "subscription.getAll": {
+      "sandbox": "success"
+    },
+    "subscription.getSummary": {
+      "sandbox": "success"
+    },
+    "subscription.getTransactions": {
+      "sandbox": "success"
+    },
+    "subscription.getPurchases": {
+      "sandbox": "success"
+    },
+    "subscription.cancel": {
+      "sandbox": "success"
+    },
+    "subscription.cancelList": {
+      "sandbox": "success"
+    },
+    "subscription.reactivate": {
+      "sandbox": "success"
+    },
+    "subscription.reactivateList": {
+      "sandbox": "success"
+    },
+    "subscription.changeBillingDate": {
+      "sandbox": "success"
+    },
+    "sales.getHistoricoVendas": {
+      "sandbox": "error"
+    },
+    "sales.getComissoesVendas": {
+      "sandbox": "error"
+    },
+    "sales.getResumoVendas": {
+      "sandbox": "error"
+    },
+    "sales.getParticipantesVendas": {
+      "sandbox": "error"
+    },
+    "sales.getDetalhamentoPrecos": {
+      "sandbox": "success"
+    },
+    "sales.solicitarReembolso": {
+      "sandbox": "skipped"
+    },
+    "coupon.create": {
+      "sandbox": "success"
+    },
+    "coupon.get": {
+      "sandbox": "error"
+    },
+    "coupon.delete": {
+      "sandbox": "skipped"
+    },
+    "club.getModules": {
+      "sandbox": "error"
+    },
+    "club.getPages": {
+      "sandbox": "error"
+    },
+    "club.getAll": {
+      "sandbox": "error"
+    },
+    "club.getProgress": {
+      "sandbox": "success"
+    },
+    "tickets.getAll": {
+      "sandbox": "success"
+    },
+    "tickets.getInfo": {
+      "sandbox": "success"
+    },
+    "negotiate.generateNegotiation": {
+      "sandbox": "success"
+    }
+  }
+}

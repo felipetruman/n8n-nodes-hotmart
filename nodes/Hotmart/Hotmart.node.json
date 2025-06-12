@@ -5,7 +5,7 @@
   "group": ["transform"],
   "version": 1,
   "subtitle": "={{$parameter[\"operation\"] + \": \" + $parameter[\"resource\"]}}",
-  "description": "Consume Hotmart API",
+  "description": "Manage subscriptions, sales, products, coupons and more in Hotmart platform",
   "defaults": {
     "name": "Hotmart"
   },
@@ -19,7 +19,7 @@
   ],
   "properties": [],
   "codex": {
-    "alias": ["Hotmart", "Marketing", "Sales", "Digital Products"],
+    "alias": ["Hotmart", "Marketing", "Sales", "Digital Products", "Subscriptions", "E-learning", "Online Courses", "Affiliates", "Commissions", "Payments", "Refunds"],
     "categories": ["Marketing", "Sales"],
     "subcategories": {
       "Marketing": ["Marketing Automation"],

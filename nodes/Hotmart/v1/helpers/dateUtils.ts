@@ -576,6 +576,50 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       endDate = new Date(yearCarnival, 2, 5); // Quarta de cinzas
       break;
 
+    // 💰 ANÁLISE DE TRANSAÇÕES ESPECÍFICAS
+    case 'chargedToday':
+      // Transações cobradas hoje
+      startDate = new Date(now);
+      startDate.setHours(0, 0, 0, 0);
+      endDate = new Date(now);
+      break;
+
+    case 'successfulCharges7Days':
+      // Transações aprovadas nos últimos 7 dias
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 7);
+      endDate = new Date(now);
+      break;
+
+    case 'failedCharges7Days':
+      // Transações recusadas nos últimos 7 dias
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 7);
+      endDate = new Date(now);
+      break;
+
+    case 'pendingPayments':
+      // Pagamentos pendentes - últimos 30 dias
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 30);
+      endDate = new Date(now);
+      break;
+
+    case 'chargebacks30Days':
+      // Chargebacks nos últimos 30 dias
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 30);
+      endDate = new Date(now);
+      break;
+
+    case 'refunds30Days':
+      // Reembolsos nos últimos 30 dias
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 30);
+      endDate = new Date(now);
+      break;
+
+
     default:
       return null; // Período não reconhecido
   }

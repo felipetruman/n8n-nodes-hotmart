@@ -151,6 +151,13 @@ exports[`getTransactions Structure Tests Field Structure Validation should match
   },
   {
     "conditional": true,
+    "hasOptions": undefined,
+    "name": "quickPeriod",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "conditional": true,
     "hasOptions": 7,
     "name": "additionalFilters",
     "required": false,

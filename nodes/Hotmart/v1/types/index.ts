@@ -6,4 +6,3 @@ export * from './product.types';
 export * from './club.types';
 export * from './coupon.types';
 export * from './tickets.types';
-export * from './ai.types';

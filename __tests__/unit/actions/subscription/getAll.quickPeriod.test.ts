@@ -1,6 +1,6 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
 import { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 
 // Mock dos módulos
@@ -24,14 +24,14 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
       info: jest.fn(),
     };
     
-    // Mock hotmartApiRequest
-    mockHotmartApiRequest = requestTyped.hotmartApiRequestTyped as jest.Mock;
+    // Mock hotmartApiRequestTyped
+    mockHotmartApiRequest = request.hotmartApiRequestTyped as jest.Mock;
   });
 
   describe('Quick Period functionality', () => {
     const testItems: INodeExecutionData[] = [{ json: {} }];
 
-    it('should calculate dates for last 30 days', async () => {
+    it('should NOT send date parameters for last 30 days (API default behavior)', async () => {
 
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
@@ -51,38 +51,26 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
 
       await execute.call(mockThis, testItems);
 
-      // Verificar que a API foi chamada com as datas calculadas
+      // Verificar que a API foi chamada SEM parâmetros de data (comportamento padrão para last30Days)
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         expect.anything(), // this context
         'GET',
         '/payments/api/v1/subscriptions',
         {},
         expect.objectContaining({
-          accession_date: expect.any(Number),
-          end_accession_date: expect.any(Number),
           max_results: 10
         })
       );
 
-      // Verificar que as datas estão no intervalo correto (com margem de 1 minuto)
+      // Verificar que NÃO foram enviados parâmetros de data
       const call = mockHotmartApiRequest.mock.calls[0];
       const queryParams = call[4]; // índice 4 porque o primeiro é 'this'
       
-      const startTimestamp = queryParams.accession_date;
-      const endTimestamp = queryParams.end_accession_date;
-      
-      // Verificar que são números (timestamps)
-      expect(typeof startTimestamp).toBe('number');
-      expect(typeof endTimestamp).toBe('number');
-      
-      // Verificar intervalo aproximado (30 dias em milliseconds)
-      const diffInDays = (endTimestamp - startTimestamp) / (1000 * 60 * 60 * 24);
-      expect(diffInDays).toBeGreaterThanOrEqual(29);
-      expect(diffInDays).toBeLessThanOrEqual(31);
+      expect(queryParams.accession_date).toBeUndefined();
+      expect(queryParams.end_accession_date).toBeUndefined();
     });
 
-    it('should calculate dates for current month', async () => {
-      const now = new Date();
+    it('should calculate dates for last 7 days', async () => {
 
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
@@ -91,8 +79,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            quickPeriod: 'currentMonth'
-,
+            quickPeriod: 'last7Days',
             filters: {}
           };
           return params[param] ?? defaultValue;
@@ -106,15 +93,17 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
       const call = mockHotmartApiRequest.mock.calls[0];
       const queryParams = call[4]; // índice 4 porque o primeiro é 'this'
       
-      // Verificar que o start date é o primeiro dia do mês
-      const startDate = new Date(queryParams.accession_date);
-      expect(startDate.getDate()).toBe(1);
-      expect(startDate.getMonth()).toBe(now.getMonth());
-      expect(startDate.getFullYear()).toBe(now.getFullYear());
+      // Verificar que foram enviados timestamps
+      expect(typeof queryParams.accession_date).toBe('number');
+      expect(typeof queryParams.end_accession_date).toBe('number');
+      
+      // Verificar intervalo aproximado (7 dias em milliseconds)
+      const diffInDays = (queryParams.end_accession_date - queryParams.accession_date) / (1000 * 60 * 60 * 24);
+      expect(diffInDays).toBeGreaterThanOrEqual(6.5);
+      expect(diffInDays).toBeLessThanOrEqual(7.5);
     });
 
     it('should calculate dates for last month', async () => {
-      const now = new Date();
 
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string, index: number, defaultValue?: any) => {
@@ -123,8 +112,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            quickPeriod: 'lastMonth'
-,
+            quickPeriod: 'lastMonth',
             filters: {}
           };
           return params[param] ?? defaultValue;
@@ -141,6 +129,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
       // Verificar que o período é o mês passado completo
       const startDate = new Date(queryParams.accession_date);
       const endDate = new Date(queryParams.end_accession_date);
+      const now = new Date();
       
       expect(startDate.getDate()).toBe(1);
       expect(startDate.getMonth()).toBe((now.getMonth() - 1 + 12) % 12);
@@ -159,8 +148,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            quickPeriod: 'allTime'
-,
+            quickPeriod: 'allTime',
             filters: {}
           };
           return params[param] ?? defaultValue;
@@ -219,8 +207,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
             limit: 10,
             productMode: 'all',
             statusMode: 'all',
-            quickPeriod: 'last7Days'
-,
+            quickPeriod: 'thisWeek',
             filters: {}
           };
           return params[param] ?? defaultValue;

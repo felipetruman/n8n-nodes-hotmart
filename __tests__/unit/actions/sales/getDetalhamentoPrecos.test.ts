@@ -95,6 +95,7 @@ describe('Sales - getDetalhamentoPrecos', () => {
       if (param === 'transactionStatus') return 'APPROVED';
       if (param === 'paymentTypeMode') return 'list';
       if (param === 'paymentType') return 'CREDIT_CARD';
+      if (param === 'quickPeriod') return '_divider_common'; // Desabilita período rápido
       
       // Filtros adicionais
       if (param === 'filters') return {

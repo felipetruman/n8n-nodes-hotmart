@@ -1,7 +1,6 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
-import { AIValidator } from '../../helpers/aiValidation';
 
 export const description: INodeProperties[] = [
   {
@@ -10,8 +9,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'sub_1234567890abcdef',
-    description: 'Código único da assinatura que será cancelada. Deve começar com "sub_" seguido de caracteres alfanuméricos',
+    placeholder: 'SUB67E6CDA0',
+    description: 'Código único da assinatura que será cancelada. Deve começar com "SUB" seguido de caracteres alfanuméricos',
     hint: '⚠️ ATENÇÃO: Esta ação cancelará permanentemente a assinatura. Encontre o código no painel de assinaturas do Hotmart',
     displayOptions: {
       show: {
@@ -22,24 +21,25 @@ export const description: INodeProperties[] = [
     // Validação e contexto para AI
     typeOptions: {
       validation: {
-        regex: '^sub_[a-zA-Z0-9]+$',
-        errorMessage: 'Formato inválido. Use: sub_XXXXXXXXX',
+        regex: '^[A-Z0-9-]+$',
+        errorMessage: 'Formato inválido. Use apenas letras maiúsculas, números e hífens',
       },
     },
     // @ts-ignore - Campo customizado para AI
     aiContext: {
-      examples: ['sub_abc123def456', 'sub_xyz789ghi012'],
-      extractionHint: 'Procure por IDs que começam com "sub_"',
+      examples: ['SUB67E6CDA0', 'SUB740B37F5', 'SUBXLRP1D'],
+      extractionHint: 'Procure por IDs que começam com "SUB"',
       naturalLanguageMap: {
         'assinatura': 'subscriberCode',
         'código': 'subscriberCode',
         'id da assinatura': 'subscriberCode',
       },
-      commonMistakes: ['Usar apenas números', 'Esquecer o prefixo sub_'],
+      commonMistakes: ['Usar apenas números', 'Esquecer o prefixo SUB', 'Usar minúsculas'],
     },
   },
   {
     displayName: 'Opções',
+      description: 'Configurações adicionais para o cancelamento da assinatura',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',
@@ -79,13 +79,12 @@ export const execute = async function (
       const sendMail = options.sendMail !== undefined ? options.sendMail : true;
 
       // Validar o subscriberCode antes de prosseguir
-      const validation = AIValidator.validateField('subscriptionId', subscriberCode, this);
-      if (!validation.valid) {
+      if (!subscriberCode || typeof subscriberCode !== 'string' || subscriberCode.trim() === '') {
         throw new NodeOperationError(
           this.getNode(),
-          validation.error || 'ID de assinatura inválido',
+          'Código de assinatura é obrigatório',
           {
-            description: validation.suggestion,
+            description: 'Por favor, forneça um código de assinatura válido',
             itemIndex: i,
           }
         );

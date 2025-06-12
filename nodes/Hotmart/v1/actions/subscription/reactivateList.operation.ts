@@ -23,6 +23,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções de Reativação',
+      description: 'Configurações para reativação e cobrança em lote de assinaturas',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',

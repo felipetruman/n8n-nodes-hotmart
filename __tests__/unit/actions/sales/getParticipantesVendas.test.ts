@@ -141,6 +141,7 @@ describe('Sales - getParticipantesVendas', () => {
       if (param === 'transactionStatus') return 'APPROVED';
       if (param === 'commissionAsMode') return 'list';
       if (param === 'commissionAs') return 'AFFILIATE';
+      if (param === 'quickPeriod') return '_divider_common'; // Desabilita período rápido
       
       // Filtros adicionais
       if (param === 'filters') return {
@@ -298,7 +299,7 @@ describe('Sales - getParticipantesVendas', () => {
     expect(result[0][0].json).toEqual({ participant_id: 'part_123' });
   });
 
-  it('deve aplicar período rápido last30Days por padrão', async () => {
+  it('deve aplicar período rápido last30Days sem enviar datas', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'quickPeriod') return 'last30Days';
       if (param === 'filters') return {};
@@ -309,15 +310,14 @@ describe('Sales - getParticipantesVendas', () => {
 
     await execute.call(mockThis, [{ json: {} }]);
 
+    // Com last30Days, não deve enviar start_date e end_date
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'GET',
       '/payments/api/v1/sales/users',
       {},
-      expect.objectContaining({
-        start_date: expect.any(Number),
-        end_date: expect.any(Number),
+      {
         max_results: 50
-      })
+      }
     );
   });
 

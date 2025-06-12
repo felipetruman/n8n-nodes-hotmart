@@ -23,6 +23,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções',
+      description: 'Configurações adicionais para o cancelamento em lote de assinaturas',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',

@@ -370,11 +370,6 @@ export const description: INodeProperties[] = [
         description: 'Assinaturas com risco de cancelamento (vencendo em 30 dias)',
       },
       {
-        name: 'Assinaturas em Trial',
-        value: 'trialPeriod',
-        description: 'Assinaturas em período de teste',
-      },
-      {
         name: 'Cancelamentos Recentes',
         value: 'recentCancellations',
         description: 'Assinaturas canceladas nos últimos 7 dias',
@@ -864,8 +859,11 @@ export const execute = async function (
 
       // Processar período rápido usando helper function
       if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
-        // Casos especiais para filtros inteligentes de assinaturas
-        if (quickPeriod === 'activeSubscriptions' || quickPeriod === 'delayedSubscriptions') {
+        // IMPORTANTE: Para 'last30Days', NÃO enviar datas - deixar API usar comportamento padrão
+        if (quickPeriod === 'last30Days') {
+          // NÃO definir datas - comportamento padrão da API
+          this.logger?.debug('Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)');
+        } else if (quickPeriod === 'activeSubscriptions' || quickPeriod === 'delayedSubscriptions') {
           // Estes filtros precisam de tratamento especial no status
           const dateRange = calculatePeriodDates(quickPeriod);
           if (dateRange) {

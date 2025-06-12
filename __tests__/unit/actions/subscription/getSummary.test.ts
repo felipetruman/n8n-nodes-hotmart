@@ -34,6 +34,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve buscar resumo de assinaturas com sucesso', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {};
 			if (param === 'productMode') return 'manual';
 			if (param === 'productIdManual') return '123';
@@ -73,6 +74,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve buscar resumo sem filtros', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {};
 			return defaultValue;
 		});
@@ -98,6 +100,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve filtrar por período', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {
 				accessionDate: '2024-01-01T00:00:00Z',
 				endAccessionDate: '2024-12-31T23:59:59Z',
@@ -123,6 +126,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve lidar com erro da API', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {};
 			return undefined;
 		});
@@ -135,6 +139,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve processar sem itens de entrada', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {};
 			return undefined;
 		});
@@ -149,6 +154,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve buscar todos os itens com paginação', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'productMode') return 'manual';
 			if (param === 'productIdManual') return '123';
 			const params: any = {
@@ -191,6 +197,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve lidar com datas inválidas nos filtros', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {
 				accessionDate: 'invalid-date',
 				endAccessionDate: 'also-invalid',
@@ -218,6 +225,7 @@ describe('Subscription - getSummary', () => {
 		mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 		
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {};
 			return undefined;
 		});
@@ -235,6 +243,7 @@ describe('Subscription - getSummary', () => {
 
 	it('deve processar resposta sem items', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'filters') return {};
 			return defaultValue;
 		});

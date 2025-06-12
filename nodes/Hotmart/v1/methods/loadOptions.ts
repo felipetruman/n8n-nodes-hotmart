@@ -33,6 +33,11 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
   const endpoint = 'https://developers.hotmart.com/products/api/v1/products';
 
   try {
+    // Debug: Log antes da chamada
+    if (this.logger) {
+      this.logger.info('LoadOptions: Buscando produtos', { endpoint });
+    }
+    
     // Usar o método httpRequestWithAuthentication diretamente
     const response = await this.helpers.httpRequestWithAuthentication.call(
       this,
@@ -53,12 +58,31 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
         });
       }
     }
-  } catch (error) {
-    this.logger.error('Erro ao buscar produtos Hotmart', { error });
-    // Retorna uma opção de teste para depuração
+  } catch (error: any) {
+    // Log mais detalhado do erro
+    const errorMessage = error.response?.data?.message || error.message || 'Erro desconhecido';
+    const statusCode = error.response?.status || 'N/A';
+    
+    if (this.logger) {
+      this.logger.error('Erro ao buscar produtos Hotmart', { 
+        error: errorMessage,
+        statusCode,
+        endpoint 
+      });
+    }
+    
+    // Retorna uma opção mais detalhada para depuração
     returnData.push({
-      name: '[ERRO] Não foi possível buscar produtos',
+      name: `[ERRO ${statusCode}] ${errorMessage}`,
       value: 'erro',
+    });
+  }
+
+  // Se não retornou nada, adicionar mensagem
+  if (returnData.length === 0) {
+    returnData.push({
+      name: '[INFO] Nenhum produto encontrado',
+      value: '',
     });
   }
 
@@ -70,6 +94,11 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
   const endpoint = 'https://developers.hotmart.com/products/api/v1/products';
 
   try {
+    // Debug: Log antes da chamada
+    if (this.logger) {
+      this.logger.info('LoadOptions: Buscando produtos de assinatura', { endpoint });
+    }
+    
     // Usar o método httpRequestWithAuthentication diretamente
     const response = await this.helpers.httpRequestWithAuthentication.call(
       this,
@@ -101,11 +130,22 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
         value: '',
       });
     }
-  } catch (error) {
-    this.logger.error('Erro ao buscar produtos de assinatura Hotmart', { error });
-    // Retorna uma opção de teste para depuração
+  } catch (error: any) {
+    // Log mais detalhado do erro
+    const errorMessage = error.response?.data?.message || error.message || 'Erro desconhecido';
+    const statusCode = error.response?.status || 'N/A';
+    
+    if (this.logger) {
+      this.logger.error('Erro ao buscar produtos de assinatura Hotmart', { 
+        error: errorMessage,
+        statusCode,
+        endpoint 
+      });
+    }
+    
+    // Retorna uma opção mais detalhada para depuração
     returnData.push({
-      name: '[ERRO] Não foi possível buscar produtos de assinatura',
+      name: `[ERRO ${statusCode}] ${errorMessage}`,
       value: 'erro',
     });
   }

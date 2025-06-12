@@ -31,6 +31,7 @@ describe('Subscription - getTransactions', () => {
 
 	it('deve buscar transações de assinatura com sucesso', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'returnAll') return false;
 			if (param === 'limit') return 50;
 			if (param === 'filters') return {};
@@ -77,6 +78,7 @@ describe('Subscription - getTransactions', () => {
 
 	it('deve buscar com filtros', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'returnAll') return false;
 			if (param === 'limit') return 50;
 			// purchase_status agora usa padrão 3 níveis
@@ -108,6 +110,7 @@ describe('Subscription - getTransactions', () => {
 
 	it('deve converter datas para timestamp', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'returnAll') return false;
 			if (param === 'limit') return 50;
 			if (param === 'additionalFilters') return {
@@ -181,6 +184,7 @@ describe('Subscription - getTransactions', () => {
 
 	it('deve buscar todas as transações com paginação manual', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'returnAll') return true;
 			// purchase_payment_type usa padrão 3 níveis
 			if (param === 'paymentTypeMode') return 'list';
@@ -284,6 +288,7 @@ describe('Subscription - getTransactions', () => {
 
 	it('deve filtrar valores vazios nos filtros', async () => {
 		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'quickPeriod') return 'custom';
 			if (param === 'returnAll') return false;
 			if (param === 'limit') return 50;
 			// purchase_payment_type usa padrão 3 níveis

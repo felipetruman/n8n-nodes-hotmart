@@ -39,6 +39,12 @@ exports[`subscription/getSummary Structure Tests Field Structure Validation shou
     "type": "string",
   },
   {
+    "hasOptions": undefined,
+    "name": "quickPeriod",
+    "required": false,
+    "type": "options",
+  },
+  {
     "hasOptions": 4,
     "name": "filters",
     "required": false,

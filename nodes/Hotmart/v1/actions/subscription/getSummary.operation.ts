@@ -139,7 +139,7 @@ export const description: INodeProperties[] = [
       {
         name: 'Últimos 30 dias',
         value: 'last30Days',
-        description: 'Sumário das assinaturas criadas nos últimos 30 dias',
+        description: 'Sumário das assinaturas criadas nos últimos 30 dias (comportamento padrão da API)',
       },
       {
         name: 'Últimos 7 dias',
@@ -273,11 +273,6 @@ export const description: INodeProperties[] = [
         description: 'Sumário das assinaturas que serão renovadas nos próximos 30 dias',
       },
       {
-        name: 'Assinaturas em Trial',
-        value: 'trialPeriod',
-        description: 'Sumário das assinaturas em período de teste',
-      },
-      {
         name: 'Cancelamentos Recentes',
         value: 'recentCancellations',
         description: 'Sumário das assinaturas canceladas nos últimos 7 dias',
@@ -399,12 +394,18 @@ export const execute = async function (
 
       // Processar período rápido usando helper function
       if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
-        if (quickPeriod === 'renewalPeriod' || quickPeriod === 'renewal30Days') {
-          // Estes períodos usam data da próxima cobrança (futuro)
-          const dateRange = calculatePeriodDates(quickPeriod);
+        // IMPORTANTE: Para 'last30Days', NÃO enviar datas - deixar API usar comportamento padrão
+        if (quickPeriod === 'last30Days') {
+          // NÃO definir datas - comportamento padrão da API
+          this.logger?.debug('Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)');
+        } else if (quickPeriod === 'renewalPeriod' || quickPeriod === 'renewal30Days') {
+          // Para períodos de renovação, usamos accession_date com período padrão
+          // pois a API não suporta bem o filtro por date_next_charge com datas futuras
+          // Alternativa: mostrar todas as assinaturas ativas (últimos 90 dias)
+          const dateRange = calculatePeriodDates('last90Days');
           if (dateRange) {
-            filters.dateNextCharge = dateRange.startDate.toISOString();
-            // Note: API pode não suportar endDateNextCharge, verificar documentação
+            filters.accessionDate = dateRange.startDate.toISOString();
+            filters.endAccessionDate = dateRange.endDate.toISOString();
           }
         } else if (quickPeriod === 'recentCancellations') {
           // Para sumário, não temos campos específicos de cancelamento

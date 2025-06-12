@@ -1,0 +1,445 @@
+
+> n8n-nodes-hotmart@0.7.0 test:coverage
+> jest --coverage --testPathPattern=contract\.test\.ts$ --coverage --coverageReporters=text --verbose --no-cache --maxWorkers=1
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+PASS unit __tests__/unit/actions/subscription/getTransactions.contract.test.ts
+  subscription/getTransactions API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (2 ms)
+      ✓ should send correct query parameters when filters applied (1 ms)
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps (1 ms)
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (1 ms)
+
+PASS unit __tests__/unit/actions/tickets/getAll.contract.test.ts
+  tickets/getAll API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied (1 ms)
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/subscription/getSummary.contract.test.ts
+  subscription/getSummary API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle empty items array
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard summary response (1 ms)
+      ✓ should handle multiple summary items
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/club/getAll.contract.test.ts
+  club/getAll API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/negotiate/generateNegotiation.contract.test.ts
+  negotiate/generateNegotiation API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly (1 ms)
+      ✓ should handle different payment types
+    Response Contract
+      ✓ should handle standard response
+      ✓ should handle API request correctly
+      ✓ should handle API errors gracefully (1 ms)
+
+PASS unit __tests__/unit/actions/coupon/create.contract.test.ts
+  coupon/create API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response (1 ms)
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/product/getAll.contract.test.ts
+  product/getAll API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied (3 ms)
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response (1 ms)
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/subscription/getAll.contract.test.ts
+  subscription/getAll API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps (1 ms)
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/subscription/reactivateList.contract.test.ts
+  subscription/reactivateList API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct body parameters when charge is false
+      ✓ should handle multiple subscriber codes correctly
+      ✓ should trim whitespace from subscriber codes
+    Response Contract
+      ✓ should handle successful response (1 ms)
+      ✓ should handle empty items array
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/subscription/getPurchases.contract.test.ts
+  subscription/getPurchases API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct subscriber code in URL (1 ms)
+      ✓ should handle empty items array
+      ✓ should handle special characters in subscriber code
+    Response Contract
+      ✓ should handle successful response with purchases
+      ✓ should handle empty response
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/club/getModules.contract.test.ts
+  club/getModules API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (4 ms)
+
+PASS unit __tests__/unit/actions/sales/getParticipantesVendas.contract.test.ts
+  sales/getParticipantesVendas API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response (1 ms)
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/coupon/delete.contract.test.ts
+  coupon/delete API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps (1 ms)
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/sales/getDetalhamentoPrecos.contract.test.ts
+  sales/getDetalhamentoPrecos API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (4 ms)
+
+PASS unit __tests__/unit/actions/sales/getHistoricoVendas.contract.test.ts
+  sales/getHistoricoVendas API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps (1 ms)
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly (1 ms)
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/sales/getComissoesVendas.contract.test.ts
+  sales/getComissoesVendas API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (3 ms)
+
+PASS unit __tests__/unit/actions/sales/getResumoVendas.contract.test.ts
+  sales/getResumoVendas API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/subscription/cancelList.contract.test.ts
+  subscription/cancelList API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (4 ms)
+
+PASS unit __tests__/unit/actions/club/getPages.contract.test.ts
+  club/getPages API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps (1 ms)
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/club/getProgress.contract.test.ts
+  club/getProgress API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps (1 ms)
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/subscription/reactivate.contract.test.ts
+  subscription/reactivate API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct subscriber code
+      ✓ should handle array parameters correctly
+      ✓ should handle subscriber code validation
+    Response Contract
+      ✓ should handle standard response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (3 ms)
+
+PASS unit __tests__/unit/actions/coupon/get.contract.test.ts
+  coupon/get API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps (1 ms)
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/subscription/cancel.contract.test.ts
+  subscription/cancel API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should validate subscriber code correctly
+    Response Contract
+      ✓ should handle standard response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (1 ms)
+
+PASS unit __tests__/unit/actions/subscription/changeBillingDate.contract.test.ts
+  subscription/changeBillingDate API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct body parameters (3 ms)
+      ✓ should handle array parameters correctly
+      ✓ should handle due day validation correctly
+    Response Contract
+      ✓ should handle standard response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+PASS unit __tests__/unit/actions/tickets/getInfo.contract.test.ts
+  tickets/getInfo API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct query parameters when filters applied
+      ✓ should handle array parameters correctly
+      ✓ should convert date fields to timestamps
+    Response Contract
+      ✓ should handle standard list response
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully (1 ms)
+
+PASS unit __tests__/unit/actions/sales/solicitarReembolso.contract.test.ts
+  sales/solicitarReembolso API Contract Tests
+    Request Contract
+      ✓ should send correct endpoint and method (1 ms)
+      ✓ should send correct transaction code in URL
+      ✓ should handle array parameters correctly
+      ✓ should require confirmation before refund (6 ms)
+    Response Contract
+      ✓ should handle successful refund response (1 ms)
+      ✓ should handle pagination correctly
+      ✓ should handle API errors gracefully
+
+---------------------------------------|---------|----------|---------|---------|---------------------------------------------------------------------------------------------
+File                                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                           
+---------------------------------------|---------|----------|---------|---------|---------------------------------------------------------------------------------------------
+All files                              |   39.45 |    22.08 |   19.73 |   38.69 |                                                                                             
+ credentials                           |       0 |      100 |       0 |       0 |                                                                                             
+  HotmartOAuth2Api.credentials.ts      |       0 |      100 |       0 |       0 | 3-87                                                                                        
+ nodes/Hotmart                         |       0 |        0 |       0 |       0 |                                                                                             
+  Hotmart.node.ts                      |       0 |      100 |       0 |       0 | 2-37                                                                                        
+  HotmartTrigger.node.ts               |       0 |        0 |       0 |       0 | 13-1527                                                                                     
+ nodes/Hotmart/v1                      |       0 |      100 |       0 |       0 |                                                                                             
+  HotmartV1.node.ts                    |       0 |      100 |       0 |       0 | 8-94                                                                                        
+ nodes/Hotmart/v1/actions              |   16.17 |        0 |       0 |   16.17 |                                                                                             
+  common.descriptions.ts               |     100 |      100 |     100 |     100 |                                                                                             
+  customApiCall.operation.ts           |       0 |      100 |       0 |       0 | 22-41                                                                                       
+  router.ts                            |       0 |        0 |       0 |       0 | 2-134                                                                                       
+  versionDescription.ts                |       0 |      100 |     100 |       0 | 1-36                                                                                        
+ nodes/Hotmart/v1/actions/club         |    81.1 |    65.95 |      80 |   79.66 |                                                                                             
+  Club.resource.ts                     |       0 |      100 |     100 |       0 | 1-13                                                                                        
+  getAll.operation.ts                  |   75.51 |    68.42 |      50 |   74.46 | 108,148-153,171-184,191                                                                     
+  getModules.operation.ts              |   91.66 |    66.66 |     100 |   90.47 | 53,73                                                                                       
+  getPages.operation.ts                |    92.3 |    63.63 |     100 |   91.66 | 123,160                                                                                     
+  getProgress.operation.ts             |    90.9 |     62.5 |     100 |      90 | 55,79                                                                                       
+ nodes/Hotmart/v1/actions/coupon       |   79.59 |    54.83 |   83.33 |   78.57 |                                                                                             
+  Coupon.resource.ts                   |       0 |      100 |     100 |       0 | 1-11                                                                                        
+  create.operation.ts                  |   74.19 |     46.8 |     100 |   72.88 | 191,198,201,204,210-211,213-214,216-217,280-291,298                                         
+  delete.operation.ts                  |   92.59 |       75 |     100 |      92 | 179,200                                                                                     
+  get.operation.ts                     |   86.79 |    58.82 |   66.66 |   86.27 | 154,156,198-199,226,229,245                                                                 
+ nodes/Hotmart/v1/actions/negotiate    |      80 |    66.66 |     100 |   79.06 |                                                                                             
+  Negotiate.resource.ts                |       0 |      100 |     100 |       0 | 4-30                                                                                        
+  generateNegotiation.operation.ts     |    87.8 |    66.66 |     100 |   87.17 | 141,151,163,198,225                                                                         
+ nodes/Hotmart/v1/actions/product      |   77.63 |    61.76 |      50 |   77.02 |                                                                                             
+  Product.resource.ts                  |       0 |      100 |     100 |       0 | 1-7                                                                                         
+  getAll.operation.ts                  |   80.82 |    61.76 |      50 |   80.28 | 307,316,318,325,327,338,341,382-387,400-401,457                                             
+ nodes/Hotmart/v1/actions/sales        |   62.91 |    34.04 |   85.71 |   61.83 |                                                                                             
+  Sales.resource.ts                    |       0 |      100 |     100 |       0 | 3-19                                                                                        
+  getComissoesVendas.operation.ts      |   67.64 |    37.93 |     100 |   66.66 | 538,546,548,555,557,572-595,603,606,615,618,625-631,655                                     
+  getDetalhamentoPrecos.operation.ts   |   67.64 |    37.93 |     100 |   66.66 | 568,576,578,584,586,601-624,632,635,638,647,654-660,684                                     
+  getHistoricoVendas.operation.ts      |   48.62 |    25.42 |      50 |   47.66 | 689,693,700,702-704,711,713-715,736-759,768,770-772,784-794,800,803,806,809,833,839-892,918 
+  getParticipantesVendas.operation.ts  |    67.1 |    36.36 |     100 |   66.21 | 612,620,628,630,649-672,681,684,687,696,699,702,705,708,715-721,745                         
+  getResumoVendas.operation.ts         |   66.21 |    34.37 |     100 |   65.27 | 506,514,516,522,524,542-565,573,576,579,588,591,594,597,604-610,634                         
+  solicitarReembolso.operation.ts      |     100 |    66.66 |     100 |     100 | 50,75                                                                                       
+ nodes/Hotmart/v1/actions/subscription |   69.46 |    46.31 |      75 |    68.2 |                                                                                             
+  Subscription.resource.ts             |       0 |      100 |     100 |       0 | 4-35                                                                                        
+  cancel.operation.ts                  |    92.3 |       50 |     100 |   91.66 | 84,132                                                                                      
+  cancelList.operation.ts              |   95.45 |       60 |     100 |      95 | 94                                                                                          
+  changeBillingDate.operation.ts       |      95 |       60 |     100 |   94.44 | 81                                                                                          
+  constants.ts                         |       0 |      100 |     100 |       0 | 3-41                                                                                        
+  getAll.operation.ts                  |   59.84 |    39.42 |      25 |   59.23 | 818,863-913,946-952,967-982,988,996-997,999-1000,1007,1011,1017,1057-1064,1099-1100,1129    
+  getPurchases.operation.ts            |   94.44 |      100 |     100 |   93.75 | 65                                                                                          
+  getSummary.operation.ts              |   62.06 |    27.27 |     100 |   60.71 | 379,398-428,458-466,490                                                                     
+  getTransactions.operation.ts         |   65.25 |    54.16 |   66.66 |   64.65 | 844,854-856,866,874,876,883-885,888,894,896,913-959,986,990,994,1044-1051,1095              
+  reactivate.operation.ts              |   95.23 |    71.42 |     100 |   94.73 | 90                                                                                          
+  reactivateList.operation.ts          |   95.45 |      100 |     100 |      95 | 90                                                                                          
+ nodes/Hotmart/v1/actions/tickets      |      75 |       50 |   66.66 |    73.8 |                                                                                             
+  Tickets.resource.ts                  |       0 |      100 |     100 |       0 | 1-25                                                                                        
+  getAll.operation.ts                  |   73.01 |    44.82 |      50 |   72.13 | 429,439,441,447,449,455,457,474,477,480,514-515,522-533,547                                 
+  getInfo.operation.ts                 |   95.23 |    71.42 |     100 |   94.73 | 115                                                                                         
+ nodes/Hotmart/v1/ai/core              |       0 |        0 |       0 |       0 |                                                                                             
+  AIProvider.ts                        |       0 |        0 |       0 |       0 | 45-88                                                                                       
+ nodes/Hotmart/v1/constants            |   17.39 |        0 |       0 |   17.39 |                                                                                             
+  errors.ts                            |   17.39 |        0 |       0 |   17.39 | 85-103,123-141                                                                              
+ nodes/Hotmart/v1/docs                 |       0 |        0 |       0 |       0 |                                                                                             
+  aiDocumentation.ts                   |       0 |        0 |       0 |       0 | 68-950                                                                                      
+ nodes/Hotmart/v1/helpers              |    9.61 |     9.22 |   12.67 |    9.72 |                                                                                             
+  aiErrorHandler.ts                    |       0 |        0 |       0 |       0 | 1-247                                                                                       
+  aiValidation.ts                      |   25.92 |     7.35 |   31.25 |   25.92 | 54,61,95-96,106-120,139-152,166,179,190-202,218-374,384,388,392,396-425                     
+  contextDetection.ts                  |       0 |        0 |       0 |       0 | 7-370                                                                                       
+  dateUtils.ts                         |    5.59 |     7.69 |   16.66 |    5.45 | 52-63,133-164,190-627                                                                       
+  loadOptionsCache.ts                  |       0 |        0 |       0 |       0 | 25-258                                                                                      
+  mcpAdapter.ts                        |       0 |        0 |       0 |       0 | 24-113                                                                                      
+  outputFormatter.ts                   |      75 |        0 |     100 |      75 | 20                                                                                          
+  pagination.ts                        |    12.5 |        0 |       0 |   13.33 | 54-225                                                                                      
+  queryBuilder.ts                      |   93.33 |    94.73 |     100 |   93.33 | 43                                                                                          
+ nodes/Hotmart/v1/methods              |       0 |        0 |       0 |       0 |                                                                                             
+  loadOptions.ts                       |       0 |        0 |       0 |       0 | 4-248                                                                                       
+  loadOptionsEnhanced.ts               |       0 |      100 |       0 |       0 | 4-566                                                                                       
+ nodes/Hotmart/v1/transport            |   16.66 |        0 |      25 |   16.66 |                                                                                             
+  request.ts                           |    9.09 |        0 |       0 |    9.09 | 44-188                                                                                      
+  requestTyped.ts                      |     100 |        0 |     100 |     100 | 12-13                                                                                       
+---------------------------------------|---------|----------|---------|---------|---------------------------------------------------------------------------------------------
+Jest: "global" coverage threshold for statements (40%) not met: 6.23%
+Jest: "global" coverage threshold for branches (25%) not met: 3.54%
+Jest: "global" coverage threshold for lines (40%) not met: 6.33%
+Jest: "global" coverage threshold for functions (35%) not met: 5.64%
+Test Suites: 26 passed, 26 total
+Tests:       182 passed, 182 total
+Snapshots:   0 total
+Time:        6.408 s
+Ran all test suites matching /contract\.test\.ts$/i.

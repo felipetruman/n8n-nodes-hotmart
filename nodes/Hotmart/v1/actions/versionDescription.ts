@@ -8,11 +8,6 @@ import * as club from './club/Club.resource';
 import * as tickets from './tickets/Tickets.resource';
 import * as negotiate from './negotiate/Negotiate.resource';
 
-// AI Enhancement imports (when implemented)
-// import { AIValidator } from '../helpers/aiValidation';
-// import { AIErrorHandler } from '../helpers/aiErrorHandler';
-// import { detectContext } from '../helpers/contextDetection';
-// import * as loadOptionsEnhanced from '../methods/loadOptionsEnhanced';
 
 /**
  * IMPORTANTE: Prevenção da injeção de "Custom API Call"
@@ -43,7 +38,7 @@ export const versionDescription: INodeTypeDescription = {
   defaultVersion: 1, // Mas a versão padrão é a 1
   subtitle:
     '={{ $parameter["resource"] === "product" ? "Produtos - Listar Produtos" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getAll" ? "Assinaturas - Obter Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getSummary" ? "Assinaturas - Sumário de Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getTransactions" ? "Assinaturas - Transações de Assinatura" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getPurchases" ? "Assinaturas - Compras de Assinantes" : $parameter["resource"] === "subscription" && $parameter["operation"] === "cancel" ? "Assinaturas - Cancelar Assinatura" : $parameter["resource"] === "subscription" && $parameter["operation"] === "cancelList" ? "Assinaturas - Cancelar Lista de Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "reactivate" ? "Assinaturas - Reativar Assinatura" : $parameter["resource"] === "subscription" && $parameter["operation"] === "reactivateList" ? "Assinaturas - Reativar Lista de Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "changeBillingDate" ? "Assinaturas - Alterar dia de Cobrança" : $parameter["resource"] === "sales" && $parameter["operation"] === "getHistoricoVendas" ? "Vendas - Histórico de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getComissoesVendas" ? "Vendas - Comissões de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getResumoVendas" ? "Vendas - Sumário de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getParticipantesVendas" ? "Vendas - Participantes de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getDetalhamentoPrecos" ? "Vendas - Detalhamento de Preços" : $parameter["resource"] === "sales" && $parameter["operation"] === "solicitarReembolso" ? "Vendas - Solicitar Reembolso" : $parameter["resource"] === "coupon" && $parameter["operation"] === "create" ? "Cupons - Criar Cupom" : $parameter["resource"] === "coupon" && $parameter["operation"] === "delete" ? "Cupons - Excluir Cupom" : $parameter["resource"] === "coupon" && $parameter["operation"] === "get" ? "Cupons - Obter Cupom" : $parameter["resource"] === "club" && $parameter["operation"] === "getModules" ? "Club - Obter Módulos" : $parameter["resource"] === "club" && $parameter["operation"] === "getPages" ? "Club - Obter Páginas" : $parameter["resource"] === "club" && $parameter["operation"] === "getAll" ? "Club - Obter Alunos" : $parameter["resource"] === "club" && $parameter["operation"] === "getProgress" ? "Club - Progresso do Aluno" : $parameter["resource"] === "tickets" && $parameter["operation"] === "getAll" ? "Eventos - Lista de Ingressos e Participantes" : $parameter["resource"] === "tickets" && $parameter["operation"] === "getInfo" ? "Eventos - Informações do Evento" : $parameter["resource"] === "negotiate" && $parameter["operation"] === "generateNegotiation" ? "Negociação - Gerar Negociação" : $parameter["name"] }}',
-  description: 'Interagir com a API Hotmart',
+  description: 'Manage subscriptions, sales, products, coupons and more in Hotmart platform',
   defaults: {
     name: 'Hotmart',
   },
@@ -58,80 +53,6 @@ export const versionDescription: INodeTypeDescription = {
     },
   ],
   properties: [
-    {
-      displayName: 'AI Metadata',
-      name: '_aiMetadata',
-      type: 'hidden',
-      default: {
-        version: '2.0',
-        capabilities: [
-          'sales_management',
-          'subscription_management',
-          'product_listing',
-          'coupon_creation',
-          'member_area_access',
-          'event_ticketing',
-          'payment_negotiation',
-          'contextual_adaptation',
-          'parameter_inference',
-          'natural_language_processing',
-          'self_configuration',
-          'intelligent_validation',
-          'error_recovery',
-          'dynamic_options',
-          'cache_optimization'
-        ],
-        aiReady: true,
-        supportedOperations: 26,
-        apiVersion: 'v1',
-        contextDetection: {
-          enabled: true,
-          confidence: 'high',
-          patterns: 15,
-          naturalLanguageProcessing: true,
-          autoParameterExtraction: true
-        },
-        validation: {
-          enabled: true,
-          contextAware: true,
-          provideSuggestions: true,
-          nonBlocking: true
-        },
-        examples: {
-          subscription: ['cancelar assinatura sub_123', 'listar assinaturas ativas', 'alterar dia de cobrança para 15'],
-          sales: ['vendas do último mês', 'solicitar reembolso', 'comissões de afiliados'],
-          product: ['listar todos os produtos', 'produtos ativos'],
-          coupon: ['criar cupom DESCONTO20 com 20%', 'deletar cupom PROMO2025'],
-          club: ['alunos da área de membros', 'progresso do curso', 'módulos do clube'],
-          tickets: ['participantes do evento', 'informações do evento EVT123'],
-          negotiate: ['gerar negociação em 3 parcelas', 'parcelamento para trans_456']
-        },
-        errorHandling: {
-          descriptive: true,
-          suggestions: true,
-          recovery: true,
-          contextualHelp: true,
-          documentationLinks: true
-        },
-        performance: {
-          loadOptionsCache: true,
-          cacheTTL: 300000, // 5 minutos em ms
-          parallelRequests: true,
-          smartBatching: true
-        },
-        loadOptions: {
-          available: ['subscriptionStatus', 'timeRanges', 'paymentMethods', 'currencies', 'couponTypes', 'eventTypes', 'billingCycles', 'refundReasons'],
-          dynamic: true,
-          cached: true
-        },
-        helpText: {
-          inline: true,
-          examples: true,
-          tooltips: true,
-          placeholders: true
-        }
-      },
-    },
     {
       displayName: 'Resource',
       name: 'resource',

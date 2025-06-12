@@ -568,22 +568,32 @@ export const execute = async function (
       
       // Processar período rápido se não for divider
       if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
-        const dateRange = calculatePeriodDates(quickPeriod);
-        
-        if (dateRange) {
-          // Sobrescrever os campos de data com as datas calculadas
-          filters.startDate = dateRange.startDate.toISOString();
-          filters.endDate = dateRange.endDate.toISOString();
+        // Tratamento especial para last30Days - usar comportamento padrão da API
+        if (quickPeriod === 'last30Days') {
+          // NÃO enviar parâmetros de data - deixar a API usar seu padrão de 30 dias
+          delete filters.startDate;
+          delete filters.endDate;
           
-          // Log para debug
-          this.logger.debug('Período rápido calculado para comissões:', {
-            quickPeriod: quickPeriod,
-            startDate: filters.startDate,
-            endDate: filters.endDate,
-          });
+          this.logger.debug('Usando comportamento padrão da API para últimos 30 dias');
         } else {
-          // Período não reconhecido
-          this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+          // Para outros períodos, calcular as datas
+          const dateRange = calculatePeriodDates(quickPeriod);
+          
+          if (dateRange) {
+            // Sobrescrever os campos de data com as datas calculadas
+            filters.startDate = dateRange.startDate.toISOString();
+            filters.endDate = dateRange.endDate.toISOString();
+            
+            // Log para debug
+            this.logger.debug('Período rápido calculado para comissões:', {
+              quickPeriod: quickPeriod,
+              startDate: filters.startDate,
+              endDate: filters.endDate,
+            });
+          } else {
+            // Período não reconhecido
+            this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+          }
         }
       }
 

@@ -909,32 +909,59 @@ export const execute = async function (
 
       // Processar período rápido usando helper function
       if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
-        // Casos especiais para filtros inteligentes de transações
-        if (quickPeriod === 'chargedToday' || quickPeriod === 'successfulCharges7Days' || 
-            quickPeriod === 'failedCharges7Days' || quickPeriod === 'pendingPayments' ||
-            quickPeriod === 'chargebacks30Days' || quickPeriod === 'refunds30Days') {
-          // Estes filtros usam data de transação
-          const dateRange = calculatePeriodDates(quickPeriod);
-          if (dateRange) {
-            additionalFilters.transaction_date = dateRange.startDate.toISOString();
-            additionalFilters.end_transaction_date = dateRange.endDate.toISOString();
+        // IMPORTANTE: Para 'last30Days', NÃO enviar datas - deixar API usar comportamento padrão
+        if (quickPeriod === 'last30Days') {
+          // NÃO definir datas - comportamento padrão da API
+          if (this.logger) {
+            this.logger.debug('Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)');
           }
         } else {
-          // Outros períodos também usam data de transação
+          // Aplicar período de datas para outros períodos
           const dateRange = calculatePeriodDates(quickPeriod);
-          
           if (dateRange) {
-            // Sobrescrever os campos de data com as datas calculadas
             additionalFilters.transaction_date = dateRange.startDate.toISOString();
             additionalFilters.end_transaction_date = dateRange.endDate.toISOString();
-            
-            // Log para debug
-            this.logger?.debug('Período rápido calculado:', {
-              quickPeriod: quickPeriod,
-              startDate: additionalFilters.transaction_date,
-              endDate: additionalFilters.end_transaction_date,
-            });
           }
+        }
+
+        // Aplicar filtros automáticos baseados no período selecionado
+        switch (quickPeriod) {
+          case 'successfulCharges7Days':
+            // Sobrescrever status para mostrar apenas cobranças aprovadas
+            purchaseStatus = 'APPROVED';
+            break;
+          
+          case 'failedCharges7Days':
+            // Sobrescrever status para mostrar apenas cobranças com falha
+            // NOTA: API não tem status REFUSED, usar CANCELLED
+            purchaseStatus = 'CANCELLED';
+            break;
+          
+          case 'pendingPayments':
+            // Sobrescrever status para mostrar apenas pagamentos pendentes
+            // NOTA: WAITING_PAYMENT é o status correto para pagamentos aguardando
+            purchaseStatus = 'WAITING_PAYMENT';
+            break;
+          
+          case 'chargebacks30Days':
+            // Sobrescrever status para mostrar apenas chargebacks
+            purchaseStatus = 'CHARGEBACK';
+            break;
+          
+          case 'refunds30Days':
+            // Sobrescrever status para mostrar apenas reembolsos
+            purchaseStatus = 'REFUNDED';
+            break;
+        }
+
+        // Log para debug
+        if (this.logger) {
+          this.logger.debug('Período rápido processado:', {
+            quickPeriod,
+            startDate: additionalFilters.transaction_date,
+            endDate: additionalFilters.end_transaction_date,
+            autoStatus: purchaseStatus,
+          });
         }
       }
 
