@@ -139,3 +139,4 @@ claude-coderabbit-sync.md
 # Sandbox tests with real credentials - NEVER COMMIT
 __tests__/e2e/suites/sandbox-hotmart-real.ts
 __tests__/e2e/suites/sandbox-report-real.json
+.local
