@@ -22,8 +22,8 @@
 
 #### 🧪 Mega Teste Solicitado
 - Usuário forneceu credenciais sandbox:
-  - Client ID: cfb4781d-db44-42c7-a576-0dd864416598
-  - Client Secret: 2a261369-7c02-4096-8298-0b928f6eb38e
+  - Client ID: [REMOVIDO]
+  - Client Secret: [REMOVIDO]
 - Ordem: "TESTE A PORRA TODA CARALHO!"
 - Objetivo: 100% de cobertura, testar TUDO
 
@@ -47,8 +47,8 @@
 - **Problema**: "listar produto parou de funcionar em todos os endpoint"
 - **Causa**: Credenciais de sandbox no n8n (não tem permissão)
 - **Solução**: Usar credenciais de produção:
-  - Client ID: 763d8717-29ae-4c95-b6b6-c797367669c0
-  - Client Secret: 4d11b99e-eae4-4f17-ab9a-467c52d97a25
+  - Client ID: [REMOVIDO]
+  - Client Secret: [REMOVIDO]
 
 #### 📊 Testes Massivos de Endpoints
 - Criado script para testar TODOS os 26 endpoints
@@ -158,14 +158,14 @@ returnData.push({
 
 ### Produção (FUNCIONANDO)
 ```javascript
-CLIENT_ID: '763d8717-29ae-4c95-b6b6-c797367669c0'
-CLIENT_SECRET: '4d11b99e-eae4-4f17-ab9a-467c52d97a25'
+CLIENT_ID: '[REMOVIDO - USE SUAS PRÓPRIAS CREDENCIAIS]'
+CLIENT_SECRET: '[REMOVIDO - USE SUAS PRÓPRIAS CREDENCIAIS]'
 ```
 
 ### Sandbox (LIMITADA)
 ```javascript
-CLIENT_ID: 'cfb4781d-db44-42c7-a576-0dd864416598'
-CLIENT_SECRET: '2a261369-7c02-4096-8298-0b928f6eb38e'
+CLIENT_ID: '[REMOVIDO - USE SUAS PRÓPRIAS CREDENCIAIS]'
+CLIENT_SECRET: '[REMOVIDO - USE SUAS PRÓPRIAS CREDENCIAIS]'
 ```
 
 ## 💡 Aprendizados Importantes
