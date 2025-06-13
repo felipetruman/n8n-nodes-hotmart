@@ -54,10 +54,17 @@ describe('LoadOptions Methods', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0]).toEqual({
-        name: '[ERRO] Não foi possível buscar produtos',
+        name: '[ERRO N/A] API Error',
         value: 'erro',
       });
-      expect(mockThis.logger.error).toHaveBeenCalled();
+      expect(mockThis.logger.error).toHaveBeenCalledWith(
+        'Erro ao buscar produtos Hotmart',
+        expect.objectContaining({
+          error: 'API Error',
+          statusCode: 'N/A',
+          endpoint: 'https://developers.hotmart.com/products/api/v1/products'
+        })
+      );
     });
 
     it('deve tratar resposta sem items', async () => {
@@ -65,7 +72,11 @@ describe('LoadOptions Methods', () => {
 
       const result = await getProducts.call(mockThis);
 
-      expect(result).toHaveLength(0);
+      expect(result).toHaveLength(1);
+      expect(result[0]).toEqual({
+        name: '[INFO] Nenhum produto encontrado',
+        value: '',
+      });
     });
 
     it('deve tratar resposta com items não array', async () => {
@@ -75,7 +86,11 @@ describe('LoadOptions Methods', () => {
 
       const result = await getProducts.call(mockThis);
 
-      expect(result).toHaveLength(0);
+      expect(result).toHaveLength(1);
+      expect(result[0]).toEqual({
+        name: '[INFO] Nenhum produto encontrado',
+        value: '',
+      });
     });
   });
 

@@ -222,7 +222,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
       expect(mockThis.logger.debug).toHaveBeenCalledWith(
         'Período rápido calculado:',
         expect.objectContaining({
-          quickPeriod: 'last7Days',
+          quickPeriod: 'thisWeek',
           startDate: expect.any(String),
           endDate: expect.any(String)
         })
