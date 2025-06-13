@@ -8,30 +8,14 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'sub_1234567890abcdef',
-    description: 'Código único do assinante para buscar histórico de compras. Formato: sub_[código]',
+    placeholder: 'ABC12DEF',
+    description: 'Código único do assinante para buscar histórico de compras',
     hint: 'Retorna todas as transações de pagamento realizadas por este assinante, incluindo pagamentos recorrentes e upgrades',
     displayOptions: {
       show: {
         resource: ['subscription'],
         operation: ['getPurchases'],
       },
-    },
-  },
-  {
-    displayName: 'Informação sobre os Dados',
-    name: 'dataInfo',
-    type: 'notice',
-    default: '',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['getPurchases'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-      noticeContent: 'Esta operação retorna:\n• Código da transação (transaction)\n• Data de aprovação\n• Status do pagamento\n• Valor e moeda\n• Método de pagamento\n• Número da recorrência\n• Status de garantia',
     },
   },
 ];

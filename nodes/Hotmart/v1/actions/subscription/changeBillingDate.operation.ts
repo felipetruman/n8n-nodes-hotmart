@@ -40,22 +40,6 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  {
-    displayName: 'Informação',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['changeBillingDate'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'info',
-      noticeContent: 'A mudança do dia de cobrança entrará em vigor no próximo ciclo de faturamento. O cliente será notificado automaticamente sobre a alteração.',
-    },
-  },
 ];
 
 export const execute = async function (

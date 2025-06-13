@@ -6,7 +6,7 @@ export const returnAllOption: INodeProperties = {
   name: 'returnAll',
   type: 'boolean',
   default: false,
-  description: 'Se ativado, buscará automaticamente todos os registros em todas as páginas',
+  description: 'Busque automaticamente todos os registros em todas as páginas quando ativado',
 };
 
 export const limitOption: INodeProperties = {
@@ -14,7 +14,7 @@ export const limitOption: INodeProperties = {
   name: 'limit',
   type: 'number',
   default: 50,
-  description: 'Número máximo de resultados a serem retornados',
+  description: 'Define o número máximo de resultados a retornar',
   typeOptions: {
     minValue: 1,
   },
@@ -34,7 +34,7 @@ export const maxResultsOption: INodeProperties = {
     maxValue: 500,
   },
   default: 100,
-  description: 'Quantos resultados buscar por requisição (1-500)',
+  description: 'Especifique quantos resultados buscar por requisição (1-500)',
   displayOptions: {
     show: {
       returnAll: [false],
@@ -48,14 +48,14 @@ export const dateRangeOptions: INodeProperties[] = [
     name: 'startDate',
     type: 'dateTime',
     default: '',
-    description: 'Filtrar por data inicial',
+    description: 'Filtre os resultados a partir desta data',
   },
   {
     displayName: 'Data Final',
     name: 'endDate',
     type: 'dateTime',
     default: '',
-    description: 'Filtrar por data final',
+    description: 'Filtre os resultados até esta data',
   },
 ];
 
@@ -64,7 +64,7 @@ export const productIdOption: INodeProperties = {
   name: 'productId',
   type: 'string',
   default: '',
-  description: 'Filtrar por ID do produto',
+  description: 'Filtre os resultados pelo ID do produto',
 };
 
 export const subscriptionStatusOptions = [
@@ -106,70 +106,87 @@ export const transactionStatusOptions = [
   {
     name: 'Aprovada',
     value: 'APPROVED',
+    description: 'Pagamento identificado pelo sistema e acesso liberado ao cliente',
   },
   {
     name: 'Bloqueada',
     value: 'BLOCKED',
+    description: 'Transação bloqueada por segurança ou análise de risco',
   },
   {
     name: 'Cancelada',
     value: 'CANCELLED',
+    description: 'Compra não concluída devido a problema ou impedimento',
   },
   {
     name: 'Estornada (Chargeback)',
     value: 'CHARGEBACK',
+    description: 'Cliente solicitou reembolso direto na operadora do cartão',
   },
   {
     name: 'Completa',
     value: 'COMPLETE',
+    description: 'Prazo de garantia expirou, reembolso não mais disponível',
   },
   {
     name: 'Expirada',
     value: 'EXPIRED',
+    description: 'Pagamento não efetuado dentro do prazo (PIX ou boleto)',
   },
   {
     name: 'Sem Fundos',
     value: 'NO_FUNDS',
+    description: 'Cartão sem saldo ou limite insuficiente',
   },
   {
     name: 'Atrasada',
     value: 'OVERDUE',
+    description: 'Pagamento em atraso',
   },
   {
     name: 'Parcialmente Reembolsada',
     value: 'PARTIALLY_REFUNDED',
+    description: 'Reembolso parcial da transação foi processado',
   },
   {
     name: 'Pré-Venda',
     value: 'PRE_ORDER',
+    description: 'Compra de produto em pré-lançamento',
   },
   {
     name: 'Boleto Gerado',
     value: 'PRINTED_BILLET',
+    description: 'Boleto gerado mas pagamento ainda não identificado',
   },
   {
     name: 'Processando Transação',
     value: 'PROCESSING_TRANSACTION',
+    description: 'Transação em processamento pelo gateway de pagamento',
   },
   {
     name: 'Protestada',
     value: 'PROTESTED',
+    description: 'Boleto protestado em cartório por falta de pagamento',
   },
   {
     name: 'Reembolsada',
     value: 'REFUNDED',
+    description: 'Reembolso da compra foi liberado no sistema',
   },
   {
     name: 'Iniciada',
     value: 'STARTED',
+    description: 'Compra iniciada mas pagamento ainda não reconhecido',
   },
   {
     name: 'Em Análise',
-    value: 'UNDER_ANALISYS',
+    value: 'UNDER_ANALYSIS',
+    description: 'Transação em análise pelo sistema antifraude',
   },
   {
     name: 'Aguardando Pagamento',
     value: 'WAITING_PAYMENT',
+    description: 'Aguardando confirmação do pagamento',
   },
 ];
 

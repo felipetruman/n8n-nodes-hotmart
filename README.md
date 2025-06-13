@@ -2922,6 +2922,72 @@ pnpm typecheck
 pnpm build
 ```
 
+## 🛠️ Desenvolvimento
+
+### 📚 Documentação Essencial para Desenvolvedores
+
+**LEIA ANTES DE COMEÇAR:**
+
+- **[DEVELOPMENT-STANDARD.md](docs/DEVELOPMENT-STANDARD.md)** - Padrão de desenvolvimento obrigatório
+- **[TESTING-CULTURE.md](docs/TESTING-CULTURE.md)** - Cultura de testes (como evitar bugs)
+- **[TEMPLATE-NEW-NODE.md](docs/TEMPLATE-NEW-NODE.md)** - Template para criar novos nodes
+
+### ⚡ Comandos Essenciais
+
+```bash
+# ANTES de qualquer commit - Verifica TUDO
+./scripts/dev-check.sh
+
+# Verificação rápida pré-commit
+./scripts/pre-commit-check.sh
+
+# Gerar testes automaticamente
+npm run test:generate -- --operation=resource/operation --type=structure
+
+# Ver testes faltando
+npm run test:missing
+
+# Instalar e testar no n8n
+./install
+```
+
+### 🚨 Regra #1: SEMPRE Execute Testes
+
+**Por quê?** Testes de estrutura detectam bugs como campos duplicados ANTES de ir para produção.
+
+```bash
+# Exemplo real: Este teste detectaria o bug de campos duplicados
+npm run test:structure
+
+# Resultado esperado:
+# ✅ should not have duplicate field names across levels
+```
+
+### 📋 Workflow Padrão
+
+1. **Criar branch**
+   ```bash
+   git checkout -b feat/minha-feature
+   ```
+
+2. **Desenvolver e testar**
+   ```bash
+   # Após criar/modificar uma operation
+   npm run test:generate -- --operation=meu/recurso --type=structure
+   npm test
+   ```
+
+3. **Verificar antes do commit**
+   ```bash
+   ./scripts/dev-check.sh
+   ```
+
+4. **Instalar e testar**
+   ```bash
+   ./install
+   # Testar no n8n
+   ```
+
 ## 🛡️ Sistema Guardião - Desenvolvimento Inteligente
 
 O projeto agora inclui o **Sistema Guardião**, um monitor inteligente de arquivos que detecta e previne problemas durante o desenvolvimento.

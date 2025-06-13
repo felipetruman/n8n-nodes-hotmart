@@ -3,19 +3,6 @@ import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação retorna o progresso detalhado de um aluno específico em todos os conteúdos da Área de Membros. Ideal para acompanhar o avanço individual dos alunos.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getProgress'],
-      },
-    },
-  },
-  {
     displayName: 'Subdomínio',
     name: 'subdomain',
     type: 'string',
@@ -37,22 +24,9 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'usr_xxxxxxxxxxxxx',
-    hint: 'Use a operação "Obter Alunos" para listar os IDs dos alunos. O ID geralmente começa com "usr_"',
+    placeholder: 'n2OM623n46',
+    hint: 'Use a operação "Obter Alunos" para listar os IDs dos alunos',
     description: 'ID único do aluno para consultar o progresso detalhado',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getProgress'],
-      },
-    },
-  },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna o progresso do aluno incluindo: ID da lição, status de conclusão (completo/incompleto), porcentagem assistida (para vídeos), data de início, data de conclusão e tempo total assistido.',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -75,6 +49,11 @@ export const execute = async function (
     try {
       const subdomain = this.getNodeParameter('subdomain', i) as string;
       const userId = this.getNodeParameter('user_id', i) as string;
+
+      // Validação obrigatória do subdomain
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+      }
 
       const qs: { subdomain: string } = { subdomain };
 

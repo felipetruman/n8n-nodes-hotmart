@@ -1,0 +1,90 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`sales/getDetalhamentoPrecos Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "returnAll",
+    "required": false,
+    "type": "boolean",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "limit",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "maxResults",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "productFilterMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "productId",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "productIdManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "transactionStatusMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "transactionStatus",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "transactionStatusManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "paymentTypeMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "paymentType",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "paymentTypeManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "quickPeriod",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": 3,
+    "name": "filters",
+    "required": false,
+    "type": "collection",
+  },
+]
+`;

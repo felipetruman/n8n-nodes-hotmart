@@ -49,6 +49,7 @@ export function createMockWebhookFunctions(
     getNodeParameter: jest.fn(),
     getHeaderData: jest.fn().mockReturnValue({}),
     getBodyData: jest.fn().mockReturnValue({}),
+    getWorkflowStaticData: jest.fn().mockReturnValue({}),
     getResponseObject: jest.fn().mockReturnValue({
       status: jest.fn().mockReturnThis(),
       send: jest.fn().mockReturnThis(),

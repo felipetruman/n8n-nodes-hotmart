@@ -20,14 +20,14 @@ describe('Subscription - changeBillingDate', () => {
 
   it('deve alterar data de cobrança com sucesso', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCode') return 'sub_12345';
+      if (param === 'subscriberCode') return 'SUBKGB81N';
       if (param === 'dueDay') return 15;
       return defaultValue;
     });
 
     const mockResponse = {
       success: true,
-      subscriber_code: 'sub_12345',
+      subscriber_code: 'SUBKGB81N',
       due_day: 15,
       message: 'Billing date updated successfully'
     };
@@ -38,7 +38,7 @@ describe('Subscription - changeBillingDate', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'PATCH',
-      '/payments/api/v1/subscriptions/sub_12345',
+      '/payments/api/v1/subscriptions/SUBKGB81N',
       {
         due_day: 15
       }
@@ -50,7 +50,7 @@ describe('Subscription - changeBillingDate', () => {
 
   it('deve alterar data de cobrança para diferentes dias', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCode') return 'sub_99999';
+      if (param === 'subscriberCode') return 'QWE7WWK5';
       if (param === 'dueDay') return 28;
       return defaultValue;
     });
@@ -66,7 +66,7 @@ describe('Subscription - changeBillingDate', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'PATCH',
-      '/payments/api/v1/subscriptions/sub_99999',
+      '/payments/api/v1/subscriptions/QWE7WWK5',
       {
         due_day: 28
       }
@@ -75,7 +75,7 @@ describe('Subscription - changeBillingDate', () => {
 
   it('deve tratar erro de assinatura não encontrada', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCode') return 'sub_invalid';
+      if (param === 'subscriberCode') return 'INVALID789';
       if (param === 'dueDay') return 15;
       return defaultValue;
     });
@@ -88,7 +88,7 @@ describe('Subscription - changeBillingDate', () => {
 
   it('deve tratar erro de data inválida', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCode') return 'sub_12345';
+      if (param === 'subscriberCode') return 'SUBKGB81N';
       if (param === 'dueDay') return 31;
       return defaultValue;
     });
@@ -103,7 +103,7 @@ describe('Subscription - changeBillingDate', () => {
     mockThis.continueOnFail = jest.fn().mockReturnValue(true);
     
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCode') return 'sub_error';
+      if (param === 'subscriberCode') return 'ERROR321';
       if (param === 'dueDay') return 15;
       return defaultValue;
     });
@@ -120,7 +120,7 @@ describe('Subscription - changeBillingDate', () => {
   it('deve processar múltiplas assinaturas', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'subscriberCode') {
-        return index === 0 ? 'sub_111' : 'sub_222';
+        return index === 0 ? 'SUB67E6CDA0' : '44c1db1e-c7f3-4ed3-ae33-12ed5fb69f8f';
       }
       if (param === 'dueDay') {
         return index === 0 ? 10 : 20;
@@ -136,13 +136,13 @@ describe('Subscription - changeBillingDate', () => {
     expect(mockHotmartApiRequest).toHaveBeenNthCalledWith(
       1,
       'PATCH',
-      '/payments/api/v1/subscriptions/sub_111',
+      '/payments/api/v1/subscriptions/SUB67E6CDA0',
       { due_day: 10 }
     );
     expect(mockHotmartApiRequest).toHaveBeenNthCalledWith(
       2,
       'PATCH',
-      '/payments/api/v1/subscriptions/sub_222',
+      '/payments/api/v1/subscriptions/44c1db1e-c7f3-4ed3-ae33-12ed5fb69f8f',
       { due_day: 20 }
     );
 
@@ -151,7 +151,7 @@ describe('Subscription - changeBillingDate', () => {
 
   it('deve processar sem itens de entrada', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCode') return 'sub_12345';
+      if (param === 'subscriberCode') return 'SUBKGB81N';
       if (param === 'dueDay') return 5;
       return defaultValue;
     });
@@ -171,7 +171,7 @@ describe('Subscription - changeBillingDate', () => {
       jest.clearAllMocks();
       
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-        if (param === 'subscriberCode') return 'sub_test';
+        if (param === 'subscriberCode') return 'SUBTEST123';
         if (param === 'dueDay') return date;
         return defaultValue;
       });
@@ -182,7 +182,7 @@ describe('Subscription - changeBillingDate', () => {
 
       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
         'PATCH',
-        '/payments/api/v1/subscriptions/sub_test',
+        '/payments/api/v1/subscriptions/SUBTEST123',
         {
           due_day: date
         }
@@ -192,7 +192,7 @@ describe('Subscription - changeBillingDate', () => {
 
   it('should handle undefined response', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCode') return 'sub_123';
+      if (param === 'subscriberCode') return 'QWE7WWK5';
       if (param === 'newChargeDate') return '28';
       return defaultValue;
     });

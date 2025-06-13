@@ -20,6 +20,7 @@ describe('Sales - getResumoVendas', () => {
 
   it('deve buscar resumo de vendas com sucesso', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'quickPeriod') return undefined; // Sem período rápido
       if (param === 'filters') return {};
       return defaultValue;
     });
@@ -63,6 +64,7 @@ describe('Sales - getResumoVendas', () => {
 
   it('deve aplicar filtros de data', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'quickPeriod') return undefined; // Sem período rápido
       if (param === 'filters') return {
         startDate: '2024-01-01',
         endDate: '2024-01-31'
@@ -88,6 +90,7 @@ describe('Sales - getResumoVendas', () => {
 
   it('deve tratar erro de API', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'quickPeriod') return undefined; // Sem período rápido
       if (param === 'filters') return {};
       return defaultValue;
     });
@@ -100,15 +103,22 @@ describe('Sales - getResumoVendas', () => {
 
   it('deve aplicar todos os filtros disponíveis', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      // Campos com padrão 3 níveis
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'productIdManual') return 'prod_123';
+      if (param === 'transactionStatusMode') return 'list';
+      if (param === 'transactionStatus') return 'APPROVED';
+      if (param === 'paymentTypeMode') return 'list';
+      if (param === 'paymentType') return 'CREDIT_CARD';
+      if (param === 'quickPeriod') return undefined; // Sem período rápido
+      
+      // Filtros adicionais
       if (param === 'filters') return {
-        productId: 'prod_123',
-        transactionStatus: 'APPROVED',
         startDate: '2024-01-01',
         endDate: '2024-01-31',
         transaction: 'trans_123',
         salesSource: 'PRODUCER',
         affiliateName: 'John Doe',
-        paymentType: 'CREDIT_CARD',
         offerCode: 'OFFER123'
       };
       return defaultValue;
@@ -147,6 +157,7 @@ describe('Sales - getResumoVendas', () => {
       if (param === 'returnAll') return true;
       if (param === 'filters') return {};
       if (param === 'maxResults') return 100;
+      if (param === 'quickPeriod') return undefined; // Sem período rápido
       return defaultValue;
     });
 

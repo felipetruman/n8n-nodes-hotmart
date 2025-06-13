@@ -8,19 +8,6 @@ type ClubListResponse = { items: ClubStudent[]; page_info?: { next_page_token?: 
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação lista todos os alunos cadastrados em sua Área de Membros. Você pode filtrar por e-mail ou obter todos os alunos de uma vez.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getAll'],
-      },
-    },
-  },
-  {
     ...returnAllOption,
     description: 'Se deseja buscar todos os alunos ou limitar os resultados. A API retorna até 500 alunos por página.',
     displayOptions: {
@@ -56,16 +43,21 @@ export const description: INodeProperties[] = [
     displayName: 'Subdomínio',
     name: 'subdomain',
     type: 'string',
-    required: true,
     default: '',
+    required: true,
+    noDataExpression: false,
     placeholder: 'minha-area-de-membros',
-    hint: 'Nome do subdomínio da sua Área de Membros na Hotmart. Ex: Se sua área é "minha-area.club.hotmart.com", use "minha-area"',
-    description: 'Subdomínio da Área de Membros onde os alunos estão cadastrados',
+    description: 'Subdomínio da área de membros. Ex: Se sua área é "minha-area.club.hotmart.com", use apenas "minha-area"',
+    hint: 'Digite apenas o subdomínio, sem ".club.hotmart.com"',
     displayOptions: {
       show: {
         resource: ['club'],
         operation: ['getAll'],
       },
+    },
+    typeOptions: {
+      validationRegex: '^[a-z0-9-]+$',
+      validationMessage: 'Use apenas letras minúsculas, números e hífens (ex: minha-area-membros)',
     },
   },
   {
@@ -93,19 +85,6 @@ export const description: INodeProperties[] = [
       },
     ],
   },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna informações dos alunos incluindo: ID, nome, email, status de acesso, data de inscrição e progresso geral no curso.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getAll'],
-      },
-    },
-  },
 ];
 
 export const execute = async function (
@@ -120,7 +99,15 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+      
+      // Obter subdomínio
       const subdomain = this.getNodeParameter('subdomain', i) as string;
+      
+      // Validação obrigatória do subdomain
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+      }
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
         email?: string;
       };

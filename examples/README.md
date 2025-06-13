@@ -2,6 +2,19 @@
 
 Este diretório contém workflows de exemplo para demonstrar as capacidades do n8n-nodes-hotmart.
 
+## 🤖 Workflows com AI Agent (NOVO!)
+
+### test-ai-agent-hotmart.json
+Workflow básico para testar o nó Hotmart com AI Agents. Demonstra como o AI Agent pode usar o nó automaticamente para responder perguntas em linguagem natural.
+
+### test-ai-agent-advanced.json
+Workflow avançado que testa múltiplas operações do Hotmart via AI Agent, incluindo:
+- Listagem de produtos e assinaturas
+- Gerenciamento de vendas e comissões
+- Criação de cupons
+- Área de membros
+- Cancelamento e reativação de assinaturas
+
 ## 📁 Estrutura
 
 ### 🎯 `/basic` - Exemplos Básicos

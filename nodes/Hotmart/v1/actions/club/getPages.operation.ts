@@ -2,12 +2,19 @@ import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObjec
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
+  // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // SUBDOMÍNIO - Apenas entrada manual (não há endpoint para listar subdomínios)
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
+    displayName: 'Subdomínio',
+    name: 'subdomain',
+    type: 'string',
+    required: true,
     default: '',
-    description: 'Esta operação lista todas as páginas (aulas/conteúdos) dentro de um módulo específico. Páginas são os conteúdos individuais dentro de cada módulo.',
+    noDataExpression: false,
+    placeholder: 'meuclub',
+    description: 'Subdomínio do Club (sem .club.hotmart.com)',
+    hint: 'Digite apenas o subdomínio. Não há endpoint na API para listar subdomínios disponíveis.',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -16,20 +23,66 @@ export const description: INodeProperties[] = [
     },
   },
   {
-    displayName: 'ID do Produto',
-    name: 'product_id',
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
     type: 'options',
-    required: true,
-    default: '',
-    hint: 'Selecione o produto que contém o módulo desejado',
-    description: 'Produto da Área de Membros que contém o módulo a ser consultado',
-    typeOptions: {
-      loadOptionsMethod: 'getProducts',
-    },
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar páginas de todos os produtos',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    description: 'Como você deseja filtrar por produto',
     displayOptions: {
       show: {
         resource: ['club'],
         operation: ['getPages'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'product_id',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    required: false,
+    default: '',
+    description: 'Selecione o produto para listar as páginas',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getPages'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'product_idManual',
+    type: 'string',
+    required: true,
+    default: '',
+    placeholder: '1234567',
+    description: 'ID completo do produto',
+    displayOptions: {
+      show: {
+        resource: ['club'],
+        operation: ['getPages'],
+        productFilterMode: ['manual'],
       },
     },
   },
@@ -39,22 +92,9 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'mod_xxxxxxxxxxxxx',
-    hint: 'Use a operação "Obter Módulos" para listar os IDs disponíveis. O ID geralmente começa com "mod_"',
+    placeholder: '2z7ramxejw',
+    hint: 'Use a operação "Obter Módulos" para listar os IDs disponíveis',
     description: 'ID único do módulo de onde listar as páginas',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getPages'],
-      },
-    },
-  },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna informações das páginas incluindo: ID da página, título, tipo de conteúdo (vídeo, texto, quiz, etc), duração (para vídeos), ordem de exibição e configurações de acesso.',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -75,12 +115,27 @@ export const execute = async function (
 
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
-      const productId = this.getNodeParameter('product_id', i) as string;
+      // Obter subdomínio diretamente (sem padrão 3 níveis - não há endpoint para listar)
+      const subdomain = this.getNodeParameter('subdomain', i) as string;
+      
+      // Validação obrigatória do subdomain
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+      }
       const moduleId = this.getNodeParameter('module_id', i) as string;
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
 
-      const qs: { product_id: string } = {
-        product_id: productId,
+      const qs: { subdomain: string; product_id?: string } = {
+        subdomain: subdomain,
       };
+      
+      // Adicionar product_id se não for "all"
+      if (productFilterMode !== 'all') {
+        const productId = productFilterMode === 'list' 
+          ? this.getNodeParameter('product_id', i) as string
+          : this.getNodeParameter('product_idManual', i) as string;
+        qs.product_id = productId;
+      }
 
       // Usando a API v2 conforme solicitado
       const response = await hotmartApiRequest.call(

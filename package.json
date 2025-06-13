@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-hotmart",
-  "version": "0.6.7",
+  "version": "0.7.0",
   "description": "Nós personalizados para integrar a API Hotmart com o n8n, permitindo automação completa de operações na plataforma líder de produtos digitais da América Latina",
   "keywords": [
     "n8n-community-node-package",
@@ -89,7 +89,19 @@
     "guardiao:status": "bash scripts/guardiao-status.sh",
     "coderabbit": "bash scripts/coderabbit",
     "coderabbit:pr": "bash scripts/coderabbit-final.sh",
-    "coderabbit:list": "bash scripts/list-prs.sh"
+    "coderabbit:list": "bash scripts/list-prs.sh",
+    "test:structure": "jest --selectProjects=structure",
+    "test:contract": "jest --selectProjects=contract",
+    "test:quality-report": "node scripts/test-quality-report.js",
+    "test:generate": "node scripts/generate-test.js",
+    "test:missing": "node scripts/find-missing-tests.js",
+    "test:package-validation": "jest __tests__/unit/docs/packageValidation.test.ts",
+    "test:e2e": "jest __tests__/e2e",
+    "test:e2e:api": "jest __tests__/e2e/suites/api.test.ts",
+    "test:e2e:integration": "jest __tests__/e2e/suites/integration.test.ts",
+    "test:e2e:ui": "jest __tests__/e2e/suites/ui.test.ts",
+    "test:e2e:headless": "E2E_HEADLESS=true jest __tests__/e2e",
+    "test:e2e:visual": "E2E_HEADLESS=false jest __tests__/e2e"
   },
   "dependencies": {
     "n8n-core": "^1.92.0",
@@ -103,6 +115,7 @@
     "@types/express": "5.0.2",
     "@types/jest": "^29.5.14",
     "@types/node": "22.15.21",
+    "@types/puppeteer": "^5.4.7",
     "@types/request-promise-native": "1.0.21",
     "@typescript-eslint/eslint-plugin": "^8.32.1",
     "@typescript-eslint/parser": "^8.32.1",
@@ -119,6 +132,7 @@
     "jest": "^29.7.0",
     "jest-junit": "^16.0.0",
     "prettier": "^3.5.3",
+    "puppeteer": "^23.11.1",
     "standard-version": "^9.5.0",
     "ts-jest": "^29.3.4",
     "typedoc": "^0.28.4",

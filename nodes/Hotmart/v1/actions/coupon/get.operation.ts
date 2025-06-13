@@ -34,22 +34,76 @@ export const description: INodeProperties[] = [
       },
     },
   },
+  
+  // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // PRODUTO - 3 níveis
   {
-    displayName: 'ID do Produto',
-    name: 'product_id',
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
     type: 'options',
-    required: true,
-    default: '',
-    description: 'Selecione o produto para listar todos os cupons vinculados a ele',
-    hint: 'Os cupons são organizados por produto. Selecione o produto para ver seus cupons ativos e inativos',
-    typeOptions: {
-      loadOptionsMethod: 'getProducts',
-    },
+    options: [
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'list',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar os cupons por produto?',
+    hint: 'Veja cupons de um produto específico ou de todos',
     displayOptions: {
       show: {
         resource: ['coupon'],
         operation: ['get'],
       },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'product_id',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o produto para listar seus cupons',
+    placeholder: 'Escolha um produto...',
+    hint: 'Veja todos os cupons ativos e inativos do produto',
+    displayOptions: {
+      show: {
+        resource: ['coupon'],
+        operation: ['get'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'product_idManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: '1234567',
+    description: 'ID completo do produto',
+    hint: 'Use o ID exato como aparece na Hotmart',
+    displayOptions: {
+      show: {
+        resource: ['coupon'],
+        operation: ['get'],
+        productFilterMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: "^[0-9]+$",
+      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
     },
   },
   {
@@ -71,7 +125,7 @@ export const description: INodeProperties[] = [
         name: 'code',
         type: 'string',
         default: '',
-        placeholder: 'Ex: PROMO2024, DESCONTO20',
+        placeholder: 'PROMO2024, DESCONTO20',
         description: 'Buscar cupom por código exato. Útil para verificar se um cupom específico existe',
         hint: 'Digite o código exato do cupom. A busca é sensível a maiúsculas/minúsculas',
       },
@@ -92,7 +146,15 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
-      const productId = this.getNodeParameter('product_id', i) as string;
+      // Processar campo com padrão 3 níveis
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
+      let productId: string | undefined;
+      
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('product_id', i) as string;
+      } else if (productFilterMode === 'manual') {
+        productId = this.getNodeParameter('product_idManual', i) as string;
+      }
       const filters = this.getNodeParameter('filters', i, {}) as {
         code?: string;
       };
@@ -114,10 +176,14 @@ export const execute = async function (
             ...(nextPageToken && { page_token: nextPageToken }),
           };
 
+          const endpoint = productId 
+            ? `/products/api/v1/coupon/product/${productId}`
+            : '/products/api/v1/coupon';
+            
           const pageResponse = await hotmartApiRequestTyped<CouponListResponse>(
             this,
             'GET',
-            `/products/api/v1/coupon/product/${productId}`,
+            endpoint,
             {},
             currentQs
           );
@@ -139,10 +205,14 @@ export const execute = async function (
       } else {
         const limit = this.getNodeParameter('limit', i, 50) as number;
         qs.max_results = limit;
+        const endpoint = productId 
+          ? `/products/api/v1/coupon/product/${productId}`
+          : '/products/api/v1/coupon';
+          
         responseData = await hotmartApiRequest.call(
           this,
           'GET',
-          `/products/api/v1/coupon/product/${productId}`,
+          endpoint,
           {},
           qs
         );

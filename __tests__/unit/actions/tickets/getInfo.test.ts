@@ -20,7 +20,8 @@ describe('Tickets - getInfo', () => {
 
   it('deve buscar informações de evento com sucesso', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'event123';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '123';
       return defaultValue;
     });
 
@@ -55,7 +56,7 @@ describe('Tickets - getInfo', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'GET',
-      '/events/api/v1/event123/info'
+      '/events/api/v1/123/info'
     );
 
     expect(result[0]).toHaveLength(1);
@@ -66,7 +67,8 @@ describe('Tickets - getInfo', () => {
 
   it('deve buscar informações de evento diferente', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'event456';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '456';
       return defaultValue;
     });
 
@@ -84,13 +86,14 @@ describe('Tickets - getInfo', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalledWith(
       'GET',
-      '/events/api/v1/event456/info'
+      '/events/api/v1/456/info'
     );
   });
 
   it('deve processar informações detalhadas do evento', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'detailed_event';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '999';
       return defaultValue;
     });
 
@@ -138,7 +141,8 @@ describe('Tickets - getInfo', () => {
 
   it('deve tratar erro de evento não encontrado', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'nonexistent_event';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '999999';
       return defaultValue;
     });
 
@@ -152,7 +156,8 @@ describe('Tickets - getInfo', () => {
     mockThis.continueOnFail = jest.fn().mockReturnValue(true);
     
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'access_denied_event';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '777777';
       return defaultValue;
     });
 
@@ -167,11 +172,12 @@ describe('Tickets - getInfo', () => {
 
   it('deve processar sem itens de entrada', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'empty_event';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '555555';
       return defaultValue;
     });
 
-    const mockResponse = { id: 'empty_event', name: 'Evento Vazio' };
+    const mockResponse = { id: '555555', name: 'Evento Vazio' };
 
     mockHotmartApiRequest.mockResolvedValue(mockResponse);
 
@@ -184,12 +190,13 @@ describe('Tickets - getInfo', () => {
 
   it('deve processar múltiplos eventos', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return index === 0 ? 'event1' : 'event2';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return index === 0 ? '111111' : '222222';
       return defaultValue;
     });
 
-    const mockResponse1 = { id: 'event1', name: 'Evento 1' };
-    const mockResponse2 = { id: 'event2', name: 'Evento 2' };
+    const mockResponse1 = { id: '111111', name: 'Evento 1' };
+    const mockResponse2 = { id: '222222', name: 'Evento 2' };
 
     mockHotmartApiRequest
       .mockResolvedValueOnce(mockResponse1)
@@ -205,12 +212,13 @@ describe('Tickets - getInfo', () => {
 
   it('deve retornar evento com status e configurações', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'configured_event';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '333333';
       return defaultValue;
     });
 
     const mockResponse = {
-      id: 'configured_event',
+      id: '333333',
       status: 'ACTIVE',
       registration_open: true,
       allow_transfers: true,
@@ -231,7 +239,8 @@ describe('Tickets - getInfo', () => {
 
   it('deve tratar resposta nula ou undefined', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'null_event';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '444444';
       return defaultValue;
     });
 
@@ -246,7 +255,8 @@ describe('Tickets - getInfo', () => {
 
   it('deve tratar resposta undefined', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'event_id') return 'undefined_event';
+      if (param === 'eventMode') return 'manual';
+      if (param === 'eventIdManual') return '666666';
       return defaultValue;
     });
 

@@ -5,26 +5,13 @@ import { ERROR_MESSAGES } from '../../constants/errors';
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: '⚠️ **ATENÇÃO**: Esta operação é irreversível e processará o reembolso imediatamente. Certifique-se de que realmente deseja reembolsar esta transação antes de continuar.',
-    displayOptions: {
-      show: {
-        resource: ['sales'],
-        operation: ['solicitarReembolso'],
-      },
-    },
-  },
-  {
     displayName: 'Código da Transação',
     name: 'transaction',
     type: 'string',
     required: true,
     default: '',
     description: 'Código único da transação a ser reembolsada. Exemplo: HP12345678901234',
-    hint: '⚠️ Verifique o código antes de executar - reembolsos são irreversíveis',
+    hint: 'Atenção: Verifique o código antes de executar - reembolsos são irreversíveis',
     placeholder: 'HP12345678901234',
     displayOptions: {
       show: {

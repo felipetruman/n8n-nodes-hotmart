@@ -8,8 +8,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'sub_123abc, sub_456def, sub_789ghi',
-    description: 'Lista de códigos de assinantes para reativar, separados por vírgula. Formato: sub_[código]',
+    placeholder: 'ABC123, DEF456, GHI789',
+    description: 'Lista de códigos de assinantes para reativar, separados por vírgula',
     hint: '✅ Máximo recomendado: 100 assinaturas por vez. Apenas assinaturas CANCELADAS ou ATRASADAS',
     typeOptions: {
       rows: 3,
@@ -23,6 +23,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções de Reativação',
+      description: 'Configurações para reativação e cobrança em lote de assinaturas',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',
@@ -43,22 +44,6 @@ export const description: INodeProperties[] = [
         hint: 'true: Cobra todas agora | false: Mantém datas originais de cobrança',
       },
     ],
-  },
-  {
-    displayName: 'Aviso Importante',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['reactivateList'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'warning',
-      noticeContent: '🔄 REATIVAÇÃO EM MASSA: A resposta incluirá:\n• success_subscriptions: Lista de assinaturas reativadas com sucesso\n• fail_subscriptions: Lista de assinaturas que falharam (com motivo)\n\nVerifique ambas as listas no resultado!',
-    },
   },
 ];
 

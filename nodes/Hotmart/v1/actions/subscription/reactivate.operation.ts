@@ -8,8 +8,8 @@ export const description: INodeProperties[] = [
     type: 'string',
     required: true,
     default: '',
-    placeholder: 'sub_1234567890abcdef',
-    description: 'Código único do assinante para reativar. Formato: sub_[código alfanumérico]',
+    placeholder: 'ABC12DEF',
+    description: 'Código único do assinante para reativar',
     hint: '✅ Apenas assinaturas CANCELADAS ou ATRASADAS podem ser reativadas',
     displayOptions: {
       show: {
@@ -20,6 +20,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções de Reativação',
+      description: 'Configurações para reativação e cobrança imediata da assinatura',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',
@@ -40,22 +41,6 @@ export const description: INodeProperties[] = [
         hint: 'true: Cobra agora e reinicia ciclo | false: Mantém data original de cobrança',
       },
     ],
-  },
-  {
-    displayName: 'Resultado da Operação',
-    name: 'successInfo',
-    type: 'notice',
-    default: '',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['reactivate'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'success',
-      noticeContent: 'Ao reativar com sucesso:\n• Status muda para ACTIVE\n• Cliente recupera acesso imediato\n• Novo ciclo de cobrança é estabelecido\n• Email de confirmação é enviado automaticamente',
-    },
   },
 ];
 

@@ -28,7 +28,7 @@ export const operations = {
 export const resourceDescription = {
   displayName: 'Assinaturas',
   description: 'Gerencie assinaturas recorrentes, pagamentos e ciclos de cobrança no Hotmart',
-  hint: '💡 Dica: Use filtros de data para melhorar a performance em grandes volumes de dados',
+  hint: 'Dica: Use filtros de data para melhorar a performance em grandes volumes de dados',
 };
 
 // Export description separately

@@ -8,7 +8,7 @@ import {
   transactionStatusOptions,
   paymentTypeOptions,
 } from '../common.descriptions';
-import { convertToTimestamp } from '../../helpers/dateUtils';
+import { convertToTimestamp, calculatePeriodDates } from '../../helpers/dateUtils';
 import { getAllItems } from '../../helpers/pagination';
 
 export const description: INodeProperties[] = [
@@ -56,6 +56,358 @@ export const description: INodeProperties[] = [
       minValue: 1,
     },
   },
+  
+  // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+  
+  // 1. PRODUTO - 3 níveis
+  {
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar resumo de vendas de todos os produtos (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar o resumo de vendas por produto?',
+    hint: 'Dica: "Todos os Produtos" fornece uma visão geral do negócio',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'productId',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o produto para analisar as vendas',
+    placeholder: 'Escolha um produto...',
+    hint: 'Analise performance de produtos individuais',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'productIdManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: '1234567',
+    description: 'ID completo do produto',
+    hint: 'Use o ID exato como aparece na Hotmart',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        productFilterMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: "^[0-9]+$",
+      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
+    },
+  },
+  
+  // 2. TIPO DE PAGAMENTO - 3 níveis
+  {
+    displayName: 'Filtrar por Tipo de Pagamento',
+    name: 'paymentTypeMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Tipos',
+        value: 'all',
+        description: 'Resumo de vendas com qualquer forma de pagamento (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um tipo de pagamento específico',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do tipo de pagamento',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por tipo de pagamento?',
+    hint: 'Compare conversão entre cartão, boleto e PIX',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Tipo de Pagamento',
+    name: 'paymentType',
+    type: 'options',
+    options: paymentTypeOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o tipo de pagamento para filtrar',
+    placeholder: 'Escolha um tipo...',
+    hint: 'Métricas segmentadas por forma de pagamento',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        paymentTypeMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Código do Tipo de Pagamento',
+    name: 'paymentTypeManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'CREDIT_CARD',
+    description: 'Código do tipo de pagamento em maiúsculas',
+    hint: 'Exemplos: CREDIT_CARD, BILLET, PIX, PAYPAL',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        paymentTypeMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD)',
+    },
+  },
+  
+  // 3. STATUS DA TRANSAÇÃO - 3 níveis
+  {
+    displayName: 'Filtrar por Status da Transação',
+    name: 'transactionStatusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Resumo com qualquer status de transação (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico da lista',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o código do status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por status da transação?',
+    hint: 'Analise taxa de cancelamento e aprovação',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação',
+    name: 'transactionStatus',
+    type: 'options',
+    options: transactionStatusOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status da transação para filtrar',
+    placeholder: 'Escolha um status...',
+    hint: 'Métricas por status de venda',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        transactionStatusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status da Transação Manual',
+    name: 'transactionStatusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'APPROVED',
+    description: 'Código do status da transação em maiúsculas',
+    hint: 'Exemplos: APPROVED, COMPLETE, CANCELLED, REFUNDED',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+        transactionStatusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
+    },
+  },
+  
+  // PERÍODO DE BUSCA - Campo principal antes dos filtros
+  {
+    displayName: 'Período de Análise',
+    name: 'quickPeriod',
+    type: 'options',
+    options: [
+      // 📅 PERÍODOS MAIS USADOS
+      {
+        name: '━━━ 📅 Períodos Mais Usados ━━━',
+        value: '_divider_common',
+        description: 'Períodos mais comuns para resumos de vendas',
+      },
+      {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Resumo dos últimos 30 dias',
+      },
+      {
+        name: 'Últimos 7 dias',
+        value: 'last7Days',
+        description: 'Resumo da última semana',
+      },
+      {
+        name: 'Hoje',
+        value: 'today',
+        description: 'Resumo de hoje',
+      },
+      {
+        name: 'Ontem',
+        value: 'yesterday',
+        description: 'Resumo de ontem',
+      },
+      {
+        name: 'Mês Atual',
+        value: 'currentMonth',
+        description: 'Resumo do mês atual',
+      },
+      {
+        name: 'Mês Passado',
+        value: 'lastMonth',
+        description: 'Resumo do mês anterior completo',
+      },
+      
+      // 📈 ANÁLISES DE DESEMPENHO
+      {
+        name: '━━━ 📈 Análises de Desempenho ━━━',
+        value: '_divider_performance',
+        description: 'Períodos para análise comparativa',
+      },
+      {
+        name: 'Comparar com Mês Anterior',
+        value: 'previousPeriod',
+        description: 'Compare com o período anterior',
+      },
+      {
+        name: 'Comparar com Ano Anterior',
+        value: 'samePeridLastYear',
+        description: 'Compare com mesmo período do ano passado',
+      },
+      
+      // 🛍️ PERÍODOS SAZONAIS
+      {
+        name: '━━━ 🛍️ Datas Comerciais ━━━',
+        value: '_divider_seasonal',
+        description: 'Análise de períodos sazonais',
+      },
+      {
+        name: 'Black Friday (Última)',
+        value: 'lastBlackFriday',
+        description: 'Resumo da última Black Friday',
+      },
+      {
+        name: 'Natal (Último)',
+        value: 'lastChristmas',
+        description: 'Resumo do período natalino',
+      },
+      
+      // 💼 PERÍODOS COMERCIAIS
+      {
+        name: '━━━ 💼 Períodos Comerciais ━━━',
+        value: '_divider_business',
+        description: 'Trimestres, semestres e anos',
+      },
+      {
+        name: 'Trimestre Atual',
+        value: 'currentQuarter',
+        description: 'Resumo do trimestre atual',
+      },
+      {
+        name: 'Trimestre Passado',
+        value: 'lastQuarter',
+        description: 'Resumo do trimestre anterior',
+      },
+      {
+        name: 'Ano Atual',
+        value: 'currentYear',
+        description: 'Resumo do ano atual',
+      },
+      {
+        name: 'Ano Passado',
+        value: 'lastYearComplete',
+        description: 'Resumo do ano anterior completo',
+      },
+      
+      // 🌟 PERÍODO ESPECIAL
+      {
+        name: '━━━ 🌟 Período Especial ━━━',
+        value: '_divider_special',
+        description: 'Análise completa',
+      },
+      {
+        name: 'Período Total',
+        value: 'allTime',
+        description: 'Resumo completo desde o início - ATENÇÃO: Pode demorar.',
+      },
+    ],
+    default: 'last30Days',
+    noDataExpression: false,
+    description: 'Selecione um período para análise de métricas consolidadas',
+    hint: 'Para datas específicas, use os campos nos Filtros',
+    displayOptions: {
+      show: {
+        resource: ['sales'],
+        operation: ['getResumoVendas'],
+      },
+    },
+  },
+  
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -71,26 +423,14 @@ export const description: INodeProperties[] = [
       },
     },
     options: [
-      // 1. ID do Produto
-      {
-        displayName: 'ID do Produto',
-        name: 'productId',
-        type: 'options',
-        default: '',
-        description: 'Resumo de vendas por produto específico. Exemplo: prod_1234567890',
-        hint: 'Analise performance de produtos individuais',
-        typeOptions: {
-          loadOptionsMethod: 'getProducts',
-        },
-      },
-      // 2. Data Inicial
+      // 1. Data Inicial
       {
         displayName: 'Data Inicial',
         name: 'startDate',
         type: 'dateTime',
         default: '',
-        description: 'Data inicial para análise de métricas. Formato: YYYY-MM-DD',
-        hint: 'Defina períodos para comparação de resultados',
+        description: 'Data inicial do período',
+        hint: 'Se não informada, a API retorna apenas os últimos 30 dias',
       },
       // 3. Data Final
       {
@@ -98,8 +438,8 @@ export const description: INodeProperties[] = [
         name: 'endDate',
         type: 'dateTime',
         default: '',
-        description: 'Data final para análise de métricas. Formato: YYYY-MM-DD',
-        hint: 'Compare diferentes períodos de vendas',
+        description: 'Data final do período',
+        hint: 'Se não informada, busca até a data atual',
       },
       // 4. Origem da Venda (SRC)
       {
@@ -121,17 +461,7 @@ export const description: INodeProperties[] = [
         hint: 'Acompanhe performance individual de parceiros',
         placeholder: 'Nome do Afiliado',
       },
-      // 6. Tipo de Pagamento
-      {
-        displayName: 'Tipo de Pagamento',
-        name: 'paymentType',
-        type: 'options',
-        options: paymentTypeOptions,
-        default: '',
-        description: 'Métricas segmentadas por forma de pagamento',
-        hint: 'Compare conversão entre cartão, boleto e PIX',
-      },
-      // 7. Código da Oferta
+      // 6. Código da Oferta
       {
         displayName: 'Código da Oferta',
         name: 'offerCode',
@@ -151,16 +481,6 @@ export const description: INodeProperties[] = [
         hint: 'Dados consolidados de uma venda',
         placeholder: 'HP12345678901234',
       },
-      // 9. Status da Transação
-      {
-        displayName: 'Status da Transação',
-        name: 'transactionStatus',
-        type: 'options',
-        options: transactionStatusOptions,
-        default: '',
-        description: 'Métricas por status de venda',
-        hint: 'Analise taxa de cancelamento e aprovação',
-      },
     ],
   },
 ];
@@ -178,25 +498,85 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
+      
+      // Processar campos com padrão 3 níveis
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
+      let productId: string | undefined;
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('productId', i) as string;
+      } else if (productFilterMode === 'manual') {
+        productId = this.getNodeParameter('productIdManual', i) as string;
+      }
+      
+      const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
+      let paymentType: string | undefined;
+      if (paymentTypeMode === 'list') {
+        paymentType = this.getNodeParameter('paymentType', i) as string;
+      } else if (paymentTypeMode === 'manual') {
+        paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
+      }
+      
+      const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
+      let transactionStatus: string | undefined;
+      if (transactionStatusMode === 'list') {
+        transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
+      } else if (transactionStatusMode === 'manual') {
+        transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
+      }
+      
+      // Get quickPeriod do nível principal
+      const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
+      
       const filters = this.getNodeParameter('filters', i, {}) as {
-        productId?: string;
-        transactionStatus?: string;
         startDate?: string;
         endDate?: string;
         transaction?: string;
         salesSource?: string;
         affiliateName?: string;
-        paymentType?: string;
         offerCode?: string;
       };
+      
+      // Processar período rápido se não for divider
+      if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
+        // Tratamento especial para last30Days - usar comportamento padrão da API
+        if (quickPeriod === 'last30Days') {
+          // NÃO enviar parâmetros de data - deixar a API usar seu padrão de 30 dias
+          delete filters.startDate;
+          delete filters.endDate;
+          
+          this.logger.debug('Usando comportamento padrão da API para últimos 30 dias');
+        } else {
+          // Para outros períodos, calcular as datas
+          const dateRange = calculatePeriodDates(quickPeriod);
+          
+          if (dateRange) {
+            // Sobrescrever os campos de data com as datas calculadas
+            filters.startDate = dateRange.startDate.toISOString();
+            filters.endDate = dateRange.endDate.toISOString();
+            
+            // Log para debug
+            this.logger.debug('Período rápido calculado para resumo:', {
+              quickPeriod: quickPeriod,
+              startDate: filters.startDate,
+              endDate: filters.endDate,
+            });
+          } else {
+            // Período não reconhecido
+            this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
+          }
+        }
+      }
 
       const queryParams: SalesQueryParams = {};
 
-      if (filters.productId) {
-        queryParams.product_id = filters.productId;
+      if (productId) {
+        queryParams.product_id = String(productId).trim();
       }
-      if (filters.transactionStatus) {
-        queryParams.transaction_status = filters.transactionStatus;
+      if (paymentType) {
+        queryParams.payment_type = String(paymentType).trim();
+      }
+      if (transactionStatus) {
+        queryParams.transaction_status = String(transactionStatus).trim();
       }
       if (filters.startDate) {
         queryParams.start_date = convertToTimestamp(filters.startDate);
@@ -212,9 +592,6 @@ export const execute = async function (
       }
       if (filters.affiliateName) {
         queryParams.affiliate_name = filters.affiliateName;
-      }
-      if (filters.paymentType) {
-        queryParams.payment_type = filters.paymentType;
       }
       if (filters.offerCode) {
         queryParams.offer_code = filters.offerCode;

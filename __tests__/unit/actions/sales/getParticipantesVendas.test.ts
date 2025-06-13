@@ -73,6 +73,7 @@ describe('Sales - getParticipantesVendas', () => {
 
   it('deve aplicar filtros de data', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'quickPeriod') return '_divider_common'; // Desabilita período rápido
       if (param === 'filters') return {
         startDate: '2024-01-01',
         endDate: '2024-01-31'
@@ -98,7 +99,9 @@ describe('Sales - getParticipantesVendas', () => {
 
   it('deve filtrar por role', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'filters') return { commissionAs: 'AFFILIATE' };
+      if (param === 'commissionAsMode') return 'list';
+      if (param === 'commissionAs') return 'AFFILIATE';
+      if (param === 'filters') return {};
       return defaultValue;
     });
 
@@ -131,15 +134,22 @@ describe('Sales - getParticipantesVendas', () => {
 
   it('deve aplicar todos os filtros disponíveis', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      // Campos com padrão 3 níveis
+      if (param === 'productFilterMode') return 'manual';
+      if (param === 'productIdManual') return 'prod_123';
+      if (param === 'transactionStatusMode') return 'list';
+      if (param === 'transactionStatus') return 'APPROVED';
+      if (param === 'commissionAsMode') return 'list';
+      if (param === 'commissionAs') return 'AFFILIATE';
+      if (param === 'quickPeriod') return '_divider_common'; // Desabilita período rápido
+      
+      // Filtros adicionais
       if (param === 'filters') return {
-        productId: 'prod_123',
-        transactionStatus: 'APPROVED',
         startDate: '2024-01-01',
         endDate: '2024-01-31',
         transaction: 'trans_123',
         buyerName: 'John Doe',
         affiliateName: 'Jane Smith',
-        commissionAs: 'AFFILIATE',
         buyerEmail: 'john@example.com',
         salesSource: 'PRODUCER'
       };
@@ -178,6 +188,7 @@ describe('Sales - getParticipantesVendas', () => {
     
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return true;
+      if (param === 'quickPeriod') return '_divider_common'; // Desabilita período rápido
       if (param === 'filters') return {};
       if (param === 'maxResults') return 100;
       return defaultValue;
@@ -286,5 +297,58 @@ describe('Sales - getParticipantesVendas', () => {
 
     expect(result[0]).toHaveLength(1);
     expect(result[0][0].json).toEqual({ participant_id: 'part_123' });
+  });
+
+  it('deve aplicar período rápido last30Days sem enviar datas', async () => {
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'quickPeriod') return 'last30Days';
+      if (param === 'filters') return {};
+      return defaultValue;
+    });
+
+    mockHotmartApiRequest.mockResolvedValue({ items: [] });
+
+    await execute.call(mockThis, [{ json: {} }]);
+
+    // Com last30Days, não deve enviar start_date e end_date
+    expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      'GET',
+      '/payments/api/v1/sales/users',
+      {},
+      {
+        max_results: 50
+      }
+    );
+  });
+
+  it('deve aplicar período rápido específico', async () => {
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'quickPeriod') return 'last7Days';
+      if (param === 'filters') return {};
+      return defaultValue;
+    });
+
+    // Mock para calculatePeriodDates
+    const mockCalculatePeriodDates = jest.fn().mockReturnValue({
+      startDate: new Date('2024-01-25'),
+      endDate: new Date('2024-01-31')
+    });
+    jest.spyOn(require('../../../../nodes/Hotmart/v1/helpers/dateUtils'), 'calculatePeriodDates').mockImplementation(mockCalculatePeriodDates);
+
+    mockHotmartApiRequest.mockResolvedValue({ items: [] });
+
+    await execute.call(mockThis, [{ json: {} }]);
+
+    expect(mockCalculatePeriodDates).toHaveBeenCalledWith('last7Days');
+    expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      'GET',
+      '/payments/api/v1/sales/users',
+      {},
+      expect.objectContaining({
+        start_date: expect.any(Number),
+        end_date: expect.any(Number),
+        max_results: 50
+      })
+    );
   });
 });

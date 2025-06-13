@@ -9,6 +9,7 @@ import {
   NodeApiError,
 } from 'n8n-workflow';
 import { ERROR_HINTS, getErrorMessageByStatus, createErrorMessage } from '../constants/errors';
+import { processDateParameters } from '../helpers/dateUtils';
 
 /**
  * Makes an authenticated HTTP request to the Hotmart API
@@ -46,11 +47,42 @@ export async function hotmartApiRequest<T>(
       ? 'https://developers.hotmart.com'
       : 'https://sandbox.hotmart.com';
 
+  // Processar datas automaticamente antes de processar arrays
+  // Passa o endpoint para tratamento especial de Tickets/Events
+  const queryWithDates = processDateParameters(query as Record<string, unknown>, endpoint) as IDataObject;
+  
+  // Processar query params manualmente para arrays
+  let finalUrl = `${baseUrl}${endpoint}`;
+  
+  // DEBUG: Log da requisição (removido para produção)
+  // Informações de debug agora são enviadas apenas para o logger do n8n
+  
+  const processedQuery: IDataObject = {};
+  const arrayParams: string[] = [];
+
+  // Separar arrays dos outros parâmetros
+  Object.entries(queryWithDates).forEach(([key, value]) => {
+    if (Array.isArray(value)) {
+      // Para arrays, criar múltiplos parâmetros
+      value.forEach(v => {
+        arrayParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(v))}`);
+      });
+    } else {
+      processedQuery[key] = value;
+    }
+  });
+
+  // Se houver parâmetros de array, adicionar à URL
+  if (arrayParams.length > 0) {
+    const separator = finalUrl.includes('?') ? '&' : '?';
+    finalUrl += separator + arrayParams.join('&');
+  }
+
   const options: IHttpRequestOptions = {
     method: method as IHttpRequestMethods,
-    url: `${baseUrl}${endpoint}`,
-    qs: query as IDataObject,
-    returnFullResponse: true, // Adiciona esta opção para receber o status code
+    url: finalUrl,
+    qs: processedQuery as IDataObject, // Apenas parâmetros não-array
+    returnFullResponse: true,
   };
 
   if (Object.keys(body).length > 0) {
@@ -65,7 +97,8 @@ export async function hotmartApiRequest<T>(
     this.logger.debug('\n[Hotmart API Request]', {
       url: options.url,
       method: options.method,
-      queryParams: options.qs,
+      queryParams: query, // Log original params
+      processedParams: options.qs,
       body: options.body || undefined
     });
 
@@ -81,8 +114,32 @@ export async function hotmartApiRequest<T>(
       headers: fullResponse?.headers || {},
       body: fullResponse?.body || {}
     });
+    
+    // DEBUG: Log da resposta (removido para produção)
+    // Status e resposta agora são enviados apenas para o logger do n8n
 
-    return fullResponse && fullResponse.body ? fullResponse.body : {} as T;
+    // Adicionar informações de debug ao resultado
+    const result = fullResponse && fullResponse.body ? fullResponse.body : {} as T;
+    
+    // Se estiver em modo debug, adicionar _request info
+    if (process.env.NODE_ENV === 'development' || process.env.DEBUG) {
+      const debugResult = result as T & { _debug?: Record<string, unknown> };
+      debugResult._debug = {
+        request: {
+          method: options.method,
+          url: options.url,
+          headers: options.headers,
+          params: options.qs,
+          body: options.body
+        },
+        response: {
+          statusCode: fullResponse?.statusCode,
+          headers: fullResponse?.headers
+        }
+      };
+    }
+
+    return result;
   } catch (error) {
     // Type guard to safely access error properties
     const apiError = error as {

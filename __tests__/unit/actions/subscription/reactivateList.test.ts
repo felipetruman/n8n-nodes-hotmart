@@ -20,16 +20,16 @@ describe('Subscription - reactivateList', () => {
 
   it('deve reativar lista de assinaturas com sucesso', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_123,sub_456,sub_789';
+      if (param === 'subscriberCodes') return 'SUBKGB81N,QWE7WWK5,SUB67E6CDA0';
       if (param === 'options') return {};
       return defaultValue;
     });
 
     const mockResponse = {
-      success_subscriptions: ['sub_123', 'sub_456'],
+      success_subscriptions: ['SUBKGB81N', 'QWE7WWK5'],
       fail_subscriptions: [
         {
-          subscriber_code: 'sub_789',
+          subscriber_code: 'SUB67E6CDA0',
           error: 'Subscription not eligible for reactivation'
         }
       ]
@@ -43,21 +43,21 @@ describe('Subscription - reactivateList', () => {
       'POST',
       '/payments/api/v1/subscriptions/reactivate',
       {
-        subscriber_code: ['sub_123', 'sub_456', 'sub_789'],
+        subscriber_code: ['SUBKGB81N', 'QWE7WWK5', 'SUB67E6CDA0'],
         charge: true
       }
     );
 
     expect(result[0]).toHaveLength(1);
     expect(result[0][0].json).toMatchObject({
-      success_subscriptions: ['sub_123', 'sub_456'],
+      success_subscriptions: ['SUBKGB81N', 'QWE7WWK5'],
       fail_subscriptions: expect.any(Array)
     });
   });
 
   it('deve processar string de códigos com espaços', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_123, sub_456 , sub_789';
+      if (param === 'subscriberCodes') return 'SUBKGB81N, QWE7WWK5 , SUB67E6CDA0';
       if (param === 'options') return {};
       return defaultValue;
     });
@@ -70,7 +70,7 @@ describe('Subscription - reactivateList', () => {
       'POST',
       '/payments/api/v1/subscriptions/reactivate',
       {
-        subscriber_code: ['sub_123', 'sub_456', 'sub_789'],
+        subscriber_code: ['SUBKGB81N', 'QWE7WWK5', 'SUB67E6CDA0'],
         charge: true
       }
     );
@@ -78,12 +78,12 @@ describe('Subscription - reactivateList', () => {
 
   it('deve reativar sem realizar cobrança', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_123';
+      if (param === 'subscriberCodes') return 'QWE7WWK5';
       if (param === 'options') return { charge: false };
       return defaultValue;
     });
 
-    mockHotmartApiRequest.mockResolvedValue({ success_subscriptions: ['sub_123'], fail_subscriptions: [] });
+    mockHotmartApiRequest.mockResolvedValue({ success_subscriptions: ['QWE7WWK5'], fail_subscriptions: [] });
 
     await execute.call(mockThis, [{ json: {} }]);
 
@@ -91,7 +91,7 @@ describe('Subscription - reactivateList', () => {
       'POST',
       '/payments/api/v1/subscriptions/reactivate',
       {
-        subscriber_code: ['sub_123'],
+        subscriber_code: ['QWE7WWK5'],
         charge: false
       }
     );
@@ -100,13 +100,13 @@ describe('Subscription - reactivateList', () => {
   it('deve processar múltiplos itens', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'subscriberCodes') {
-        return index === 0 ? 'sub_123' : 'sub_456';
+        return index === 0 ? 'SUBKGB81N' : '44c1db1e-c7f3-4ed3-ae33-12ed5fb69f8f';
       }
       if (param === 'options') return {};
       return defaultValue;
     });
 
-    mockHotmartApiRequest.mockResolvedValue({ success_subscriptions: ['sub_123'], fail_subscriptions: [] });
+    mockHotmartApiRequest.mockResolvedValue({ success_subscriptions: ['QWE7WWK5'], fail_subscriptions: [] });
 
     const result = await execute.call(mockThis, [{ json: {} }, { json: {} }]);
 
@@ -116,7 +116,7 @@ describe('Subscription - reactivateList', () => {
 
   it('deve tratar erro de API', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_123';
+      if (param === 'subscriberCodes') return 'QWE7WWK5';
       if (param === 'options') return {};
       return defaultValue;
     });
@@ -131,7 +131,7 @@ describe('Subscription - reactivateList', () => {
     mockThis.continueOnFail = jest.fn().mockReturnValue(true);
     
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_invalid';
+      if (param === 'subscriberCodes') return 'INVALID888';
       if (param === 'options') return {};
       return defaultValue;
     });
@@ -147,7 +147,7 @@ describe('Subscription - reactivateList', () => {
 
   it('deve processar sem itens de entrada', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_123,sub_456';
+      if (param === 'subscriberCodes') return 'SUBKGB81N,SUB67E6CDA0';
       if (param === 'options') return {};
       return defaultValue;
     });
@@ -162,13 +162,13 @@ describe('Subscription - reactivateList', () => {
 
   it('deve processar com uma única assinatura', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_123';
+      if (param === 'subscriberCodes') return 'QWE7WWK5';
       if (param === 'options') return {};
       return defaultValue;
     });
 
     mockHotmartApiRequest.mockResolvedValue({ 
-      success_subscriptions: ['sub_123'], 
+      success_subscriptions: ['QWE7WWK5'], 
       fail_subscriptions: [] 
     });
 
@@ -178,11 +178,11 @@ describe('Subscription - reactivateList', () => {
       'POST',
       '/payments/api/v1/subscriptions/reactivate',
       {
-        subscriber_code: ['sub_123'],
+        subscriber_code: ['QWE7WWK5'],
         charge: true
       }
     );
-    expect(result[0][0].json.success_subscriptions).toEqual(['sub_123']);
+    expect(result[0][0].json.success_subscriptions).toEqual(['QWE7WWK5']);
   });
 
   it('deve processar lista vazia de assinaturas', async () => {
@@ -211,7 +211,7 @@ describe('Subscription - reactivateList', () => {
 
   it('deve processar resposta com todas as assinaturas falhando', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subscriberCodes') return 'sub_123,sub_456';
+      if (param === 'subscriberCodes') return 'SUBKGB81N,SUB67E6CDA0';
       if (param === 'options') return { charge: true };
       return defaultValue;
     });
@@ -220,11 +220,11 @@ describe('Subscription - reactivateList', () => {
       success_subscriptions: [],
       fail_subscriptions: [
         {
-          subscriber_code: 'sub_123',
+          subscriber_code: 'SUBKGB81N',
           error: 'Subscription already active'
         },
         {
-          subscriber_code: 'sub_456',
+          subscriber_code: 'SUB67E6CDA0',
           error: 'Subscription not found'
         }
       ]

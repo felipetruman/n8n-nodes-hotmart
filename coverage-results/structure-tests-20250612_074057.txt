@@ -1,0 +1,455 @@
+
+> n8n-nodes-hotmart@0.7.0 test:coverage
+> jest --coverage --testPathPattern=structure\.test\.ts$ --coverage --coverageReporters=text --verbose --no-cache --maxWorkers=1
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+PASS unit __tests__/unit/actions/subscription/getTransactions.structure.test.ts
+  getTransactions Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties (2 ms)
+      ✓ should follow 3-level filter pattern for product field (1 ms)
+      ✓ should have status filter at top level with correct configuration
+      ✓ should not have subscription_status field inside filters collection
+      ✓ should have proper conditional display for dependent fields (2 ms)
+      ✓ should match field structure snapshot (1 ms)
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions (1 ms)
+      ✓ should have correct data types for date fields
+    API Compatibility
+      ✓ should have filters collection with correct field names matching API (1 ms)
+      ✓ should have correct field types for API parameters
+
+PASS unit __tests__/unit/actions/subscription/changeBillingDate.structure.test.ts
+  subscription/changeBillingDate Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/negotiate/generateNegotiation.structure.test.ts
+  negotiate/generateNegotiation Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (2 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/sales/getParticipantesVendas.structure.test.ts
+  sales/getParticipantesVendas Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions (1 ms)
+
+PASS unit __tests__/unit/actions/subscription/reactivateList.structure.test.ts
+  subscription/reactivateList Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions (1 ms)
+
+PASS unit __tests__/unit/actions/sales/getDetalhamentoPrecos.structure.test.ts
+  sales/getDetalhamentoPrecos Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/subscription/getPurchases.structure.test.ts
+  subscription/getPurchases Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/sales/solicitarReembolso.structure.test.ts
+  sales/solicitarReembolso Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field (1 ms)
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions (3 ms)
+
+PASS unit __tests__/unit/actions/sales/getHistoricoVendas.structure.test.ts
+  sales/getHistoricoVendas Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (2 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/sales/getComissoesVendas.structure.test.ts
+  sales/getComissoesVendas Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field (1 ms)
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/subscription/reactivate.structure.test.ts
+  subscription/reactivate Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions (3 ms)
+
+PASS unit __tests__/unit/actions/subscription/getSummary.structure.test.ts
+  subscription/getSummary Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (4 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/subscription/cancelList.structure.test.ts
+  subscription/cancelList Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/sales/getResumoVendas.structure.test.ts
+  sales/getResumoVendas Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties (7 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions (1 ms)
+
+PASS unit __tests__/unit/actions/subscription/getAll.structure.test.ts
+  subscription/getAll Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/subscription/cancel.structure.test.ts
+  subscription/cancel Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot (1 ms)
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/club/getProgress.structure.test.ts
+  club/getProgress Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields (1 ms)
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/tickets/getInfo.structure.test.ts
+  tickets/getInfo Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/club/getModules.structure.test.ts
+  club/getModules Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/tickets/getAll.structure.test.ts
+  tickets/getAll Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions (2 ms)
+
+PASS unit __tests__/unit/actions/product/getAll.structure.test.ts
+  product/getAll Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (4 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/club/getPages.structure.test.ts
+  club/getPages Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/club/getAll.structure.test.ts
+  club/getAll Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels (1 ms)
+      ✓ should have all required field properties
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields (1 ms)
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/coupon/delete.structure.test.ts
+  coupon/delete Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields (1 ms)
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/coupon/create.structure.test.ts
+  coupon/create Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (1 ms)
+      ✓ should follow 3-level filter pattern for product field
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields (1 ms)
+      ✓ should have helpful hints and descriptions
+
+PASS unit __tests__/unit/actions/coupon/get.structure.test.ts
+  coupon/get Structure Tests
+    Field Structure Validation
+      ✓ should not have duplicate field names across levels
+      ✓ should have all required field properties (3 ms)
+      ✓ should follow 3-level filter pattern for product field (1 ms)
+      ✓ should have proper conditional display for dependent fields
+      ✓ should match field structure snapshot
+    Field Validation Rules
+      ✓ should have proper validation for manual input fields
+      ✓ should have helpful hints and descriptions
+
+---------------------------------------|---------|----------|---------|---------|----------------------------------
+File                                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                
+---------------------------------------|---------|----------|---------|---------|----------------------------------
+All files                              |     7.2 |        0 |    0.44 |    6.44 |                                  
+ credentials                           |       0 |      100 |       0 |       0 |                                  
+  HotmartOAuth2Api.credentials.ts      |       0 |      100 |       0 |       0 | 3-87                             
+ nodes/Hotmart                         |       0 |        0 |       0 |       0 |                                  
+  Hotmart.node.ts                      |       0 |      100 |       0 |       0 | 2-37                             
+  HotmartTrigger.node.ts               |       0 |        0 |       0 |       0 | 13-1527                          
+ nodes/Hotmart/v1                      |       0 |      100 |       0 |       0 |                                  
+  HotmartV1.node.ts                    |       0 |      100 |       0 |       0 | 8-94                             
+ nodes/Hotmart/v1/actions              |   16.17 |        0 |       0 |   16.17 |                                  
+  common.descriptions.ts               |     100 |      100 |     100 |     100 |                                  
+  customApiCall.operation.ts           |       0 |      100 |       0 |       0 | 22-41                            
+  router.ts                            |       0 |        0 |       0 |       0 | 2-134                            
+  versionDescription.ts                |       0 |      100 |     100 |       0 | 1-36                             
+ nodes/Hotmart/v1/actions/club         |   14.17 |        0 |       0 |   11.86 |                                  
+  Club.resource.ts                     |       0 |      100 |     100 |       0 | 1-13                             
+  getAll.operation.ts                  |   12.24 |        0 |       0 |   10.63 | 94-195                           
+  getModules.operation.ts              |   16.66 |        0 |       0 |   14.28 | 41-77                            
+  getPages.operation.ts                |   15.38 |        0 |       0 |    12.5 | 111-164                          
+  getProgress.operation.ts             |   18.18 |        0 |       0 |      15 | 43-83                            
+ nodes/Hotmart/v1/actions/coupon       |   10.88 |        0 |       0 |    9.28 |                                  
+  Coupon.resource.ts                   |       0 |      100 |     100 |       0 | 1-11                             
+  create.operation.ts                  |    8.06 |        0 |       0 |    6.77 | 175-302                          
+  delete.operation.ts                  |   14.81 |        0 |       0 |      12 | 155-204                          
+  get.operation.ts                     |    13.2 |        0 |       0 |   11.76 | 140-249                          
+ nodes/Hotmart/v1/actions/negotiate    |   13.33 |        0 |       0 |   11.62 |                                  
+  Negotiate.resource.ts                |       0 |      100 |     100 |       0 | 4-30                             
+  generateNegotiation.operation.ts     |   14.63 |        0 |       0 |   12.82 | 119-229                          
+ nodes/Hotmart/v1/actions/product      |    9.21 |        0 |       0 |     8.1 |                                  
+  Product.resource.ts                  |       0 |      100 |     100 |       0 | 1-7                              
+  getAll.operation.ts                  |    9.58 |        0 |       0 |    8.45 | 293-461                          
+ nodes/Hotmart/v1/actions/sales        |    9.85 |        0 |       0 |    8.69 |                                  
+  Sales.resource.ts                    |       0 |      100 |     100 |       0 | 3-19                             
+  getComissoesVendas.operation.ts      |   10.29 |        0 |       0 |    9.09 | 524-659                          
+  getDetalhamentoPrecos.operation.ts   |   10.29 |        0 |       0 |    9.09 | 554-688                          
+  getHistoricoVendas.operation.ts      |    7.33 |        0 |       0 |    6.54 | 677-922                          
+  getParticipantesVendas.operation.ts  |    9.21 |        0 |       0 |     8.1 | 599-749                          
+  getResumoVendas.operation.ts         |    9.45 |        0 |       0 |    8.33 | 492-638                          
+  solicitarReembolso.operation.ts      |   26.08 |        0 |       0 |    23.8 | 47-89                            
+ nodes/Hotmart/v1/actions/subscription |   10.61 |        0 |       0 |    8.98 |                                  
+  Subscription.resource.ts             |       0 |      100 |     100 |       0 | 4-35                             
+  cancel.operation.ts                  |   23.07 |        0 |       0 |   20.83 | 70-136                           
+  cancelList.operation.ts              |   18.18 |        0 |       0 |      15 | 53-98                            
+  changeBillingDate.operation.ts       |      20 |        0 |       0 |   16.66 | 49-85                            
+  constants.ts                         |       0 |      100 |     100 |       0 | 3-41                             
+  getAll.operation.ts                  |    6.06 |        0 |       0 |    5.38 | 802-1133                         
+  getPurchases.operation.ts            |   22.22 |        0 |       0 |   18.75 | 27-69                            
+  getSummary.operation.ts              |   13.79 |        0 |       0 |    12.5 | 365-494                          
+  getTransactions.operation.ts         |    5.08 |        0 |       0 |    4.31 | 827-1099                         
+  reactivate.operation.ts              |   19.04 |        0 |       0 |   15.78 | 50-94                            
+  reactivateList.operation.ts          |   18.18 |        0 |       0 |      15 | 53-94                            
+ nodes/Hotmart/v1/actions/tickets      |   11.36 |        0 |       0 |    9.52 |                                  
+  Tickets.resource.ts                  |       0 |      100 |     100 |       0 | 1-25                             
+  getAll.operation.ts                  |    9.52 |        0 |       0 |    8.19 | 417-551                          
+  getInfo.operation.ts                 |   19.04 |        0 |       0 |   15.78 | 85-119                           
+ nodes/Hotmart/v1/ai/core              |       0 |        0 |       0 |       0 |                                  
+  AIProvider.ts                        |       0 |        0 |       0 |       0 | 45-88                            
+ nodes/Hotmart/v1/constants            |   17.39 |        0 |       0 |   17.39 |                                  
+  errors.ts                            |   17.39 |        0 |       0 |   17.39 | 85-103,123-141                   
+ nodes/Hotmart/v1/docs                 |       0 |        0 |       0 |       0 |                                  
+  aiDocumentation.ts                   |       0 |        0 |       0 |       0 | 68-950                           
+ nodes/Hotmart/v1/helpers              |    3.55 |        0 |     1.4 |    3.64 |                                  
+  aiErrorHandler.ts                    |       0 |        0 |       0 |       0 | 1-247                            
+  aiValidation.ts                      |    8.33 |        0 |    6.25 |    8.33 | 44-61,95-374,384,388,392,396-425 
+  contextDetection.ts                  |       0 |        0 |       0 |       0 | 7-370                            
+  dateUtils.ts                         |    2.09 |        0 |       0 |    2.18 | 31-63,133-164,190-627            
+  loadOptionsCache.ts                  |       0 |        0 |       0 |       0 | 25-258                           
+  mcpAdapter.ts                        |       0 |        0 |       0 |       0 | 24-113                           
+  outputFormatter.ts                   |      25 |        0 |       0 |      25 | 19-26                            
+  pagination.ts                        |    12.5 |        0 |       0 |   13.33 | 54-225                           
+  queryBuilder.ts                      |   26.66 |        0 |       0 |   26.66 | 38-60                            
+ nodes/Hotmart/v1/methods              |       0 |        0 |       0 |       0 |                                  
+  loadOptions.ts                       |       0 |        0 |       0 |       0 | 4-248                            
+  loadOptionsEnhanced.ts               |       0 |      100 |       0 |       0 | 4-566                            
+ nodes/Hotmart/v1/transport            |    12.5 |        0 |       0 |    12.5 |                                  
+  request.ts                           |    9.09 |        0 |       0 |    9.09 | 44-188                           
+  requestTyped.ts                      |      50 |        0 |       0 |      50 | 15-16                            
+---------------------------------------|---------|----------|---------|---------|----------------------------------
+Jest: "global" coverage threshold for statements (40%) not met: 2.75%
+Jest: "global" coverage threshold for branches (25%) not met: 0%
+Jest: "global" coverage threshold for lines (40%) not met: 2.83%
+Jest: "global" coverage threshold for functions (35%) not met: 0.56%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for statements (40%) not met: 11.05%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for branches (25%) not met: 0%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for lines (40%) not met: 9.6%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for functions (35%) not met: 0%
+Test Suites: 26 passed, 26 total
+Tests:       187 passed, 187 total
+Snapshots:   26 passed, 26 total
+Time:        6.071 s
+Ran all test suites matching /structure\.test\.ts$/i.

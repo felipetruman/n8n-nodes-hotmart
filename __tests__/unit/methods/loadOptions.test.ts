@@ -36,11 +36,11 @@ describe('LoadOptions Methods', () => {
 
       expect(result).toHaveLength(2);
       expect(result[0]).toEqual({
-        name: 'Produto 1',
+        name: 'prod1 - Produto 1 (Status Desconhecido)',
         value: 'prod1',
       });
       expect(result[1]).toEqual({
-        name: 'Produto 2',
+        name: 'prod2 - Produto 2 (Status Desconhecido)',
         value: 'prod2',
       });
     });
@@ -94,7 +94,7 @@ describe('LoadOptions Methods', () => {
 
       expect(result).toHaveLength(2);
       expect(result[0]).toEqual({
-        name: 'Evento 1',
+        name: 'event1 - Evento 1 (Status Desconhecido)',
         value: 'event1',
       });
 

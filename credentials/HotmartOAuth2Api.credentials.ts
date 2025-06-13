@@ -3,6 +3,7 @@ import { ICredentialType, INodeProperties, ICredentialTestRequest } from 'n8n-wo
 export class HotmartOAuth2Api implements ICredentialType {
   name = 'hotmartOAuth2Api';
   displayName = 'Hotmart OAuth2 API';
+  description = 'Conecte-se à API da Hotmart usando OAuth2 com credenciais de cliente';
   documentationUrl = 'https://developers.hotmart.com/docs/pt-BR/start/app-auth';
   extends = ['oAuth2Api'];
 
@@ -14,20 +15,24 @@ export class HotmartOAuth2Api implements ICredentialType {
       default: 'clientCredentials',
     },
     {
-      displayName: 'Environment',
+      displayName: 'Ambiente',
       name: 'environment',
       type: 'options',
       options: [
         {
-          name: 'Production',
+          name: 'Produção',
           value: 'production',
+          description: 'Ambiente de produção com dados reais',
         },
         {
-          name: 'Sandbox',
+          name: 'Sandbox (Testes)',
           value: 'sandbox',
+          description: 'Ambiente de testes para desenvolvimento',
         },
       ],
       default: 'production',
+      description: 'Escolha o ambiente da API Hotmart',
+      hint: 'Use Sandbox para testes e Produção para dados reais',
     },
     {
       displayName: 'Access Token URL',
@@ -37,14 +42,17 @@ export class HotmartOAuth2Api implements ICredentialType {
       required: true,
     },
     {
-      displayName: 'Client ID',
+      displayName: 'ID do Cliente',
       name: 'clientId',
       type: 'string',
       default: '',
       required: true,
+      placeholder: 'Seu Client ID da Hotmart',
+      description: 'O ID do cliente fornecido pela Hotmart',
+      hint: 'Encontre em: Hotmart > Ferramentas > API',
     },
     {
-      displayName: 'Client Secret',
+      displayName: 'Chave Secreta',
       name: 'clientSecret',
       type: 'string',
       typeOptions: {
@@ -52,6 +60,9 @@ export class HotmartOAuth2Api implements ICredentialType {
       },
       default: '',
       required: true,
+      placeholder: 'Sua chave secreta da Hotmart',
+      description: 'A chave secreta fornecida pela Hotmart',
+      hint: 'Mantenha esta chave segura e nunca a compartilhe',
     },
     {
       displayName: 'Scope',

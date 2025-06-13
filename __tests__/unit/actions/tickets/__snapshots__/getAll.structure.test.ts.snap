@@ -1,0 +1,96 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`tickets/getAll Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "returnAll",
+    "required": false,
+    "type": "boolean",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "limit",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "eventMode",
+    "required": true,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "event_id",
+    "required": true,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "eventIdManual",
+    "required": true,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "ticketStatusMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "ticket_status",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "ticketStatusManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "ticketTypeMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "ticket_type",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "ticketTypeManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "checkinStatusMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "checkin_status",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "checkinStatusManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": 6,
+    "name": "filters",
+    "required": false,
+    "type": "collection",
+  },
+]
+`;

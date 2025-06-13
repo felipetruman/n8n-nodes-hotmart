@@ -1,0 +1,1667 @@
+
+> n8n-nodes-hotmart@0.7.0 test
+> jest
+
+FAIL unit __tests__/unit/coverage/rocketScientist.test.ts
+  ● 🚀 ROCKET SCIENTIST MODE - 100.00% COVERAGE › HACK linha 1357: Injetar evento FAKE no smart mode
+
+    Property `getEventConfig` does not exist in the provided object
+
+      49 |     
+      50 |     // Mock temporário
+    > 51 |     jest.spyOn(originalModule, 'getEventConfig').mockImplementation((eventName: string) => {
+         |          ^
+      52 |       if (eventName === 'PURCHASE_APPROVED') {
+      53 |         return {
+      54 |           displayName: 'Hack Event',
+
+      at ModuleMocker.spyOn (node_modules/.pnpm/jest-mock@29.7.0/node_modules/jest-mock/build/index.js:731:13)
+      at Object.<anonymous> (__tests__/unit/coverage/rocketScientist.test.ts:51:10)
+
+  ● 🚀 ROCKET SCIENTIST MODE - 100.00% COVERAGE › HACK linha 1509: Forçar routeOtherEvents retornar -1
+
+    TypeError: Cannot convert undefined or null to object
+
+      107 |     
+      108 |     // Remover temporariamente o CLUB_MODULE_COMPLETED do índice
+    > 109 |     delete originalModule.SUPER_SMART_INDICES.CLUB_MODULE_COMPLETED;
+          |                           ^
+      110 |     
+      111 |     const result = await node.webhook!.call(mockContext, {} as any);
+      112 |     
+
+      at Object.<anonymous> (__tests__/unit/coverage/rocketScientist.test.ts:109:27)
+
+FAIL unit __tests__/unit/coverage/injecao100.test.ts
+  ● 💉 INJEÇÃO 100.00% › deve forçar execução das 3 linhas através de manipulação de EVENT_CONFIG
+
+    TypeError: Cannot set properties of undefined (setting 'EVENTO_HACK_100')
+
+      17 |     
+      18 |     // HACK: Adicionar evento que tem smartIndex undefined
+    > 19 |     module.EVENT_CONFIG['EVENTO_HACK_100'] = undefined as any;
+         |                                           ^
+      20 |     
+      21 |     // Importar classe após modificação
+      22 |     const { HotmartTrigger } = module;
+
+      at Object.<anonymous> (__tests__/unit/coverage/injecao100.test.ts:19:43)
+
+FAIL unit __tests__/unit/coverage/aiDocumentationComplete.test.ts
+  ● aiDocumentation.ts - 100% Coverage › searchOperations - Todas as branches › deve cobrir busca por summary (linha 748)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "summary"
+    Received string:    "operation"
+
+      22 |       expect(results.length).toBeGreaterThan(0);
+      23 |       const subscriptionResult = results.find(r => r.operation.includes('subscription'));
+    > 24 |       expect(subscriptionResult?.matchReason).toContain('summary');
+         |                                               ^
+      25 |     });
+      26 |     
+      27 |     it('deve cobrir busca por examples (linha 754-758)', () => {
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:24:47)
+
+  ● aiDocumentation.ts - 100% Coverage › searchOperations - Todas as branches › deve cobrir busca por useCases (linha 770-775)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      47 |       expect(results).toBeDefined();
+      48 |       if (results.length > 0) {
+    > 49 |         expect(results.some(r => r.matchReason.includes('useCases'))).toBeTruthy();
+         |                                                                       ^
+      50 |       }
+      51 |     });
+      52 |     
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:49:71)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir operação advanced (linha 587)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      282 |       
+      283 |       const result = generateAIContextualHelp('test.advanced', {});
+    > 284 |       expect(result.suggestions.some((s: string) => s.includes('avançada'))).toBeTruthy();
+          |                                                                              ^
+      285 |       
+      286 |       // Limpar
+      287 |       delete (aiOperationDocs as any)['test.advanced'];
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:284:78)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir tags crítico (linha 592)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      297 |       
+      298 |       const result = generateAIContextualHelp('test.critical', {});
+    > 299 |       expect(result.suggestions.some((s: string) => s.includes('crítica'))).toBeTruthy();
+          |                                                                             ^
+      300 |       
+      301 |       // Limpar
+      302 |       delete (aiOperationDocs as any)['test.critical'];
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:299:77)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir tags irreversível (linha 596)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      312 |       
+      313 |       const result = generateAIContextualHelp('test.irreversible', {});
+    > 314 |       expect(result.suggestions.some((s: string) => s.includes('irreversível'))).toBeTruthy();
+          |                                                                                  ^
+      315 |       
+      316 |       // Limpar
+      317 |       delete (aiOperationDocs as any)['test.irreversible'];
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:314:82)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir operação getAll sem returnAll (linha 600)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      320 |     it('deve cobrir operação getAll sem returnAll (linha 600)', () => {
+      321 |       const result = generateAIContextualHelp('product.getAll', {});
+    > 322 |       expect(result.suggestions.some((s: string) => s.includes('returnAll'))).toBeTruthy();
+          |                                                                               ^
+      323 |     });
+      324 |     
+      325 |     it('deve cobrir operação cancel/delete (linha 604)', () => {
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:322:79)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir operação cancel/delete (linha 604)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      325 |     it('deve cobrir operação cancel/delete (linha 604)', () => {
+      326 |       const result = generateAIContextualHelp('subscription.cancel', {});
+    > 327 |       expect(result.suggestions.some((s: string) => s.includes('destrutiva'))).toBeTruthy();
+          |                                                                                ^
+      328 |     });
+      329 |     
+      330 |     it('deve cobrir fallback quando não há sugestões específicas (linha 608)', () => {
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:327:80)
+
+FAIL unit __tests__/unit/coverage/100PercentCoverage.test.ts
+  ● 100% Coverage Tests - COBERTURA TOTAL › HotmartTrigger.node.ts - Linhas 1357, 1509, 1517 › deve cobrir linha 1357: return { noWebhookResponse: true } - smart mode
+
+    TypeError: this.getWorkflowStaticData is not a function
+
+      1194 |       const bodyData = this.getBodyData();
+      1195 |       const headerData = this.getHeaderData();
+    > 1196 |       const webhookData = this.getWorkflowStaticData('node');
+           |                                ^
+      1197 |       const res = this.getResponseObject();
+      1198 |       const triggerMode = this.getNodeParameter('triggerMode', 'standard') as string;
+      1199 |       const nodeName = triggerMode === 'standard' ? 'HotmartTrigger' : 'HotmartSmartTrigger';
+
+      at initializeWebhookContext (nodes/Hotmart/HotmartTrigger.node.ts:1196:32)
+      at Object.webhook (nodes/Hotmart/HotmartTrigger.node.ts:1204:79)
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:42:42)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › HotmartTrigger.node.ts - Linhas 1357, 1509, 1517 › deve cobrir linha 1509: return { success: false } - super smart mode
+
+    TypeError: this.getWorkflowStaticData is not a function
+
+      1194 |       const bodyData = this.getBodyData();
+      1195 |       const headerData = this.getHeaderData();
+    > 1196 |       const webhookData = this.getWorkflowStaticData('node');
+           |                                ^
+      1197 |       const res = this.getResponseObject();
+      1198 |       const triggerMode = this.getNodeParameter('triggerMode', 'standard') as string;
+      1199 |       const nodeName = triggerMode === 'standard' ? 'HotmartTrigger' : 'HotmartSmartTrigger';
+
+      at initializeWebhookContext (nodes/Hotmart/HotmartTrigger.node.ts:1196:32)
+      at Object.webhook (nodes/Hotmart/HotmartTrigger.node.ts:1204:79)
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:68:42)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › HotmartTrigger.node.ts - Linhas 1357, 1509, 1517 › deve cobrir linha 1517: return { noWebhookResponse: true } - super smart error
+
+    TypeError: this.getWorkflowStaticData is not a function
+
+      1194 |       const bodyData = this.getBodyData();
+      1195 |       const headerData = this.getHeaderData();
+    > 1196 |       const webhookData = this.getWorkflowStaticData('node');
+           |                                ^
+      1197 |       const res = this.getResponseObject();
+      1198 |       const triggerMode = this.getNodeParameter('triggerMode', 'standard') as string;
+      1199 |       const nodeName = triggerMode === 'standard' ? 'HotmartTrigger' : 'HotmartSmartTrigger';
+
+      at initializeWebhookContext (nodes/Hotmart/HotmartTrigger.node.ts:1196:32)
+      at Object.webhook (nodes/Hotmart/HotmartTrigger.node.ts:1204:79)
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:98:42)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › aiDocumentation.ts - Funções não testadas › deve cobrir validateOperation para operação válida com todas as condições
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "Summary muito curto ou ausente"
+    Received array: []
+
+      168 |       const validation = validateOperation('test.operation');
+      169 |       
+    > 170 |       expect(validation.errors).toContain('Summary muito curto ou ausente');
+          |                                 ^
+      171 |       expect(validation.warnings).toContain('Poucos exemplos disponíveis (recomendado: 3+)');
+      172 |       expect(validation.warnings).toContain('Nível de complexidade não definido');
+      173 |       expect(validation.warnings).toContain('Tags não definidas - dificulta a busca');
+
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:170:33)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › aiDocumentation.ts - Funções não testadas › deve cobrir generateAIContextualHelp com context complexo
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "string"
+    Received: "object"
+
+      189 |       const help = generateAIContextualHelp('subscription.getAll', context);
+      190 |       expect(help).toBeDefined();
+    > 191 |       expect(typeof help).toBe('string');
+          |                           ^
+      192 |       
+      193 |       // Testar com operação que inclui 'getAll' sem returnAll
+      194 |       const helpGetAll = generateAIContextualHelp('product.getAll', {});
+
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:191:27)
+
+PASS integration __tests__/integration/helpers/datePeriodsValidation.test.ts
+PASS integration __tests__/integration/oauth.test.ts
+PASS unit __tests__/unit/actions/sales/getParticipantesVendas.test.ts
+PASS unit __tests__/unit/actions/ai-metadata-validation.test.ts
+FAIL unit __tests__/unit/actions/subscription/getAll.quickPeriod.test.ts
+  ● Subscription - GetAll - Quick Period Selector › Quick Period functionality › should calculate dates for last 30 days
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      {"continueOnFail": [Function mockConstructor], "getCredentials": [Function mockConstructor], "getNode": [Function mockConstructor], "getNodeParameter": [Function mockConstructor], "helpers": {"constructExecutionMetaData": [Function mockConstructor], "request": [Function mockConstructor], "requestOAuth2": [Function mockConstructor], "returnJsonArray": [Function mockConstructor]}, "logger": {"debug": [Function mockConstructor], "error": [Function mockConstructor], "info": [Function mockConstructor], "warn": [Function mockConstructor]}},
+      "GET",
+      "/payments/api/v1/subscriptions",
+      {},
+    - ObjectContaining {"accession_date": Any<Number>, "end_accession_date": Any<Number>, "max_results": 10},
+    + {"max_results": 10},
+
+    Number of calls: 1
+
+      53 |
+      54 |       // Verificar que a API foi chamada com as datas calculadas
+    > 55 |       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+         |                                     ^
+      56 |         expect.anything(), // this context
+      57 |         'GET',
+      58 |         '/payments/api/v1/subscriptions',
+
+      at Object.<anonymous> (__tests__/unit/actions/subscription/getAll.quickPeriod.test.ts:55:37)
+
+PASS unit __tests__/unit/actions/negotiate/generateNegotiation.contract.test.ts
+PASS unit __tests__/unit/helpers/pagination.test.ts
+PASS unit __tests__/unit/actions/subscription/cancel.test.ts
+PASS unit __tests__/unit/actions/product/getAll.test.ts
+PASS unit __tests__/unit/helpers/loadOptionsCache.test.ts
+PASS unit __tests__/unit/actions/sales/getParticipantesVendas.contract.test.ts
+PASS unit __tests__/unit/actions/sales/getComissoesVendas.test.ts
+PASS unit __tests__/unit/actions/sales/getResumoVendas.test.ts
+PASS unit __tests__/unit/actions/subscription/getSummary.contract.test.ts
+PASS unit __tests__/unit/actions/subscription/getSummary.test.ts
+PASS unit __tests__/unit/nodes/HotmartV1.node.test.ts
+PASS unit __tests__/unit/actions/sales/solicitarReembolso.test.ts
+PASS unit __tests__/unit/actions/coupon/get.contract.test.ts
+PASS unit __tests__/unit/actions/sales/getResumoVendas.contract.test.ts
+PASS unit __tests__/unit/actions/subscription/cancel.contract.test.ts
+PASS unit __tests__/unit/actions/sales/getDetalhamentoPrecos.test.ts
+PASS unit __tests__/unit/actions/sales/getDetalhamentoPrecos.contract.test.ts
+PASS unit __tests__/unit/actions/sales/getHistoricoVendas.test.ts
+PASS unit __tests__/unit/actions/coverage-100-branches.test.ts
+PASS unit __tests__/unit/actions/sales/getHistoricoVendas.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/getTransactions.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/getTransactions.test.ts
+PASS unit __tests__/unit/actions/club/getAll.contract.test.ts
+PASS unit __tests__/unit/transport/requestTyped.test.ts
+PASS unit __tests__/unit/actions/subscription/cancelList.test.ts
+PASS unit __tests__/unit/actions/router.test.ts
+PASS unit __tests__/unit/actions/sales/getResumoVendas.structure.test.ts
+PASS unit __tests__/unit/actions/tickets/getInfo.test.ts
+PASS unit __tests__/unit/actions/subscription/getSummary.structure.test.ts
+PASS unit __tests__/unit/actions/club/getProgress.test.ts
+PASS unit __tests__/unit/actions/sales/getHistoricoVendas.contract.test.ts
+PASS unit __tests__/unit/nodes/Hotmart.node.test.ts
+PASS unit __tests__/unit/actions/club/getModules.structure.test.ts
+PASS unit __tests__/unit/actions/sales/getDetalhamentoPrecos.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/getAll.contract.test.ts
+PASS unit __tests__/unit/actions/subscription/changeBillingDate.contract.test.ts
+PASS unit __tests__/unit/actions/subscription/reactivate.test.ts
+PASS unit __tests__/unit/actions/tickets/getAll.test.ts
+PASS unit __tests__/unit/actions/subscription/getAll.test.ts
+PASS unit __tests__/unit/actions/coupon/delete.contract.test.ts
+PASS unit __tests__/unit/actions/club/getPages.structure.test.ts
+PASS unit __tests__/unit/actions/club/getPages.test.ts
+PASS unit __tests__/unit/actions/product/getAll.structure.test.ts
+PASS unit __tests__/unit/actions/club/getAll.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/reactivateList.structure.test.ts
+PASS unit __tests__/unit/actions/coupon/create.test.ts
+PASS unit __tests__/unit/actions/product/getAll.contract.test.ts
+PASS unit __tests__/unit/actions/subscription/reactivate.contract.test.ts
+PASS unit __tests__/unit/actions/subscription/getAll.structure.test.ts
+PASS unit __tests__/unit/actions/sales/getComissoesVendas.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/getPurchases.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/cancelList.structure.test.ts
+PASS unit __tests__/unit/actions/negotiate/generateNegotiation.test.ts
+PASS unit __tests__/unit/actions/subscription/cancelList.contract.test.ts
+PASS unit __tests__/unit/actions/tickets/getAll.structure.test.ts
+PASS unit __tests__/unit/actions/sales/getParticipantesVendas.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/cancel.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/getPurchases.contract.test.ts
+PASS unit __tests__/unit/actions/negotiate/generateNegotiation.structure.test.ts
+PASS unit __tests__/unit/actions/club/getAll.test.ts
+PASS unit __tests__/unit/actions/subscription/reactivateList.test.ts
+PASS unit __tests__/unit/transport/request.test.ts
+PASS unit __tests__/unit/actions/club/getPages.contract.test.ts
+PASS unit __tests__/unit/actions/coupon/get.structure.test.ts
+PASS unit __tests__/unit/actions/tickets/getInfo.contract.test.ts
+PASS unit __tests__/unit/actions/subscription/getTransactions.contract.test.ts
+PASS unit __tests__/unit/actions/coupon/create.structure.test.ts
+PASS unit __tests__/unit/actions/sales/solicitarReembolso.structure.test.ts
+PASS unit __tests__/unit/actions/club/getModules.test.ts
+PASS unit __tests__/unit/actions/club/getModules.contract.test.ts
+PASS unit __tests__/unit/actions/club/getProgress.structure.test.ts
+PASS unit __tests__/unit/actions/sales/solicitarReembolso.contract.test.ts
+PASS unit __tests__/unit/actions/sales/getComissoesVendas.contract.test.ts
+PASS unit __tests__/unit/actions/coupon/delete.test.ts
+PASS unit __tests__/unit/actions/subscription/changeBillingDate.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/reactivate.structure.test.ts
+PASS unit __tests__/unit/actions/coupon/delete.structure.test.ts
+PASS unit __tests__/unit/docs/aiDocumentation.simplified.test.ts
+PASS unit __tests__/unit/actions/coupon/create.contract.test.ts
+PASS unit __tests__/unit/actions/tickets/getAll.contract.test.ts
+PASS unit __tests__/unit/actions/tickets/getInfo.structure.test.ts
+PASS unit __tests__/unit/actions/subscription/changeBillingDate.test.ts
+PASS unit __tests__/unit/actions/club/getProgress.contract.test.ts
+PASS unit __tests__/unit/methods/loadOptionsEnhanced.test.ts
+PASS unit __tests__/unit/helpers/aiValidation.test.ts
+PASS unit __tests__/unit/nodes/HotmartTrigger.node.test.ts
+PASS unit __tests__/unit/nodes/HotmartTrigger.routing-simple.test.ts
+PASS unit __tests__/unit/helpers/outputFormatter.test.ts
+PASS unit __tests__/unit/coverage/absoluteFinal100.test.ts
+PASS unit __tests__/unit/actions/coupon/get.test.ts
+PASS unit __tests__/unit/coverage/nuclearOption.test.ts
+PASS unit __tests__/unit/helpers/queryBuilder.test.ts
+PASS unit __tests__/unit/coverage/finalPush100.test.ts
+PASS unit __tests__/unit/coverage/simpleFinalCoverage.test.ts
+PASS unit __tests__/unit/docs/aiDocumentation.test.ts
+PASS unit __tests__/unit/actions/subscription/reactivateList.contract.test.ts
+PASS unit __tests__/unit/nodes/HotmartTrigger.configureOutputNames.test.ts
+PASS unit __tests__/unit/coverage/cem100final.test.ts
+PASS unit __tests__/unit/actions/subscription/getPurchases.test.ts
+PASS unit __tests__/unit/helpers/dateUtils.seasonal.test.ts
+PASS unit __tests__/unit/nodes/field-validation.test.ts
+PASS unit __tests__/unit/nodes/HotmartTrigger.routing.test.ts
+PASS unit __tests__/unit/docs/packageValidation.test.ts
+PASS unit __tests__/unit/nodes/HotmartTrigger.comprehensive.test.ts
+PASS unit __tests__/unit/coverage/forcarCem.test.ts
+PASS unit __tests__/unit/coverage/cem100.test.ts
+PASS unit __tests__/unit/coverage/specificLinesCoverage.test.ts
+PASS unit __tests__/unit/coverage/finalHotmartTriggerTest.test.ts
+PASS unit __tests__/unit/coverage/aiDocumentation100.test.ts
+PASS unit __tests__/unit/actions/customApiCall.test.ts
+PASS unit __tests__/unit/docs/aiDocumentation.coverage-100.test.ts
+PASS unit __tests__/unit/helpers/dateUtils.test.ts
+PASS unit __tests__/unit/helpers/dateUtils.problematic.test.ts
+PASS unit __tests__/unit/coverage/ultimateForçaBruta.test.ts
+PASS unit __tests__/unit/credentials/HotmartOAuth2Api.test.ts
+PASS unit __tests__/unit/methods/loadOptions.test.ts
+PASS unit __tests__/unit/coverage/solucaoFinal100.test.ts
+PASS unit __tests__/unit/constants/errors.test.ts
+PASS unit __tests__/unit/coverage/ultimateTest.test.ts
+PASS unit __tests__/unit/actions/subscription/exemplo-real.test.ts
+FAIL complete-suite __tests__/complete-suite/subscription-getTransactions.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getTransactions.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getTransactions.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/sales-solicitarReembolso.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-solicitarReembolso.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-solicitarReembolso.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-getSummary.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getSummary.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getSummary.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/sales-getResumoVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getResumoVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getResumoVendas.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/tickets-getInfo.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/tickets-getInfo.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/tickets-getInfo.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/tickets-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/tickets-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/tickets-getAll.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-reactivate.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-reactivate.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-reactivate.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getAll.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/negotiate-generateNegotiation.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/negotiate-generateNegotiation.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/negotiate-generateNegotiation.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-cancelList.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-cancelList.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-cancelList.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-reactivateList.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-reactivateList.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-reactivateList.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/club-getProgress.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getProgress.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getProgress.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/sales-getComissoesVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getComissoesVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getComissoesVendas.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/sales-getParticipantesVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getParticipantesVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getParticipantesVendas.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-cancel.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-cancel.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-cancel.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/club-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getAll.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/sales-getHistoricoVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getHistoricoVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getHistoricoVendas.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/product-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/product-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/product-getAll.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/club-getPages.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getPages.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getPages.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/coupon-create.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/coupon-create.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/coupon-create.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/club-getModules.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getModules.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getModules.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/sales-getDetalhamentoPrecos.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getDetalhamentoPrecos.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getDetalhamentoPrecos.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/coupon-get.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/coupon-get.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/coupon-get.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-getPurchases.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getPurchases.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getPurchases.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/coupon-delete.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/coupon-delete.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/coupon-delete.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/customApiCall-customApiCall.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/customApiCall-customApiCall.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/customApiCall-customApiCall.test.ts:5:6)
+
+FAIL complete-suite __tests__/complete-suite/subscription-changeBillingDate.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-changeBillingDate.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-changeBillingDate.test.ts:5:6)
+
+/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55
+        this.logger.error('Erro ao buscar produtos Hotmart', { error });
+                    ^
+
+TypeError: Cannot read properties of undefined (reading 'error')
+    at Object.getProducts (/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55:21)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:268:55
+    at Array.forEach (<anonymous>)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:265:46
+    at Runtime.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1082:7)
+    at Object.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1992:12)
+    at Object.<anonymous> (/Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:253:18)
+    at Promise.then.completed (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at _runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/testWorker.js:106:12)
+
+Node.js v22.8.0
+/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55
+        this.logger.error('Erro ao buscar produtos Hotmart', { error });
+                    ^
+
+TypeError: Cannot read properties of undefined (reading 'error')
+    at Object.getProducts (/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55:21)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:268:55
+    at Array.forEach (<anonymous>)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:265:46
+    at Runtime.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1082:7)
+    at Object.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1992:12)
+    at Object.<anonymous> (/Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:253:18)
+    at Promise.then.completed (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at _runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/testWorker.js:106:12)
+
+Node.js v22.8.0
+/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55
+        this.logger.error('Erro ao buscar produtos Hotmart', { error });
+                    ^
+
+TypeError: Cannot read properties of undefined (reading 'error')
+    at Object.getProducts (/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55:21)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:268:55
+    at Array.forEach (<anonymous>)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:265:46
+    at Runtime.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1082:7)
+    at Object.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1992:12)
+    at Object.<anonymous> (/Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:253:18)
+    at Promise.then.completed (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at _runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/testWorker.js:106:12)
+
+Node.js v22.8.0
+/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55
+        this.logger.error('Erro ao buscar produtos Hotmart', { error });
+                    ^
+
+TypeError: Cannot read properties of undefined (reading 'error')
+    at Object.getProducts (/Users/thaleslaray/code/projetos/n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions.ts:55:21)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:268:55
+    at Array.forEach (<anonymous>)
+    at /Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:265:46
+    at Runtime.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1082:7)
+    at Object.isolateModules (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runtime@29.7.0/node_modules/jest-runtime/build/index.js:1992:12)
+    at Object.<anonymous> (/Users/thaleslaray/code/projetos/n8n-hotmart/__tests__/unit/coverage/force-100-final.test.ts:253:18)
+    at Promise.then.completed (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:298:28)
+    at new Promise (<anonymous>)
+    at callAsyncCircusFn (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/utils.js:231:10)
+    at _callCircusTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:316:40)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at _runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:252:3)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:126:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at _runTestsForDescribeBlock (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:121:9)
+    at run (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/run.js:71:3)
+    at runAndTransformResultsToJestFormat (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)
+    at jestAdapter (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-circus@29.7.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:79:19)
+    at runTestInternal (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/Users/thaleslaray/code/projetos/n8n-hotmart/node_modules/.pnpm/jest-runner@29.7.0/node_modules/jest-runner/build/testWorker.js:106:12)
+
+Node.js v22.8.0
+FAIL unit __tests__/unit/coverage/force-100-final.test.ts
+  ● Test suite failed to run
+
+    Jest worker encountered 4 child process exceptions, exceeding retry limit
+
+      at ChildProcessWorker.initialize (node_modules/.pnpm/jest-worker@29.7.0/node_modules/jest-worker/build/workers/ChildProcessWorker.js:181:21)
+
+Summary of all failing tests
+FAIL __tests__/unit/coverage/rocketScientist.test.ts
+  ● �� ROCKET SCIENTIST MODE - 100.00% COVERAGE › HACK linha 1357: Injetar evento FAKE no smart mode
+
+    Property `getEventConfig` does not exist in the provided object
+
+      49 |     
+      50 |     // Mock temporário
+    > 51 |     jest.spyOn(originalModule, 'getEventConfig').mockImplementation((eventName: string) => {
+         |          ^
+      52 |       if (eventName === 'PURCHASE_APPROVED') {
+      53 |         return {
+      54 |           displayName: 'Hack Event',
+
+      at ModuleMocker.spyOn (node_modules/.pnpm/jest-mock@29.7.0/node_modules/jest-mock/build/index.js:731:13)
+      at Object.<anonymous> (__tests__/unit/coverage/rocketScientist.test.ts:51:10)
+
+  ● �� ROCKET SCIENTIST MODE - 100.00% COVERAGE › HACK linha 1509: Forçar routeOtherEvents retornar -1
+
+    TypeError: Cannot convert undefined or null to object
+
+      107 |     
+      108 |     // Remover temporariamente o CLUB_MODULE_COMPLETED do índice
+    > 109 |     delete originalModule.SUPER_SMART_INDICES.CLUB_MODULE_COMPLETED;
+          |                           ^
+      110 |     
+      111 |     const result = await node.webhook!.call(mockContext, {} as any);
+      112 |     
+
+      at Object.<anonymous> (__tests__/unit/coverage/rocketScientist.test.ts:109:27)
+
+FAIL __tests__/unit/coverage/injecao100.test.ts
+  ● �� INJEÇÃO 100.00% › deve forçar execução das 3 linhas através de manipulação de EVENT_CONFIG
+
+    TypeError: Cannot set properties of undefined (setting 'EVENTO_HACK_100')
+
+      17 |     
+      18 |     // HACK: Adicionar evento que tem smartIndex undefined
+    > 19 |     module.EVENT_CONFIG['EVENTO_HACK_100'] = undefined as any;
+         |                                           ^
+      20 |     
+      21 |     // Importar classe após modificação
+      22 |     const { HotmartTrigger } = module;
+
+      at Object.<anonymous> (__tests__/unit/coverage/injecao100.test.ts:19:43)
+
+FAIL __tests__/unit/coverage/aiDocumentationComplete.test.ts
+  ● aiDocumentation.ts - 100% Coverage › searchOperations - Todas as branches › deve cobrir busca por summary (linha 748)
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "summary"
+    Received string:    "operation"
+
+      22 |       expect(results.length).toBeGreaterThan(0);
+      23 |       const subscriptionResult = results.find(r => r.operation.includes('subscription'));
+    > 24 |       expect(subscriptionResult?.matchReason).toContain('summary');
+         |                                               ^
+      25 |     });
+      26 |     
+      27 |     it('deve cobrir busca por examples (linha 754-758)', () => {
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:24:47)
+
+  ● aiDocumentation.ts - 100% Coverage › searchOperations - Todas as branches › deve cobrir busca por useCases (linha 770-775)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      47 |       expect(results).toBeDefined();
+      48 |       if (results.length > 0) {
+    > 49 |         expect(results.some(r => r.matchReason.includes('useCases'))).toBeTruthy();
+         |                                                                       ^
+      50 |       }
+      51 |     });
+      52 |     
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:49:71)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir operação advanced (linha 587)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      282 |       
+      283 |       const result = generateAIContextualHelp('test.advanced', {});
+    > 284 |       expect(result.suggestions.some((s: string) => s.includes('avançada'))).toBeTruthy();
+          |                                                                              ^
+      285 |       
+      286 |       // Limpar
+      287 |       delete (aiOperationDocs as any)['test.advanced'];
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:284:78)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir tags crítico (linha 592)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      297 |       
+      298 |       const result = generateAIContextualHelp('test.critical', {});
+    > 299 |       expect(result.suggestions.some((s: string) => s.includes('crítica'))).toBeTruthy();
+          |                                                                             ^
+      300 |       
+      301 |       // Limpar
+      302 |       delete (aiOperationDocs as any)['test.critical'];
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:299:77)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir tags irreversível (linha 596)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      312 |       
+      313 |       const result = generateAIContextualHelp('test.irreversible', {});
+    > 314 |       expect(result.suggestions.some((s: string) => s.includes('irreversível'))).toBeTruthy();
+          |                                                                                  ^
+      315 |       
+      316 |       // Limpar
+      317 |       delete (aiOperationDocs as any)['test.irreversible'];
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:314:82)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir operação getAll sem returnAll (linha 600)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      320 |     it('deve cobrir operação getAll sem returnAll (linha 600)', () => {
+      321 |       const result = generateAIContextualHelp('product.getAll', {});
+    > 322 |       expect(result.suggestions.some((s: string) => s.includes('returnAll'))).toBeTruthy();
+          |                                                                               ^
+      323 |     });
+      324 |     
+      325 |     it('deve cobrir operação cancel/delete (linha 604)', () => {
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:322:79)
+
+  ● aiDocumentation.ts - 100% Coverage › generateAIContextualHelp - Todas as branches › deve cobrir operação cancel/delete (linha 604)
+
+    expect(received).toBeTruthy()
+
+    Received: false
+
+      325 |     it('deve cobrir operação cancel/delete (linha 604)', () => {
+      326 |       const result = generateAIContextualHelp('subscription.cancel', {});
+    > 327 |       expect(result.suggestions.some((s: string) => s.includes('destrutiva'))).toBeTruthy();
+          |                                                                                ^
+      328 |     });
+      329 |     
+      330 |     it('deve cobrir fallback quando não há sugestões específicas (linha 608)', () => {
+
+      at Object.<anonymous> (__tests__/unit/coverage/aiDocumentationComplete.test.ts:327:80)
+
+FAIL __tests__/unit/coverage/100PercentCoverage.test.ts
+  ● 100% Coverage Tests - COBERTURA TOTAL › HotmartTrigger.node.ts - Linhas 1357, 1509, 1517 › deve cobrir linha 1357: return { noWebhookResponse: true } - smart mode
+
+    TypeError: this.getWorkflowStaticData is not a function
+
+      1194 |       const bodyData = this.getBodyData();
+      1195 |       const headerData = this.getHeaderData();
+    > 1196 |       const webhookData = this.getWorkflowStaticData('node');
+           |                                ^
+      1197 |       const res = this.getResponseObject();
+      1198 |       const triggerMode = this.getNodeParameter('triggerMode', 'standard') as string;
+      1199 |       const nodeName = triggerMode === 'standard' ? 'HotmartTrigger' : 'HotmartSmartTrigger';
+
+      at initializeWebhookContext (nodes/Hotmart/HotmartTrigger.node.ts:1196:32)
+      at Object.webhook (nodes/Hotmart/HotmartTrigger.node.ts:1204:79)
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:42:42)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › HotmartTrigger.node.ts - Linhas 1357, 1509, 1517 › deve cobrir linha 1509: return { success: false } - super smart mode
+
+    TypeError: this.getWorkflowStaticData is not a function
+
+      1194 |       const bodyData = this.getBodyData();
+      1195 |       const headerData = this.getHeaderData();
+    > 1196 |       const webhookData = this.getWorkflowStaticData('node');
+           |                                ^
+      1197 |       const res = this.getResponseObject();
+      1198 |       const triggerMode = this.getNodeParameter('triggerMode', 'standard') as string;
+      1199 |       const nodeName = triggerMode === 'standard' ? 'HotmartTrigger' : 'HotmartSmartTrigger';
+
+      at initializeWebhookContext (nodes/Hotmart/HotmartTrigger.node.ts:1196:32)
+      at Object.webhook (nodes/Hotmart/HotmartTrigger.node.ts:1204:79)
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:68:42)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › HotmartTrigger.node.ts - Linhas 1357, 1509, 1517 › deve cobrir linha 1517: return { noWebhookResponse: true } - super smart error
+
+    TypeError: this.getWorkflowStaticData is not a function
+
+      1194 |       const bodyData = this.getBodyData();
+      1195 |       const headerData = this.getHeaderData();
+    > 1196 |       const webhookData = this.getWorkflowStaticData('node');
+           |                                ^
+      1197 |       const res = this.getResponseObject();
+      1198 |       const triggerMode = this.getNodeParameter('triggerMode', 'standard') as string;
+      1199 |       const nodeName = triggerMode === 'standard' ? 'HotmartTrigger' : 'HotmartSmartTrigger';
+
+      at initializeWebhookContext (nodes/Hotmart/HotmartTrigger.node.ts:1196:32)
+      at Object.webhook (nodes/Hotmart/HotmartTrigger.node.ts:1204:79)
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:98:42)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › aiDocumentation.ts - Funções não testadas › deve cobrir validateOperation para operação válida com todas as condições
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected value: "Summary muito curto ou ausente"
+    Received array: []
+
+      168 |       const validation = validateOperation('test.operation');
+      169 |       
+    > 170 |       expect(validation.errors).toContain('Summary muito curto ou ausente');
+          |                                 ^
+      171 |       expect(validation.warnings).toContain('Poucos exemplos disponíveis (recomendado: 3+)');
+      172 |       expect(validation.warnings).toContain('Nível de complexidade não definido');
+      173 |       expect(validation.warnings).toContain('Tags não definidas - dificulta a busca');
+
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:170:33)
+
+  ● 100% Coverage Tests - COBERTURA TOTAL › aiDocumentation.ts - Funções não testadas › deve cobrir generateAIContextualHelp com context complexo
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "string"
+    Received: "object"
+
+      189 |       const help = generateAIContextualHelp('subscription.getAll', context);
+      190 |       expect(help).toBeDefined();
+    > 191 |       expect(typeof help).toBe('string');
+          |                           ^
+      192 |       
+      193 |       // Testar com operação que inclui 'getAll' sem returnAll
+      194 |       const helpGetAll = generateAIContextualHelp('product.getAll', {});
+
+      at Object.<anonymous> (__tests__/unit/coverage/100PercentCoverage.test.ts:191:27)
+
+FAIL __tests__/unit/actions/subscription/getAll.quickPeriod.test.ts
+  ● Subscription - GetAll - Quick Period Selector › Quick Period functionality › should calculate dates for last 30 days
+
+    expect(jest.fn()).toHaveBeenCalledWith(...expected)
+
+    - Expected
+    + Received
+
+      {"continueOnFail": [Function mockConstructor], "getCredentials": [Function mockConstructor], "getNode": [Function mockConstructor], "getNodeParameter": [Function mockConstructor], "helpers": {"constructExecutionMetaData": [Function mockConstructor], "request": [Function mockConstructor], "requestOAuth2": [Function mockConstructor], "returnJsonArray": [Function mockConstructor]}, "logger": {"debug": [Function mockConstructor], "error": [Function mockConstructor], "info": [Function mockConstructor], "warn": [Function mockConstructor]}},
+      "GET",
+      "/payments/api/v1/subscriptions",
+      {},
+    - ObjectContaining {"accession_date": Any<Number>, "end_accession_date": Any<Number>, "max_results": 10},
+    + {"max_results": 10},
+
+    Number of calls: 1
+
+      53 |
+      54 |       // Verificar que a API foi chamada com as datas calculadas
+    > 55 |       expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+         |                                     ^
+      56 |         expect.anything(), // this context
+      57 |         'GET',
+      58 |         '/payments/api/v1/subscriptions',
+
+      at Object.<anonymous> (__tests__/unit/actions/subscription/getAll.quickPeriod.test.ts:55:37)
+
+FAIL __tests__/complete-suite/subscription-getTransactions.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getTransactions.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getTransactions.test.ts:5:6)
+
+FAIL __tests__/complete-suite/sales-solicitarReembolso.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-solicitarReembolso.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-solicitarReembolso.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-getSummary.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getSummary.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getSummary.test.ts:5:6)
+
+FAIL __tests__/complete-suite/sales-getResumoVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getResumoVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getResumoVendas.test.ts:5:6)
+
+FAIL __tests__/complete-suite/tickets-getInfo.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/tickets-getInfo.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/tickets-getInfo.test.ts:5:6)
+
+FAIL __tests__/complete-suite/tickets-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/tickets-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/tickets-getAll.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-reactivate.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-reactivate.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-reactivate.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getAll.test.ts:5:6)
+
+FAIL __tests__/complete-suite/negotiate-generateNegotiation.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/negotiate-generateNegotiation.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/negotiate-generateNegotiation.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-cancelList.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-cancelList.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-cancelList.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-reactivateList.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-reactivateList.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-reactivateList.test.ts:5:6)
+
+FAIL __tests__/complete-suite/club-getProgress.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getProgress.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getProgress.test.ts:5:6)
+
+FAIL __tests__/complete-suite/sales-getComissoesVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getComissoesVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getComissoesVendas.test.ts:5:6)
+
+FAIL __tests__/complete-suite/sales-getParticipantesVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getParticipantesVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getParticipantesVendas.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-cancel.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-cancel.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-cancel.test.ts:5:6)
+
+FAIL __tests__/complete-suite/club-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getAll.test.ts:5:6)
+
+FAIL __tests__/complete-suite/sales-getHistoricoVendas.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getHistoricoVendas.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getHistoricoVendas.test.ts:5:6)
+
+FAIL __tests__/complete-suite/product-getAll.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/product-getAll.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/product-getAll.test.ts:5:6)
+
+FAIL __tests__/complete-suite/club-getPages.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getPages.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getPages.test.ts:5:6)
+
+FAIL __tests__/complete-suite/coupon-create.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/coupon-create.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/coupon-create.test.ts:5:6)
+
+FAIL __tests__/complete-suite/club-getModules.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/club-getModules.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/club-getModules.test.ts:5:6)
+
+FAIL __tests__/complete-suite/sales-getDetalhamentoPrecos.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/sales-getDetalhamentoPrecos.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/sales-getDetalhamentoPrecos.test.ts:5:6)
+
+FAIL __tests__/complete-suite/coupon-get.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/coupon-get.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/coupon-get.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-getPurchases.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-getPurchases.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-getPurchases.test.ts:5:6)
+
+FAIL __tests__/complete-suite/coupon-delete.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/coupon-delete.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/coupon-delete.test.ts:5:6)
+
+FAIL __tests__/complete-suite/customApiCall-customApiCall.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/customApiCall-customApiCall.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/customApiCall-customApiCall.test.ts:5:6)
+
+FAIL __tests__/complete-suite/subscription-changeBillingDate.test.ts
+  ● Test suite failed to run
+
+    Cannot find module '../../../../nodes/Hotmart/v1/transport/request' from '__tests__/complete-suite/subscription-changeBillingDate.test.ts'
+
+      3 |
+      4 | // Mock do módulo antes de importar
+    > 5 | jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+        |      ^
+      6 |   makeRequest: jest.fn()
+      7 | }));
+      8 |
+
+      at Resolver._throwModNotFoundError (node_modules/.pnpm/jest-resolve@29.7.0/node_modules/jest-resolve/build/resolver.js:427:11)
+      at Object.<anonymous> (__tests__/complete-suite/subscription-changeBillingDate.test.ts:5:6)
+
+FAIL __tests__/unit/coverage/force-100-final.test.ts
+  ● Test suite failed to run
+
+    Jest worker encountered 4 child process exceptions, exceeding retry limit
+
+      at ChildProcessWorker.initialize (node_modules/.pnpm/jest-worker@29.7.0/node_modules/jest-worker/build/workers/ChildProcessWorker.js:181:21)
+
+
+Test Suites: 33 failed, 124 passed, 157 total
+Tests:       16 failed, 3 skipped, 1223 passed, 1242 total
+Snapshots:   26 passed, 26 total
+Time:        12.465 s
+Ran all test suites in 3 projects.

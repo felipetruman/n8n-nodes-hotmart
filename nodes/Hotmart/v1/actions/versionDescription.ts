@@ -8,6 +8,7 @@ import * as club from './club/Club.resource';
 import * as tickets from './tickets/Tickets.resource';
 import * as negotiate from './negotiate/Negotiate.resource';
 
+
 /**
  * IMPORTANTE: Prevenção da injeção de "Custom API Call"
  *
@@ -37,7 +38,7 @@ export const versionDescription: INodeTypeDescription = {
   defaultVersion: 1, // Mas a versão padrão é a 1
   subtitle:
     '={{ $parameter["resource"] === "product" ? "Produtos - Listar Produtos" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getAll" ? "Assinaturas - Obter Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getSummary" ? "Assinaturas - Sumário de Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getTransactions" ? "Assinaturas - Transações de Assinatura" : $parameter["resource"] === "subscription" && $parameter["operation"] === "getPurchases" ? "Assinaturas - Compras de Assinantes" : $parameter["resource"] === "subscription" && $parameter["operation"] === "cancel" ? "Assinaturas - Cancelar Assinatura" : $parameter["resource"] === "subscription" && $parameter["operation"] === "cancelList" ? "Assinaturas - Cancelar Lista de Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "reactivate" ? "Assinaturas - Reativar Assinatura" : $parameter["resource"] === "subscription" && $parameter["operation"] === "reactivateList" ? "Assinaturas - Reativar Lista de Assinaturas" : $parameter["resource"] === "subscription" && $parameter["operation"] === "changeBillingDate" ? "Assinaturas - Alterar dia de Cobrança" : $parameter["resource"] === "sales" && $parameter["operation"] === "getHistoricoVendas" ? "Vendas - Histórico de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getComissoesVendas" ? "Vendas - Comissões de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getResumoVendas" ? "Vendas - Sumário de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getParticipantesVendas" ? "Vendas - Participantes de Vendas" : $parameter["resource"] === "sales" && $parameter["operation"] === "getDetalhamentoPrecos" ? "Vendas - Detalhamento de Preços" : $parameter["resource"] === "sales" && $parameter["operation"] === "solicitarReembolso" ? "Vendas - Solicitar Reembolso" : $parameter["resource"] === "coupon" && $parameter["operation"] === "create" ? "Cupons - Criar Cupom" : $parameter["resource"] === "coupon" && $parameter["operation"] === "delete" ? "Cupons - Excluir Cupom" : $parameter["resource"] === "coupon" && $parameter["operation"] === "get" ? "Cupons - Obter Cupom" : $parameter["resource"] === "club" && $parameter["operation"] === "getModules" ? "Club - Obter Módulos" : $parameter["resource"] === "club" && $parameter["operation"] === "getPages" ? "Club - Obter Páginas" : $parameter["resource"] === "club" && $parameter["operation"] === "getAll" ? "Club - Obter Alunos" : $parameter["resource"] === "club" && $parameter["operation"] === "getProgress" ? "Club - Progresso do Aluno" : $parameter["resource"] === "tickets" && $parameter["operation"] === "getAll" ? "Eventos - Lista de Ingressos e Participantes" : $parameter["resource"] === "tickets" && $parameter["operation"] === "getInfo" ? "Eventos - Informações do Evento" : $parameter["resource"] === "negotiate" && $parameter["operation"] === "generateNegotiation" ? "Negociação - Gerar Negociação" : $parameter["name"] }}',
-  description: 'Interagir com a API Hotmart',
+  description: 'Manage subscriptions, sales, products, coupons and more in Hotmart platform',
   defaults: {
     name: 'Hotmart',
   },
@@ -52,26 +53,6 @@ export const versionDescription: INodeTypeDescription = {
     },
   ],
   properties: [
-    {
-      displayName: 'AI Metadata',
-      name: '_aiMetadata',
-      type: 'hidden',
-      default: {
-        version: '1.0',
-        capabilities: [
-          'sales_management',
-          'subscription_management',
-          'product_listing',
-          'coupon_creation',
-          'member_area_access',
-          'event_ticketing',
-          'payment_negotiation'
-        ],
-        aiReady: true,
-        supportedOperations: 26,
-        apiVersion: 'v1'
-      },
-    },
     {
       displayName: 'Resource',
       name: 'resource',
@@ -311,7 +292,7 @@ export const versionDescription: INodeTypeDescription = {
         {
           name: 'Solicitar Reembolso',
           value: 'solicitarReembolso',
-          description: '⚠️ Processa reembolso de uma venda (ação irreversível - requer confirmação)',
+          description: 'Processa reembolso de uma venda (ação irreversível - requer confirmação)',
           action: 'Solicitar Reembolso',
         },
       ],

@@ -31,7 +31,8 @@ describe('DEMONSTRAÇÃO TÉCNICA - Como os testes funcionam', () => {
     (mockThis.getNodeParameter as jest.Mock)
       .mockReturnValueOnce(false)     // returnAll = false
       .mockReturnValueOnce(50)        // maxResults = 50
-      .mockReturnValueOnce('PROD-123') // product_id = 'PROD-123'
+      .mockReturnValueOnce('manual')  // productFilterMode = 'manual'
+      .mockReturnValueOnce('PROD-123') // product_idManual = 'PROD-123'
       .mockReturnValueOnce({})        // filters = {}
       .mockReturnValueOnce(50);       // limit = 50
     console.log('   ✅ Parâmetros configurados\n');
@@ -119,6 +120,7 @@ describe('DEMONSTRAÇÃO TÉCNICA - Como os testes funcionam', () => {
     (mockThis.getNodeParameter as jest.Mock)
       .mockReturnValueOnce(false)
       .mockReturnValueOnce(50)
+      .mockReturnValueOnce('manual')
       .mockReturnValueOnce('PROD-INVALIDO')
       .mockReturnValueOnce({})
       .mockReturnValueOnce(50);

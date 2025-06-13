@@ -1,0 +1,204 @@
+
+> n8n-nodes-hotmart@0.7.0 test:coverage
+> jest --coverage --testPathPattern=__tests__/integration --coverage --coverageReporters=text --verbose --no-cache --maxWorkers=1
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+jest-haste-map: Haste module naming collision: n8n-nodes-hotmart
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/package.json
+    * <rootDir>/dist/package.json
+
+jest-haste-map: Haste module naming collision: test-automation
+  The following files share their name; please adjust your hasteImpl:
+    * <rootDir>/.local/scripts/test-automation/package.json
+    * <rootDir>/.local/scripts/old/package.json
+
+PASS integration __tests__/integration/oauth.test.ts
+  OAuth Integration
+    hotmartApiRequest
+      ✓ should make authenticated request with correct base URL for sandbox (2 ms)
+      ✓ should use production URL when environment is production (1 ms)
+      ✓ should include query parameters
+      ✓ should include body and headers for POST requests
+      ✓ should handle authentication errors (5 ms)
+      ✓ should handle rate limit errors
+      ✓ should handle empty response body
+      ✓ should handle response without body property
+      ✓ should handle DELETE requests without body
+      ✓ should handle PATCH requests with partial data
+      ✓ should handle network errors
+      ✓ should handle timeout errors
+
+PASS integration __tests__/integration/helpers/datePeriodsValidation.test.ts
+  Validação de Períodos de Data na API Hotmart
+    Teste Individual de Períodos
+      ✓ deve validar período: last24Hours (2 ms)
+      ✓ deve validar período: last48Hours
+      ✓ deve validar período: last7Days (1 ms)
+      ✓ deve validar período: last2Weeks
+      ✓ deve validar período: last30Days
+      ✓ deve validar período: last60Days
+      ✓ deve validar período: last90Days
+      ✓ deve validar período: last180Days
+      ✓ deve validar período: last365Days (1 ms)
+      ✓ deve validar período: today
+      ✓ deve validar período: yesterday
+      ✓ deve validar período: thisWeek
+      ✓ deve validar período: lastWeek
+      ✓ deve validar período: currentMonth
+      ✓ deve validar período: lastMonth
+      ✓ deve validar período: currentQuarter
+      ✓ deve validar período: lastQuarter
+      ✓ deve validar período: currentSemester
+      ✓ deve validar período: lastSemester
+      ✓ deve validar período: currentYear
+      ✓ deve validar período: lastYearComplete
+      ✓ deve validar período: lastBlackFriday (1 ms)
+      ✓ deve validar período: cyberMonday
+      ✓ deve validar período: lastChristmas
+      ✓ deve validar período: valentinesDay
+      ✓ deve validar período: mothersDay
+      ✓ deve validar período: fathersDay
+      ✓ deve validar período: easter (1 ms)
+      ✓ deve validar período: carnival
+      ✓ deve validar período: renewalPeriod
+      ✓ deve validar período: renewal30Days
+      ✓ deve validar período: churnRisk
+      ✓ deve validar período: trialPeriod
+      ✓ deve validar período: recentCancellations
+      ✓ deve validar período: newToday
+      ✓ deve validar período: activeSubscriptions (1 ms)
+      ✓ deve validar período: delayedSubscriptions
+      ✓ deve validar período: samePeridLastYear
+      ✓ deve validar período: previousPeriod
+      ✓ deve validar período: allTime
+    Teste Real com API Hotmart
+      ○ skipped deve testar todos os períodos na API de vendas
+      ○ skipped deve testar períodos específicos de assinatura
+    Validação Lógica dos Períodos
+      ✓ deve garantir que datas passadas estão no passado
+      ✓ deve garantir que períodos futuros (renovação) estão no futuro (1 ms)
+      ✓ deve calcular corretamente períodos relativos
+
+---------------------------------------|---------|----------|---------|---------|---------------------------------------------------------------
+File                                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                             
+---------------------------------------|---------|----------|---------|---------|---------------------------------------------------------------
+All files                              |   10.54 |     8.93 |    4.03 |   10.64 |                                                               
+ credentials                           |       0 |      100 |       0 |       0 |                                                               
+  HotmartOAuth2Api.credentials.ts      |       0 |      100 |       0 |       0 | 3-87                                                          
+ nodes/Hotmart                         |       0 |        0 |       0 |       0 |                                                               
+  Hotmart.node.ts                      |       0 |      100 |       0 |       0 | 2-37                                                          
+  HotmartTrigger.node.ts               |       0 |        0 |       0 |       0 | 13-1527                                                       
+ nodes/Hotmart/v1                      |       0 |      100 |       0 |       0 |                                                               
+  HotmartV1.node.ts                    |       0 |      100 |       0 |       0 | 8-94                                                          
+ nodes/Hotmart/v1/actions              |       0 |        0 |       0 |       0 |                                                               
+  common.descriptions.ts               |       0 |      100 |     100 |       0 | 4-229                                                         
+  customApiCall.operation.ts           |       0 |      100 |       0 |       0 | 22-41                                                         
+  router.ts                            |       0 |        0 |       0 |       0 | 2-134                                                         
+  versionDescription.ts                |       0 |      100 |     100 |       0 | 1-36                                                          
+ nodes/Hotmart/v1/actions/club         |       0 |        0 |       0 |       0 |                                                               
+  Club.resource.ts                     |       0 |      100 |     100 |       0 | 1-13                                                          
+  getAll.operation.ts                  |       0 |        0 |       0 |       0 | 2-195                                                         
+  getModules.operation.ts              |       0 |        0 |       0 |       0 | 2-77                                                          
+  getPages.operation.ts                |       0 |        0 |       0 |       0 | 2-164                                                         
+  getProgress.operation.ts             |       0 |        0 |       0 |       0 | 2-83                                                          
+ nodes/Hotmart/v1/actions/coupon       |       0 |        0 |       0 |       0 |                                                               
+  Coupon.resource.ts                   |       0 |      100 |     100 |       0 | 1-11                                                          
+  create.operation.ts                  |       0 |        0 |       0 |       0 | 2-302                                                         
+  delete.operation.ts                  |       0 |        0 |       0 |       0 | 2-204                                                         
+  get.operation.ts                     |       0 |        0 |       0 |       0 | 2-249                                                         
+ nodes/Hotmart/v1/actions/negotiate    |       0 |        0 |       0 |       0 |                                                               
+  Negotiate.resource.ts                |       0 |      100 |     100 |       0 | 4-30                                                          
+  generateNegotiation.operation.ts     |       0 |        0 |       0 |       0 | 2-229                                                         
+ nodes/Hotmart/v1/actions/product      |       0 |        0 |       0 |       0 |                                                               
+  Product.resource.ts                  |       0 |      100 |     100 |       0 | 1-7                                                           
+  getAll.operation.ts                  |       0 |        0 |       0 |       0 | 2-461                                                         
+ nodes/Hotmart/v1/actions/sales        |       0 |        0 |       0 |       0 |                                                               
+  Sales.resource.ts                    |       0 |      100 |     100 |       0 | 3-19                                                          
+  getComissoesVendas.operation.ts      |       0 |        0 |       0 |       0 | 2-659                                                         
+  getDetalhamentoPrecos.operation.ts   |       0 |        0 |       0 |       0 | 2-688                                                         
+  getHistoricoVendas.operation.ts      |       0 |        0 |       0 |       0 | 2-922                                                         
+  getParticipantesVendas.operation.ts  |       0 |        0 |       0 |       0 | 2-749                                                         
+  getResumoVendas.operation.ts         |       0 |        0 |       0 |       0 | 2-638                                                         
+  solicitarReembolso.operation.ts      |       0 |        0 |       0 |       0 | 2-89                                                          
+ nodes/Hotmart/v1/actions/subscription |       0 |        0 |       0 |       0 |                                                               
+  Subscription.resource.ts             |       0 |      100 |     100 |       0 | 4-35                                                          
+  cancel.operation.ts                  |       0 |        0 |       0 |       0 | 2-136                                                         
+  cancelList.operation.ts              |       0 |        0 |       0 |       0 | 2-98                                                          
+  changeBillingDate.operation.ts       |       0 |        0 |       0 |       0 | 2-85                                                          
+  constants.ts                         |       0 |      100 |     100 |       0 | 3-41                                                          
+  getAll.operation.ts                  |       0 |        0 |       0 |       0 | 8-1133                                                        
+  getPurchases.operation.ts            |       0 |        0 |       0 |       0 | 2-69                                                          
+  getSummary.operation.ts              |       0 |        0 |       0 |       0 | 2-494                                                         
+  getTransactions.operation.ts         |       0 |        0 |       0 |       0 | 4-1099                                                        
+  reactivate.operation.ts              |       0 |        0 |       0 |       0 | 2-94                                                          
+  reactivateList.operation.ts          |       0 |        0 |       0 |       0 | 2-94                                                          
+ nodes/Hotmart/v1/actions/tickets      |       0 |        0 |       0 |       0 |                                                               
+  Tickets.resource.ts                  |       0 |      100 |     100 |       0 | 1-25                                                          
+  getAll.operation.ts                  |       0 |        0 |       0 |       0 | 2-551                                                         
+  getInfo.operation.ts                 |       0 |        0 |       0 |       0 | 2-119                                                         
+ nodes/Hotmart/v1/ai/core              |       0 |        0 |       0 |       0 |                                                               
+  AIProvider.ts                        |       0 |        0 |       0 |       0 | 45-88                                                         
+ nodes/Hotmart/v1/constants            |   65.21 |    47.22 |     100 |   65.21 |                                                               
+  errors.ts                            |   65.21 |    47.22 |     100 |   65.21 | 88,96,125,129-131,137-141                                     
+ nodes/Hotmart/v1/docs                 |       0 |        0 |       0 |       0 |                                                               
+  aiDocumentation.ts                   |       0 |        0 |       0 |       0 | 68-950                                                        
+ nodes/Hotmart/v1/helpers              |   33.72 |    19.64 |    7.04 |   33.58 |                                                               
+  aiErrorHandler.ts                    |       0 |        0 |       0 |       0 | 1-247                                                         
+  aiValidation.ts                      |       0 |        0 |       0 |       0 | 31-425                                                        
+  contextDetection.ts                  |       0 |        0 |       0 |       0 | 7-370                                                         
+  dateUtils.ts                         |   79.72 |    63.46 |   83.33 |   80.36 | 31-63,139,146,152-159,261-262,281-282,463,469,498,539,582-624 
+  loadOptionsCache.ts                  |       0 |        0 |       0 |       0 | 25-258                                                        
+  mcpAdapter.ts                        |       0 |        0 |       0 |       0 | 24-113                                                        
+  outputFormatter.ts                   |       0 |        0 |       0 |       0 | 13-26                                                         
+  pagination.ts                        |       0 |        0 |       0 |       0 | 1-225                                                         
+  queryBuilder.ts                      |       0 |        0 |       0 |       0 | 1-102                                                         
+ nodes/Hotmart/v1/methods              |       0 |        0 |       0 |       0 |                                                               
+  loadOptions.ts                       |       0 |        0 |       0 |       0 | 4-248                                                         
+  loadOptionsEnhanced.ts               |       0 |      100 |       0 |       0 | 4-566                                                         
+ nodes/Hotmart/v1/transport            |   79.16 |    67.07 |      50 |   79.16 |                                                               
+  request.ts                           |   86.36 |    68.75 |   66.66 |   86.36 | 67-68,77-78,126-127                                           
+  requestTyped.ts                      |       0 |        0 |       0 |       0 | 2-16                                                          
+---------------------------------------|---------|----------|---------|---------|---------------------------------------------------------------
+Jest: "global" coverage threshold for statements (40%) not met: 22.75%
+Jest: "global" coverage threshold for branches (25%) not met: 15.77%
+Jest: "global" coverage threshold for lines (40%) not met: 22.85%
+Jest: "global" coverage threshold for functions (35%) not met: 5.08%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for statements (40%) not met: 0%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for branches (25%) not met: 0%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for lines (40%) not met: 0%
+Jest: "./nodes/Hotmart/v1/actions/" coverage threshold for functions (35%) not met: 0%
+Test Suites: 2 passed, 2 total
+Tests:       2 skipped, 55 passed, 57 total
+Snapshots:   0 total
+Time:        2.586 s
+Ran all test suites matching /__tests__\/integration/i.

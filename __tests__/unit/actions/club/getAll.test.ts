@@ -37,7 +37,7 @@ describe('Club - Get All Operation', () => {
     it('should fetch club students', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club_123') // subdomain
+        .mockReturnValueOnce('club-123') // subdomain
         .mockReturnValueOnce({}) // filters
         .mockReturnValueOnce(10); // limit
 
@@ -59,7 +59,7 @@ describe('Club - Get All Operation', () => {
         '/club/api/v1/users',
         {},
         { 
-          subdomain: 'club_123',
+          subdomain: 'club-123',
           max_results: 10
         }
       );
@@ -73,7 +73,7 @@ describe('Club - Get All Operation', () => {
     it('should handle errors with continueOnFail=true', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club_123') // subdomain
+        .mockReturnValueOnce('club-123') // subdomain
         .mockReturnValueOnce({}) // filters
         .mockReturnValueOnce(10); // limit
       mockThis.continueOnFail = jest.fn().mockReturnValue(true);
@@ -94,7 +94,7 @@ describe('Club - Get All Operation', () => {
     it('should throw error with continueOnFail=false', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club_123') // subdomain
+        .mockReturnValueOnce('club-123') // subdomain
         .mockReturnValueOnce({}) // filters
         .mockReturnValueOnce(10); // limit
       mockThis.continueOnFail = jest.fn().mockReturnValue(false);
@@ -108,7 +108,7 @@ describe('Club - Get All Operation', () => {
     it('should handle empty response', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club_123') // subdomain
+        .mockReturnValueOnce('club-123') // subdomain
         .mockReturnValueOnce({}) // filters
         .mockReturnValueOnce(10); // limit
 
@@ -122,7 +122,7 @@ describe('Club - Get All Operation', () => {
     it('should handle returnAll with pagination', async () => {
       mockThis.getNodeParameter = jest.fn().mockImplementation((param: string) => {
         if (param === 'returnAll') return true;
-        if (param === 'subdomain') return 'club_123';
+        if (param === 'subdomain') return 'club-123';
         if (param === 'filters') return {};
         return undefined;
       });
@@ -161,7 +161,7 @@ describe('Club - Get All Operation', () => {
       expect(firstCall[1]).toBe('GET');
       expect(firstCall[2]).toBe('/club/api/v1/users');
       expect(firstCall[4]).toMatchObject({
-        subdomain: 'club_123',
+        subdomain: 'club-123',
         max_results: 500
       });
       
@@ -176,7 +176,7 @@ describe('Club - Get All Operation', () => {
     it('should handle returnAll without page_info', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce('club_123') // subdomain
+        .mockReturnValueOnce('club-123') // subdomain
         .mockReturnValueOnce({}); // filters
 
       const mockResponse = {
@@ -198,7 +198,7 @@ describe('Club - Get All Operation', () => {
     it('should handle returnAll with no items in response', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce('club_123') // subdomain
+        .mockReturnValueOnce('club-123') // subdomain
         .mockReturnValueOnce({}); // filters
 
       const mockResponse = {
@@ -219,7 +219,7 @@ describe('Club - Get All Operation', () => {
     it('should handle returnAll with filters', async () => {
       mockThis.getNodeParameter = jest.fn().mockImplementation((param: string) => {
         if (param === 'returnAll') return true;
-        if (param === 'subdomain') return 'club_123';
+        if (param === 'subdomain') return 'club-123';
         if (param === 'filters') return {
           email: 'test@example.com'
         };
@@ -241,7 +241,7 @@ describe('Club - Get All Operation', () => {
         '/club/api/v1/users',
         {},
         {
-          subdomain: 'club_123',
+          subdomain: 'club-123',
           max_results: 500,
           email: 'test@example.com'
         }

@@ -23,6 +23,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções',
+      description: 'Configurações adicionais para o cancelamento em lote de assinaturas',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',
@@ -43,22 +44,6 @@ export const description: INodeProperties[] = [
         hint: 'Recomendado manter ativo para manter os clientes informados',
       },
     ],
-  },
-  {
-    displayName: 'Aviso Importante',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    displayOptions: {
-      show: {
-        resource: ['subscription'],
-        operation: ['cancelList'],
-      },
-    },
-    typeOptions: {
-      noticeType: 'danger',
-      noticeContent: '🚨 OPERAÇÃO EM MASSA: Esta ação cancelará MÚLTIPLAS assinaturas de forma IRREVERSÍVEL. Os clientes perderão acesso ao conteúdo ao final do período pago. A resposta incluirá listas de sucesso e falha.',
-    },
   },
 ];
 

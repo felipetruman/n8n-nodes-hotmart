@@ -3,19 +3,6 @@ import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
   {
-    displayName: 'Notice',
-    name: 'notice',
-    type: 'notice',
-    default: '',
-    description: 'Esta operação lista todos os módulos disponíveis em sua Área de Membros. Módulos são as seções principais que organizam o conteúdo do seu curso.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getModules'],
-      },
-    },
-  },
-  {
     displayName: 'Subdomínio',
     name: 'subdomain',
     type: 'string',
@@ -45,19 +32,6 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  {
-    displayName: 'Info',
-    name: 'info',
-    type: 'notice',
-    default: '',
-    description: 'Retorna informações dos módulos incluindo: ID do módulo, nome, descrição, ordem de exibição, quantidade de páginas e se é um módulo extra.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getModules'],
-      },
-    },
-  },
 ];
 
 export const execute = async function (
@@ -74,7 +48,13 @@ export const execute = async function (
       const subdomain = this.getNodeParameter('subdomain', i) as string;
       const isExtra = this.getNodeParameter('is_extra', i, false) as boolean;
 
+      // Validação obrigatória do subdomain
+      if (!subdomain || subdomain.trim() === '') {
+        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+      }
+
       const qs: { subdomain: string; is_extra?: boolean } = { subdomain };
+      
       if (isExtra) qs.is_extra = true;
 
       const response = await hotmartApiRequest.call(this, 'GET', '/club/api/v1/modules', {}, qs);

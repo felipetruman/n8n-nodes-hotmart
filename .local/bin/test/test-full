@@ -259,7 +259,7 @@ $([ "$UNIT_TESTS_PASSED" = true ] && [ "$WEBHOOK_TESTS_PASSED" = true ] && [ "$C
 EOF
 
 echo ""
-echo -e "${GREEN}✅ Relatório 100% detalhado salvo em: test-report-full.md${NC}"
+echo -e "${GREEN}✅ Relatório 100% detalhado salvo em: docs/reports/test-report-full.md${NC}"
 
 # Exibir relatório no terminal
 echo ""
@@ -267,7 +267,7 @@ echo -e "${BLUE}📋 RELATÓRIO RESUMIDO NO TERMINAL:${NC}"
 echo "=============================================================="
 
 # Ler o relatório e mostrar no terminal com cores
-if [ -f "test-report-full.md" ]; then
+if [ -f "docs/reports/test-report-full.md" ]; then
     echo -e "${BLUE}📊 Relatório de Teste - n8n-nodes-hotmart${NC}"
     echo -e "${YELLOW}Data: $TIMESTAMP_BR${NC}"
     echo -e "${YELLOW}Versão: $VERSION${NC}"
@@ -401,7 +401,7 @@ if [ -f "test-report-full.md" ]; then
     echo ""
     
     echo -e "${YELLOW}💡 RELATÓRIO COMPLETO:${NC}"
-    echo -e "${BLUE}   cat test-report-full.md${NC}"
+    echo -e "${BLUE}   cat docs/reports/test-report-full.md${NC}"
     echo -e "${BLUE}   # Contém tabelas detalhadas e análise completa${NC}"
 else
     echo -e "${RED}❌ Relatório não encontrado!${NC}"
@@ -440,15 +440,15 @@ echo ""
 if [[ $OPEN_REPORT =~ ^[Ss]$ ]]; then
     if command -v code &> /dev/null; then
         echo -e "${BLUE}→ Abrindo relatório no VSCode...${NC}"
-        code test-report-full.md
+        code docs/reports/test-report-full.md
         echo -e "${GREEN}✅ Relatório aberto no VSCode${NC}"
     else
         echo -e "${YELLOW}⚠️  VSCode não encontrado. Abra manualmente:${NC}"
-        echo -e "${BLUE}   cat test-report-full.md${NC}"
+        echo -e "${BLUE}   cat docs/reports/test-report-full.md${NC}"
     fi
 else
     echo -e "${BLUE}ℹ️  Para ver o relatório use:${NC}"
-    echo -e "${BLUE}   cat test-report-full.md${NC}"
+    echo -e "${BLUE}   cat docs/reports/test-report-full.md${NC}"
 fi
 
 exit $EXIT_CODE

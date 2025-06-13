@@ -1,0 +1,78 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`product/getAll Structure Tests Field Structure Validation should match field structure snapshot 1`] = `
+[
+  {
+    "hasOptions": undefined,
+    "name": "returnAll",
+    "required": false,
+    "type": "boolean",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "limit",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "maxResults",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "productFilterMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "productId",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "productIdManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "statusMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "status",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "statusManual",
+    "required": false,
+    "type": "string",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "formatMode",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "format",
+    "required": false,
+    "type": "options",
+  },
+  {
+    "hasOptions": undefined,
+    "name": "formatManual",
+    "required": false,
+    "type": "string",
+  },
+]
+`;
