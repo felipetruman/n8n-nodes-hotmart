@@ -401,6 +401,8 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
   // Ajustar o texto de "Automático" baseado no contexto
   if (context === 'sales' && baseOption.options) {
     // Para vendas, usar "Últimos 30 dias" ao invés de "Automático (~30 dias)"
+    // n8n permite estruturas flexíveis em options para suportar diferentes tipos de campos UI
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const last30DaysIndex = baseOption.options!.findIndex((opt: any) => opt.value === 'last30Days');
     if (last30DaysIndex !== -1) {
       baseOption.options[last30DaysIndex] = {
@@ -411,6 +413,8 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
     }
     
     // Ajustar também outras descrições para contexto de vendas
+    // Função auxiliar que modifica objetos de opção com estrutura dinâmica do n8n
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const adjustSalesDescriptions = (opt: any) => {
       if (opt.value === 'last7Days') {
         opt.description = 'Vendas da última semana';
@@ -502,6 +506,8 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
     
     // Inserir antes do período especial
     if (baseOption.options) {
+      // Busca em array de opções com tipos variados (strings, objetos, dividers)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...salesOptions);
@@ -574,6 +580,8 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
     
     // Inserir antes do período especial
     if (baseOption.options) {
+      // Busca em array de opções com tipos variados (strings, objetos, dividers)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...subscriptionOptions);
@@ -624,6 +632,8 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
     
     // Inserir antes do período especial
     if (baseOption.options) {
+      // Busca em array de opções com tipos variados (strings, objetos, dividers)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...transactionOptions);
