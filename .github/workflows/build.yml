@@ -90,7 +90,7 @@ jobs:
       run: pnpm publish --dry-run --no-git-checks
     
     - name: Publish to NPM (release only)
-      if: github.event_name == 'release'
+      if: github.event_name == 'release' && false # Disabled: manual publishing preferred
       env:
         NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       run: pnpm publish --no-git-checks
