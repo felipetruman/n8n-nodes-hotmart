@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.9.1](https://github.com/thaleslaray/n8n-nodes-hotmart/compare/v0.9.0...v0.9.1) (2025-06-14)
+
+
+### 🚀 CI/CD
+
+* bump pnpm/action-setup from 2 to 4 ([a50a888](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/a50a8880c28e51cad072802a10df6993d0edf657))
+
+
+### 🐛 Bug Fixes
+
+* atualizar todos workflows para pnpm/action-setup@v4 ([fea180b](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/fea180b11ca03bbca93c606c1692730e8e92454b)), closes [#29](https://github.com/thaleslaray/n8n-nodes-hotmart/issues/29)
+* corrigir configuração pnpm nos workflows após merge ([2a5e5c1](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/2a5e5c1c419166c85864948dd48d755c15ea0cbf))
+* corrigir conflitos de versão pnpm e codecov nos workflows ([c82bab6](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/c82bab60c7bbd3a83ec98150b58f9edea39e9c5a))
+* corrigir falhas nos workflows GitHub Actions ([3d3d29d](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/3d3d29d2a62b01377ff036f730fd3bb9b22c9729))
+
 ## [0.9.0](https://github.com/thaleslaray/n8n-nodes-hotmart/compare/v0.8.0...v0.9.0) (2025-06-14)
 
 
