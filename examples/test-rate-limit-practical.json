@@ -1,0 +1,127 @@
+{
+  "name": "Teste Prático: Rate Limit Monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "subscription",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 5,
+        "filters": {}
+      },
+      "id": "hotmart-test",
+      "name": "1. Testar Rate Limit",
+      "type": "n8n-nodes-hotmart.hotmart",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// 🔍 VERIFICAR RATE LIMIT\nconst items = $input.all();\n\nfor (const item of items) {\n  console.log('\\n🎯 DADOS DA RESPOSTA:');\n  console.log('Dados normais:', Object.keys(item.json).filter(k => !k.startsWith('_')));\n  \n  // Verificar se tem rate limit\n  if (item.json._rateLimit) {\n    const rl = item.json._rateLimit;\n    console.log('\\n📊 RATE LIMIT DETECTADO:');\n    console.log(`   Total: ${rl.limit || 'N/A'}`);\n    console.log(`   Restantes: ${rl.remaining || 'N/A'}`);\n    console.log(`   Reset: ${rl.resetTime || rl.reset || 'N/A'}`);\n    \n    // Calcular uso\n    if (rl.limit && rl.remaining) {\n      const used = rl.limit - rl.remaining;\n      const percentage = (used / rl.limit * 100).toFixed(1);\n      console.log(`   Uso: ${used}/${rl.limit} (${percentage}%)`);\n      \n      // Alertas\n      if (rl.remaining < 10) {\n        console.log('🚨 ALERTA: Rate limit MUITO baixo!');\n      } else if (rl.remaining < 50) {\n        console.log('⚠️ Atenção: Rate limit baixo');\n      } else {\n        console.log('✅ Rate limit OK');\n      }\n    }\n    \n    // Mostrar todos os headers detectados\n    console.log('\\n🔍 Headers detectados:');\n    Object.keys(rl).forEach(key => {\n      if (key.includes('rate') || key.includes('limit') || key.includes('retry')) {\n        console.log(`   ${key}: ${rl[key]}`);\n      }\n    });\n  } else {\n    console.log('\\n❌ Nenhum rate limit detectado');\n    console.log('Campos disponíveis:', Object.keys(item.json));\n  }\n}\n\nreturn $input.all();"
+      },
+      "id": "analyze-rate-limit",
+      "name": "2. Analisar Rate Limit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "has-rate-limit",
+              "leftValue": "={{ $json._rateLimit?.hasRateLimitInfo }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "check-rate-limit",
+      "name": "3. Tem Rate Limit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "content": "## 📊 RELATÓRIO DE RATE LIMIT\n\n**Endpoint testado:** {{ $('1. Testar Rate Limit').item.json._debug?.request?.url || 'N/A' }}\n**Método:** {{ $('1. Testar Rate Limit').item.json._debug?.request?.method || 'N/A' }}\n**Status:** {{ $('1. Testar Rate Limit').item.json._debug?.response?.statusCode || 'N/A' }}\n\n### 🎯 Informações de Rate Limit:\n\n{% if $('1. Testar Rate Limit').item.json._rateLimit %}\n- **Limite Total:** {{ $('1. Testar Rate Limit').item.json._rateLimit.limit || 'N/A' }}\n- **Restantes:** {{ $('1. Testar Rate Limit').item.json._rateLimit.remaining || 'N/A' }}\n- **Reset:** {{ $('1. Testar Rate Limit').item.json._rateLimit.resetTime || $('1. Testar Rate Limit').item.json._rateLimit.reset || 'N/A' }}\n- **Retry-After:** {{ $('1. Testar Rate Limit').item.json._rateLimit.retryAfter || 'N/A' }}\n\n### 📈 Métricas Calculadas:\n- **Requisições Usadas:** {{ ($('1. Testar Rate Limit').item.json._rateLimit.limit || 0) - ($('1. Testar Rate Limit').item.json._rateLimit.remaining || 0) }}\n- **Porcentagem de Uso:** {{ (($('1. Testar Rate Limit').item.json._rateLimit.limit || 0) - ($('1. Testar Rate Limit').item.json._rateLimit.remaining || 0)) / ($('1. Testar Rate Limit').item.json._rateLimit.limit || 1) * 100 }}%\n\n### 🔍 Headers Originais:\n{% for key, value in $('1. Testar Rate Limit').item.json._rateLimit %}\n{% if key.includes('rate') or key.includes('limit') or key.includes('retry') %}\n- **{{ key }}:** {{ value }}\n{% endif %}\n{% endfor %}\n\n{% else %}\n❌ **Nenhuma informação de rate limit foi detectada**\n\nIsto pode acontecer se:\n1. A API Hotmart não envia headers de rate limit\n2. Os headers têm nomes diferentes dos padrões suportados\n3. Há algum problema na extração\n\n### 🔍 Debug - Headers da Resposta:\n{{ $('1. Testar Rate Limit').item.json._debug?.response?.headers || 'Não disponível' }}\n{% endif %}\n\n---\n*Teste executado em: {{ new Date().toISOString() }}*",
+        "options": {}
+      },
+      "id": "rate-limit-report",
+      "name": "4. Relatório Rate Limit",
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [800, 200]
+    },
+    {
+      "parameters": {
+        "content": "## ❌ RATE LIMIT NÃO DETECTADO\n\n**Possíveis causas:**\n\n1. **API Hotmart não envia headers de rate limit**\n   - Nem todas as APIs implementam rate limit headers\n   - Pode ser apenas controle interno\n\n2. **Headers com nomes diferentes**\n   - A Hotmart pode usar padrões proprietários\n   - Precisamos investigar os headers reais\n\n3. **Rate limit por IP ou conta**\n   - Pode existir mas não ser exposto nos headers\n   - Controle apenas no lado do servidor\n\n### 🔍 PRÓXIMOS PASSOS:\n\n1. Verificar headers reais da resposta\n2. Consultar documentação da API Hotmart\n3. Testar com diferentes endpoints\n4. Monitorar se aparecem headers após muitas requisições\n\n### 📋 Headers da Resposta:\n```json\n{{ $('1. Testar Rate Limit').item.json._debug?.response?.headers || 'Não disponível em modo não-debug' }}\n```\n\n---\n*Para ver headers completos, execute em modo manual (debug)*",
+        "options": {}
+      },
+      "id": "no-rate-limit-report",
+      "name": "5. Sem Rate Limit",
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [800, 400]
+    }
+  ],
+  "connections": {
+    "1. Testar Rate Limit": {
+      "main": [
+        [
+          {
+            "node": "2. Analisar Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Analisar Rate Limit": {
+      "main": [
+        [
+          {
+            "node": "3. Tem Rate Limit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Tem Rate Limit?": {
+      "main": [
+        [
+          {
+            "node": "4. Relatório Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "5. Sem Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

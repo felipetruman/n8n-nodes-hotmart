@@ -1,0 +1,69 @@
+{
+  "name": "🚨 Teste Simples de Erros - v2",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "resource": "subscription",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 5,
+        "filters": {
+          "buyerEmail": "emailsemarroba"
+        }
+      },
+      "id": "force-error",
+      "name": "🚨 Forçar Erro Email",
+      "type": "n8n-nodes-hotmart.hotmart",
+      "typeVersion": 1,
+      "position": [400, 300],
+      "continueOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// 🔍 VERIFICAR SE O ERRO MELHORADO FUNCIONOU\n\nconst item = $input.first();\n\nif (item.json.error) {\n  const error = item.json.error;\n  \n  console.log('\\n✅ ERRO CAPTURADO COM SUCESSO!');\n  console.log('=================================');\n  console.log('📋 Tipo:', error.name || 'N/A');\n  console.log('🔢 HTTP Code:', error.httpCode || 'N/A');\n  console.log('💬 Mensagem:', error.message || 'N/A');\n  \n  if (error.description) {\n    console.log('\\n📝 DESCRIÇÃO COMPLETA:');\n    console.log(error.description);\n    \n    // Verificar melhorias\n    if (error.description.includes('📍 **Endpoint:**') && \n        error.description.includes('❌ **buyerEmail**')) {\n      console.log('\\n🎉 MENSAGENS MELHORADAS FUNCIONANDO!');\n      console.log('✅ Detectou email inválido');\n      console.log('✅ Mostrou endpoint');\n      console.log('✅ Deu sugestões específicas');\n    } else {\n      console.log('\\n⚠️ Mensagem de erro padrão');\n    }\n  }\n  \n  // Retornar resumo\n  return [{\n    status: 'ERRO_CAPTURADO',\n    httpCode: error.httpCode,\n    mensagemPrincipal: error.message,\n    descricaoCompleta: error.description,\n    melhoriasFuncionando: error.description?.includes('📍 **Endpoint:**')\n  }];\n  \n} else {\n  console.log('\\n❌ NENHUM ERRO FOI GERADO');\n  console.log('Possíveis causas:');\n  console.log('1. Credenciais não configuradas');\n  console.log('2. API aceitou o email inválido');\n  console.log('3. Problema no teste');\n  \n  // Verificar rate limit\n  if (item.json._rateLimit) {\n    console.log('\\n📊 RATE LIMIT INFO:');\n    console.log('Limite:', item.json._rateLimit.limit);\n    console.log('Restantes:', item.json._rateLimit.remaining);\n  }\n  \n  return [{\n    status: 'SEM_ERRO',\n    dados: Object.keys(item.json),\n    rateLimit: item.json._rateLimit\n  }];\n}"
+      },
+      "id": "analyze-result",
+      "name": "📊 Analisar Resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "🚨 Forçar Erro Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🚨 Forçar Erro Email": {
+      "main": [
+        [
+          {
+            "node": "📊 Analisar Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

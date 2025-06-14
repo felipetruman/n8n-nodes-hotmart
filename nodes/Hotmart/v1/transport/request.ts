@@ -25,6 +25,89 @@ interface RateLimitInfo {
 }
 
 /**
+ * Cria uma descrição detalhada para erros de Bad Request (400)
+ * @param errorBody Corpo da resposta de erro
+ * @param endpoint Endpoint que causou o erro
+ * @param query Parâmetros de query enviados
+ * @param body Corpo da requisição enviado
+ * @returns Descrição detalhada do erro
+ */
+function createBadRequestDetails(
+  errorBody: unknown,
+  endpoint: string,
+  query: Record<string, unknown>,
+  _body: Record<string, unknown>
+): string {
+  const details: string[] = [];
+  
+  // Adicionar contexto do endpoint
+  details.push(`📍 **Endpoint:** ${endpoint}`);
+  
+  // Analisar parâmetros de query problemáticos
+  const queryParams = Object.entries(query);
+  if (queryParams.length > 0) {
+    details.push(`\n🔍 **Parâmetros enviados:**`);
+    queryParams.forEach(([key, value]) => {
+      const valueStr = Array.isArray(value) ? `[${value.join(', ')}]` : String(value);
+      details.push(`   • ${key}: ${valueStr}`);
+    });
+  }
+  
+  // Verificar problemas comuns
+  const commonIssues: string[] = [];
+  
+  // Email inválido
+  const emailFields = ['buyerEmail', 'subscriberEmail', 'email'];
+  emailFields.forEach(field => {
+    const emailValue = query[field] as string;
+    if (emailValue && (!emailValue.includes('@') || emailValue.includes('{{') || emailValue.includes('$('))) {
+      commonIssues.push(`❌ **${field}**: "${emailValue}" não é um email válido`);
+    }
+  });
+  
+  // Datas inválidas
+  const dateFields = ['startDate', 'endDate', 'created_at_start', 'created_at_end'];
+  dateFields.forEach(field => {
+    const dateValue = query[field] as string;
+    if (dateValue && (dateValue.includes('{{') || dateValue.includes('$('))) {
+      commonIssues.push(`❌ **${field}**: "${dateValue}" parece ser uma expressão não resolvida`);
+    }
+  });
+  
+  // IDs inválidos
+  const idFields = ['productId', 'subscriberId', 'subscriptionId'];
+  idFields.forEach(field => {
+    const idValue = query[field];
+    if (idValue && (String(idValue).includes('{{') || String(idValue).includes('$('))) {
+      commonIssues.push(`❌ **${field}**: "${idValue}" parece ser uma expressão não resolvida`);
+    }
+  });
+  
+  if (commonIssues.length > 0) {
+    details.push(`\n⚠️ **Problemas identificados:**`);
+    details.push(...commonIssues);
+  }
+  
+  // Sugestões de correção
+  details.push(`\n💡 **Sugestões de correção:**`);
+  details.push(`   • Verifique se todos os campos obrigatórios estão preenchidos`);
+  details.push(`   • Confirme que expressões {{ }} estão sendo resolvidas corretamente`);
+  details.push(`   • Valide formatos de email, datas e IDs`);
+  details.push(`   • Teste com valores fixos primeiro para isolar o problema`);
+  
+  // Adicionar erro original se disponível
+  if (errorBody && typeof errorBody === 'object') {
+    const errorStr = JSON.stringify(errorBody, null, 2);
+    if (errorStr !== '{}') {
+      details.push(`\n🔍 **Erro original da API:**`);
+      details.push(`\`\`\`json\n${errorStr}\n\`\`\``);
+    }
+  }
+  
+  return details.join('\n');
+}
+
+/**
  * Extrai informações de rate limit dos headers da resposta da API
  * Suporta diferentes padrões de headers utilizados por APIs REST
  * @param headers Headers da resposta HTTP
@@ -286,18 +369,26 @@ export async function hotmartApiRequest<T>(
     // Extract error details
     const statusCode = apiError.statusCode || apiError.response?.statusCode;
     const errorMessage = apiError.response?.body?.message || apiError.message;
-    // const errorCode = apiError.response?.body?.code; // Reserved for future use
-
-    // Create user-friendly error message
+    const errorBody = apiError.response?.body;
+    
+    // Create enhanced error message with specific details
     let userMessage = '';
-    if (statusCode) {
+    let detailedDescription = '';
+    
+    if (statusCode === 400) {
+      // Bad Request - criar mensagem específica e útil
+      userMessage = '🚨 Erro nos Parâmetros da Requisição';
+      detailedDescription = createBadRequestDetails(errorBody, endpoint, query, body);
+    } else if (statusCode) {
       userMessage = getErrorMessageByStatus(statusCode);
       const hint = ERROR_HINTS[statusCode as keyof typeof ERROR_HINTS];
       if (hint) {
         userMessage = createErrorMessage(userMessage, { statusCode, hint });
       }
+      detailedDescription = errorMessage || '';
     } else {
       userMessage = errorMessage || 'Erro desconhecido ao comunicar com a API Hotmart';
+      detailedDescription = 'Verifique sua conexão e credenciais.';
     }
 
     // Create NodeApiError with detailed information
@@ -310,7 +401,7 @@ export async function hotmartApiRequest<T>(
     
     throw new NodeApiError(this.getNode(), errorData, {
       message: userMessage,
-      description: errorMessage,
+      description: detailedDescription,
       httpCode: statusCode ? statusCode.toString() : undefined,
     });
   }

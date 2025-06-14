@@ -1,0 +1,51 @@
+{
+  "name": "⚡ Teste Rápido: Erro em 30 segundos",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "subscription",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 5,
+        "filters": {
+          "buyerEmail": "emailsemarroba"
+        }
+      },
+      "id": "quick-error-test",
+      "name": "🚨 Forçar Erro Agora",
+      "type": "n8n-nodes-hotmart.hotmart",
+      "typeVersion": 1,
+      "position": [300, 300],
+      "continueOnFail": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "# 🎯 RESULTADO DO TESTE\n\n{% if $('🚨 Forçar Erro Agora').item.json.error %}\n\n## ✅ ERRO CAPTURADO COM SUCESSO!\n\n### 📋 Informações do Erro:\n- **Tipo:** {{ $('🚨 Forçar Erro Agora').item.json.error.name }}\n- **Código HTTP:** {{ $('🚨 Forçar Erro Agora').item.json.error.httpCode }}\n- **Mensagem Principal:** {{ $('🚨 Forçar Erro Agora').item.json.error.message }}\n\n### 🔍 Análise da Descrição:\n\n{% if $('🚨 Forçar Erro Agora').item.json.error.description.includes('📍 **Endpoint:**') %}\n✅ **MELHORIAS FUNCIONANDO!** \nA mensagem contém:\n- 📍 Endpoint identificado\n- 🔍 Parâmetros listados\n- ❌ Problemas específicos detectados\n- 💡 Sugestões de correção\n- 🔍 Erro original preservado\n\n### 📝 Mensagem Completa:\n```\n{{ $('🚨 Forçar Erro Agora').item.json.error.description }}\n```\n\n## 🏆 SUCESSO!\nAs mensagens de erro melhoradas estão funcionando perfeitamente!\n\n**Antes:** \"Bad request - please check your parameters\" ❌\n**Agora:** Análise detalhada com sugestões específicas ✅\n\n{% else %}\n⚠️ **Erro padrão detectado**\nPossíveis causas:\n1. Não é um erro 400 (Bad Request)\n2. As melhorias não foram aplicadas\n3. Problema na implementação\n\n### 📝 Descrição recebida:\n```\n{{ $('🚨 Forçar Erro Agora').item.json.error.description || 'Nenhuma descrição disponível' }}\n```\n{% endif %}\n\n{% else %}\n\n## ❓ NENHUM ERRO DETECTADO\n\n### Possíveis causas:\n1. **A API aceitou o parâmetro inválido** (improvável)\n2. **Credenciais não configuradas** (mais provável)\n3. **Problema na configuração do teste**\n\n### 📊 Dados recebidos:\n```json\n{{ JSON.stringify($('🚨 Forçar Erro Agora').item.json, null, 2) }}\n```\n\n### 🎯 Para forçar um erro:\n1. Configure credenciais Hotmart válidas\n2. Execute novamente\n3. O email \"emailsemarroba\" deveria causar erro 400\n\n{% if $('🚨 Forçar Erro Agora').item.json._rateLimit %}\n### 📊 Rate Limit Detectado:\n- **Limite:** {{ $('🚨 Forçar Erro Agora').item.json._rateLimit.limit }}\n- **Restantes:** {{ $('🚨 Forçar Erro Agora').item.json._rateLimit.remaining }}\n- **Reset:** {{ $('🚨 Forçar Erro Agora').item.json._rateLimit.resetTime || $('🚨 Forçar Erro Agora').item.json._rateLimit.reset }}\n\n✅ **Rate limit monitoring funcionando!**\n{% endif %}\n\n{% endif %}\n\n---\n\n## 🔄 Próximos Testes:\n\n1. **Teste expressões não resolvidas:** \n   - buyerEmail: `{{ $json.email_inexistente }}`\n   \n2. **Teste data inválida:**\n   - startDate: `2025-99-99`\n   \n3. **Teste múltiplos problemas:**\n   - Email + Data + ID inválidos juntos\n\n*Teste executado em: {{ new Date().toISOString() }}*",
+        "options": {}
+      },
+      "id": "result-analysis",
+      "name": "📊 Analisar Resultado",
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "🚨 Forçar Erro Agora": {
+      "main": [
+        [
+          {
+            "node": "📊 Analisar Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
