@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.9.0](https://github.com/thaleslaray/n8n-nodes-hotmart/compare/v0.8.0...v0.9.0) (2025-06-14)
+
+
+### 🔧 Chores
+
+* ignorar diretório .local nos testes ([22870ca](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/22870ca323f0c669d0f53d9a88134c01ee971ae5))
+
+
+### 🐛 Bug Fixes
+
+* corrigir todos os testes para release 0.8.0 ([581d4d5](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/581d4d565d89494af794b0010a1dc419fd40ed8e))
+
+
+### ✨ Features
+
+* aumentar cobertura de testes para 94.83% ([f1273cf](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/f1273cf7319497b8a1769430f046fda146be1a82))
+* melhorar UX dos filtros de data com avisos inteligentes ([f0fdb80](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/f0fdb80f3a16445a485d1733d0d2953121270cf1))
+
 ### [0.6.6](https://github.com/thaleslaray/n8n-nodes-hotmart/compare/v0.6.5...v0.6.6) (2025-05-28)
 
 ## 🎯 RFC-007: Repository Enhancements - COMPLETO
