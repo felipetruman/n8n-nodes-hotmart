@@ -2,7 +2,6 @@ import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObjec
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
-  // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
   {
     displayName: 'Filtrar por Produto',
     name: 'productFilterMode',
@@ -33,6 +32,7 @@ export const description: INodeProperties[] = [
     displayName: 'Produto',
     name: 'product_id',
     type: 'options',
+    placeholder: 'Selecione um produto da lista...',
     typeOptions: {
       loadOptionsMethod: 'getProducts',
     },
