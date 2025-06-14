@@ -4,20 +4,14 @@ exports[`club/getPages Structure Tests Field Structure Validation should match f
 [
   {
     "hasOptions": undefined,
-    "name": "subdomain",
-    "required": true,
-    "type": "string",
-  },
-  {
-    "hasOptions": undefined,
     "name": "productFilterMode",
-    "required": false,
+    "required": true,
     "type": "options",
   },
   {
     "hasOptions": undefined,
     "name": "product_id",
-    "required": false,
+    "required": true,
     "type": "options",
   },
   {

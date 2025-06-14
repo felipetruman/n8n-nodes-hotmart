@@ -1,0 +1,182 @@
+{
+  "name": "🤖 Teste AI Agent com Formatação",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "Trigger Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "queries",
+              "name": "queries",
+              "value": "={{ ['Liste todos os produtos da Hotmart', 'Mostre o resumo das assinaturas ativas', 'Quais foram as vendas dos últimos 30 dias?'] }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-queries",
+      "name": "Queries para Testar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ $('Queries para Testar').item.json.queries }}",
+        "options": {}
+      },
+      "id": "split-queries",
+      "name": "Split em Queries",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4-turbo-preview",
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "Você é um assistente especializado em usar o nó Hotmart no n8n. Responda às perguntas usando as operações disponíveis no nó."
+            },
+            {
+              "role": "user", 
+              "content": "={{ $json }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "ai-agent",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.4,
+      "position": [850, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "1",
+          "name": "OpenAI"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "aggregate",
+        "options": {}
+      },
+      "id": "aggregate",
+      "name": "Agregar Respostas",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Formatar as respostas para visualização clara\nconst items = $input.all();\nconst formatted = [];\n\nitems.forEach((item, index) => {\n  const query = item.json.query || `Query ${index + 1}`;\n  const response = item.json.response || item.json.output || JSON.stringify(item.json);\n  \n  // Limpar caracteres de escape\n  const cleanResponse = response\n    .replace(/\\\\n/g, '\\n')\n    .replace(/\\\\t/g, '\\t')\n    .replace(/\\\\\"/g, '\"');\n  \n  formatted.push({\n    query: query,\n    response: cleanResponse,\n    formattedResponse: cleanResponse.split('\\n').map(line => line.trim()).filter(line => line).join('\\n'),\n    timestamp: new Date().toLocaleString('pt-BR')\n  });\n});\n\nreturn formatted;"
+      },
+      "id": "format-output",
+      "name": "Formatar Saída",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "content": "## 📊 Resultados do Teste AI Agent\n\n{{ $json.formattedResponse }}",
+        "height": 400,
+        "width": 600
+      },
+      "id": "show-results",
+      "name": "Mostrar Resultados",
+      "type": "n8n-nodes-base.markdown",
+      "typeVersion": 1,
+      "position": [1450, 300]
+    }
+  ],
+  "connections": {
+    "Trigger Manual": {
+      "main": [
+        [
+          {
+            "node": "Queries para Testar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queries para Testar": {
+      "main": [
+        [
+          {
+            "node": "Split em Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split em Queries": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Agregar Respostas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar Respostas": {
+      "main": [
+        [
+          {
+            "node": "Formatar Saída",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar Saída": {
+      "main": [
+        [
+          {
+            "node": "Mostrar Resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

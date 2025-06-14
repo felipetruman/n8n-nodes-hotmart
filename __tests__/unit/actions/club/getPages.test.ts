@@ -20,8 +20,8 @@ describe('Club - getPages', () => {
 
   it('deve buscar páginas de um módulo com sucesso', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
+      if (param === 'productFilterMode') return 'all';
       return defaultValue;
     });
 
@@ -59,7 +59,7 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_456/pages',
       {},
-      { subdomain: 'meuclub' }
+      {}
     );
 
     expect(result[0]).toHaveLength(3);
@@ -83,7 +83,7 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_empty/pages',
       {},
-      { subdomain: 'meuclub' }
+      {}
     );
 
     expect(result[0]).toHaveLength(0);
@@ -111,14 +111,14 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_001/pages',
       {},
-      { subdomain: 'meuclub' }
+      {}
     );
     expect(mockHotmartApiRequest).toHaveBeenNthCalledWith(
       2,
       'GET',
       '/club/api/v2/modules/mod_002/pages',
       {},
-      { subdomain: 'meuclub' }
+      {}
     );
 
     expect(result[0]).toHaveLength(2);
@@ -157,8 +157,8 @@ describe('Club - getPages', () => {
 
   it('deve processar sem itens de entrada', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
+      if (param === 'productFilterMode') return 'all';
       return defaultValue;
     });
 
@@ -172,8 +172,8 @@ describe('Club - getPages', () => {
 
   it('deve lidar com resposta null', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
+      if (param === 'productFilterMode') return 'all';
       return defaultValue;
     });
 
@@ -186,8 +186,8 @@ describe('Club - getPages', () => {
 
   it('deve buscar páginas de diferentes tipos', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subdomain') return 'meuclub';
       if (param === 'module_id') return 'mod_456';
+      if (param === 'productFilterMode') return 'all';
       return defaultValue;
     });
 
@@ -252,8 +252,8 @@ describe('Club - getPages', () => {
 
   it('deve lidar com caracteres especiais nos IDs', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
-      if (param === 'subdomain') return 'club-especial';
       if (param === 'module_id') return 'mod_def-456_UVW';
+      if (param === 'productFilterMode') return 'all';
       return defaultValue;
     });
 
@@ -265,7 +265,7 @@ describe('Club - getPages', () => {
       'GET',
       '/club/api/v2/modules/mod_def-456_UVW/pages',
       {},
-      { subdomain: 'club-especial' }
+      {}
     );
   });
 });

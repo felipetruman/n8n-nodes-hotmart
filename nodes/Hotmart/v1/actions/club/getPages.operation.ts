@@ -3,35 +3,12 @@ import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
-  // SUBDOMÍNIO - Apenas entrada manual (não há endpoint para listar subdomínios)
-  {
-    displayName: 'Subdomínio',
-    name: 'subdomain',
-    type: 'string',
-    required: true,
-    default: '',
-    noDataExpression: false,
-    placeholder: 'meuclub',
-    description: 'Subdomínio do Club (sem .club.hotmart.com)',
-    hint: 'Digite apenas o subdomínio. Não há endpoint na API para listar subdomínios disponíveis.',
-    displayOptions: {
-      show: {
-        resource: ['club'],
-        operation: ['getPages'],
-      },
-    },
-  },
   {
     displayName: 'Filtrar por Produto',
     name: 'productFilterMode',
     type: 'options',
+    required: true,
     options: [
-      {
-        name: 'Todos os Produtos',
-        value: 'all',
-        description: 'Buscar páginas de todos os produtos',
-      },
       {
         name: 'Selecionar da Lista',
         value: 'list',
@@ -43,8 +20,8 @@ export const description: INodeProperties[] = [
         description: 'Digitar manualmente o ID do produto',
       },
     ],
-    default: 'all',
-    description: 'Como você deseja filtrar por produto',
+    default: 'list',
+    description: 'Como você deseja especificar o produto',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -59,7 +36,7 @@ export const description: INodeProperties[] = [
     typeOptions: {
       loadOptionsMethod: 'getProducts',
     },
-    required: false,
+    required: true,
     default: '',
     description: 'Selecione o produto para listar as páginas',
     displayOptions: {
@@ -115,27 +92,17 @@ export const execute = async function (
 
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
-      // Obter subdomínio diretamente (sem padrão 3 níveis - não há endpoint para listar)
-      const subdomain = this.getNodeParameter('subdomain', i) as string;
-      
-      // Validação obrigatória do subdomain
-      if (!subdomain || subdomain.trim() === '') {
-        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
-      }
       const moduleId = this.getNodeParameter('module_id', i) as string;
       const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
 
-      const qs: { subdomain: string; product_id?: string } = {
-        subdomain: subdomain,
+      // Obter o product_id (obrigatório)
+      const productId = productFilterMode === 'list' 
+        ? this.getNodeParameter('product_id', i) as string
+        : this.getNodeParameter('product_idManual', i) as string;
+
+      const qs: { product_id: string } = {
+        product_id: productId
       };
-      
-      // Adicionar product_id se não for "all"
-      if (productFilterMode !== 'all') {
-        const productId = productFilterMode === 'list' 
-          ? this.getNodeParameter('product_id', i) as string
-          : this.getNodeParameter('product_idManual', i) as string;
-        qs.product_id = productId;
-      }
 
       // Usando a API v2 conforme solicitado
       const response = await hotmartApiRequest.call(

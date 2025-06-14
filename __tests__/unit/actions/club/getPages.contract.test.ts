@@ -17,9 +17,9 @@ describe('club/getPages API Contract Tests', () => {
   describe('Request Contract', () => {
     it('should send correct endpoint and method', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'subdomain') return 'meuclub';
         if (param === 'module_id') return 'mod123';
-        if (param === 'productFilterMode') return 'all';
+        if (param === 'productFilterMode') return 'list';
+        if (param === 'product_id') return '1234567';
         return undefined;
       });
       mockApiRequest.mockResolvedValue([]);
@@ -30,15 +30,14 @@ describe('club/getPages API Contract Tests', () => {
         'GET',
         '/club/api/v2/modules/mod123/pages',
         {},
-        expect.objectContaining({
-          subdomain: 'meuclub'
-        })
+        {
+          product_id: '1234567'
+        }
       );
     });
 
     it('should send correct query parameters when filters applied', async () => {
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'subdomain') return 'meuclub';
         if (param === 'module_id') return 'mod456';
         if (param === 'productFilterMode') return 'manual';
         if (param === 'product_idManual') return '1234567';
@@ -52,10 +51,9 @@ describe('club/getPages API Contract Tests', () => {
         'GET',
         '/club/api/v2/modules/mod456/pages',
         {},
-        expect.objectContaining({
-          subdomain: 'meuclub',
+        {
           product_id: '1234567'
-        })
+        }
       );
     });
 
@@ -66,9 +64,9 @@ describe('club/getPages API Contract Tests', () => {
     it('should convert date fields to timestamps', async () => {
       // Esta operação não possui parâmetros de data
       mockThis.getNodeParameter.mockImplementation((param: string) => {
-        if (param === 'subdomain') return 'meuclub';
         if (param === 'module_id') return 'mod789';
-        if (param === 'productFilterMode') return 'all';
+        if (param === 'productFilterMode') return 'list';
+        if (param === 'product_id') return '1234567';
         return undefined;
       });
 
@@ -79,9 +77,9 @@ describe('club/getPages API Contract Tests', () => {
         'GET',
         '/club/api/v2/modules/mod789/pages',
         {},
-        expect.objectContaining({
-          subdomain: 'meuclub'
-        })
+        {
+          product_id: '1234567'
+        }
       );
     });
   });
