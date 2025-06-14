@@ -242,3 +242,394 @@ export const productFormatOptions = [
   { name: 'Templates', value: 'TEMPLATES' },
   { name: 'Vídeos', value: 'VIDEOS' },
 ];
+
+// Opção centralizada de Período de Busca
+export const quickPeriodOption: INodeProperties = {
+  displayName: 'Período de Busca',
+  name: 'quickPeriod',
+  type: 'options',
+  options: [
+    // 📅 PERÍODOS MAIS USADOS
+    {
+      name: '━━━ 📅 Períodos Mais Usados ━━━',
+      value: '_divider_common',
+      description: 'Períodos mais comuns para análises diárias',
+    },
+    {
+      name: 'Automático (~30 dias)',
+      value: 'last30Days',
+      description: 'Comportamento padrão da API (aproximadamente 30 dias)',
+    },
+    {
+      name: 'Últimos 7 dias',
+      value: 'last7Days',
+      description: 'Filtrar resultados dos últimos 7 dias',
+    },
+    {
+      name: 'Mês Atual',
+      value: 'currentMonth',
+      description: 'Do início do mês até hoje',
+    },
+    {
+      name: 'Mês Passado',
+      value: 'lastMonth',
+      description: 'Todo o mês anterior',
+    },
+    {
+      name: 'Ano Atual',
+      value: 'currentYear',
+      description: 'Do início do ano até hoje',
+    },
+    
+    // 📊 PERÍODOS RELATIVOS
+    {
+      name: '━━━ 📊 Períodos Relativos ━━━',
+      value: '_divider_relative',
+      description: 'Períodos baseados em dias, semanas e meses',
+    },
+    {
+      name: 'Hoje',
+      value: 'today',
+      description: 'Apenas resultados de hoje',
+    },
+    {
+      name: 'Ontem',
+      value: 'yesterday',
+      description: 'Apenas resultados de ontem',
+    },
+    {
+      name: 'Últimas 24 horas',
+      value: 'last24Hours',
+      description: 'Exatamente 24 horas atrás até agora',
+    },
+    {
+      name: 'Últimas 48 horas',
+      value: 'last48Hours',
+      description: 'Exatamente 48 horas atrás até agora',
+    },
+    {
+      name: 'Esta Semana',
+      value: 'thisWeek',
+      description: 'Do início da semana até hoje',
+    },
+    {
+      name: 'Semana Passada',
+      value: 'lastWeek',
+      description: 'Toda a semana anterior',
+    },
+    {
+      name: 'Últimas 2 semanas',
+      value: 'last2Weeks',
+      description: '14 dias atrás até hoje',
+    },
+    {
+      name: 'Últimos 60 dias',
+      value: 'last60Days',
+      description: '2 meses aproximadamente',
+    },
+    {
+      name: 'Últimos 90 dias',
+      value: 'last90Days',
+      description: '3 meses aproximadamente',
+    },
+    {
+      name: 'Últimos 180 dias',
+      value: 'last180Days',
+      description: '6 meses aproximadamente',
+    },
+    {
+      name: 'Último Ano (365 dias)',
+      value: 'last365Days',
+      description: '365 dias atrás até hoje',
+    },
+    
+    // 💼 PERÍODOS COMERCIAIS
+    {
+      name: '━━━ 💼 Períodos Comerciais ━━━',
+      value: '_divider_business',
+      description: 'Trimestres, semestres e anos comerciais',
+    },
+    {
+      name: 'Trimestre Atual',
+      value: 'currentQuarter',
+      description: 'Do início do trimestre até hoje',
+    },
+    {
+      name: 'Trimestre Passado',
+      value: 'lastQuarter',
+      description: 'Todo o trimestre anterior',
+    },
+    {
+      name: 'Semestre Atual',
+      value: 'currentSemester',
+      description: 'Do início do semestre até hoje',
+    },
+    {
+      name: 'Semestre Passado',
+      value: 'lastSemester',
+      description: 'Todo o semestre anterior',
+    },
+    {
+      name: 'Ano Passado',
+      value: 'lastYearComplete',
+      description: 'Todo o ano anterior (1º jan a 31 dez)',
+    },
+    
+    // 🌟 PERÍODO ESPECIAL
+    {
+      name: '━━━ 🌟 Período Especial ━━━',
+      value: '_divider_special',
+      description: 'Período total desde o início',
+    },
+    {
+      name: 'Período Total',
+      value: 'allTime',
+      description: 'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados',
+    },
+  ],
+  default: 'last30Days',
+  noDataExpression: false,
+  description: 'Selecione um período pré-definido para filtrar os resultados. "Automático" usa o comportamento padrão da API',
+  hint: 'IMPORTANTE: Este período sobrescreve as datas específicas dos Filtros Adicionais. Use "Automático" para que datas específicas funcionem',
+};
+
+// Função helper para criar quickPeriod com opções específicas de contexto
+export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'transactions' | 'general' = 'general'): INodeProperties {
+  // Fazer deep clone para evitar mutação do objeto base
+  const baseOption = JSON.parse(JSON.stringify(quickPeriodOption)) as INodeProperties;
+  
+  // Ajustar o texto de "Automático" baseado no contexto
+  if (context === 'sales' && baseOption.options) {
+    // Para vendas, usar "Últimos 30 dias" ao invés de "Automático (~30 dias)"
+    const last30DaysIndex = baseOption.options!.findIndex((opt: any) => opt.value === 'last30Days');
+    if (last30DaysIndex !== -1) {
+      baseOption.options[last30DaysIndex] = {
+        name: 'Últimos 30 dias',
+        value: 'last30Days',
+        description: 'Vendas dos últimos 30 dias (comportamento padrão da API)',
+      };
+    }
+    
+    // Ajustar também outras descrições para contexto de vendas
+    const adjustSalesDescriptions = (opt: any) => {
+      if (opt.value === 'last7Days') {
+        opt.description = 'Vendas da última semana';
+      } else if (opt.value === 'today') {
+        opt.description = 'Vendas de hoje';
+      } else if (opt.value === 'yesterday') {
+        opt.description = 'Vendas de ontem';
+      } else if (opt.value === 'currentMonth') {
+        opt.description = 'Vendas do mês atual';
+      } else if (opt.value === 'lastMonth') {
+        opt.description = 'Vendas do mês passado';
+      } else if (opt.value === 'currentYear') {
+        opt.description = 'Vendas do ano atual';
+      }
+      return opt;
+    };
+    
+    baseOption.options = baseOption.options.map(adjustSalesDescriptions);
+    
+    // Ajustar também o hint principal para vendas
+    baseOption.hint = 'IMPORTANTE: Este período sobrescreve as datas específicas dos Filtros. Use "Últimos 30 dias" para que datas específicas funcionem';
+    
+    // Adicionar opções específicas de vendas
+    const salesOptions = [
+      // Datas Comerciais
+      {
+        name: '━━━ 🛍️ Datas Comerciais ━━━',
+        value: '_divider_seasonal',
+        description: 'Períodos importantes para vendas',
+      },
+      {
+        name: 'Black Friday (Última)',
+        value: 'lastBlackFriday',
+        description: 'Vendas da última Black Friday (4ª sexta de novembro)',
+      },
+      {
+        name: 'Cyber Monday (Última)',
+        value: 'cyberMonday',
+        description: 'Segunda-feira após Black Friday',
+      },
+      {
+        name: 'Natal (Último)',
+        value: 'lastChristmas',
+        description: 'Vendas do período natalino (15 a 31 de dezembro)',
+      },
+      {
+        name: 'Dia dos Namorados',
+        value: 'valentinesDay',
+        description: 'Vendas do Dia dos Namorados (5 a 12 de junho)',
+      },
+      {
+        name: 'Dia das Mães',
+        value: 'mothersDay',
+        description: 'Vendas do Dia das Mães (semana antes até o dia)',
+      },
+      {
+        name: 'Dia dos Pais',
+        value: 'fathersDay',
+        description: 'Vendas do Dia dos Pais (semana antes até o dia)',
+      },
+      {
+        name: 'Páscoa',
+        value: 'easter',
+        description: 'Vendas da semana da Páscoa',
+      },
+      {
+        name: 'Carnaval',
+        value: 'carnival',
+        description: 'Vendas do período de Carnaval',
+      },
+      
+      // Análises de Vendas
+      {
+        name: '━━━ 📈 Análises de Vendas ━━━',
+        value: '_divider_sales_analysis',
+        description: 'Períodos para análise de desempenho',
+      },
+      {
+        name: 'Comparar com Mês Anterior',
+        value: 'previousPeriod',
+        description: 'Mesmo período do mês passado para comparação',
+      },
+      {
+        name: 'Comparar com Ano Anterior',
+        value: 'samePeridLastYear',
+        description: 'Mesmo período do ano passado',
+      },
+    ];
+    
+    // Inserir antes do período especial
+    if (baseOption.options) {
+      const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
+      if (periodSpecialIndex !== -1) {
+        baseOption.options.splice(periodSpecialIndex, 0, ...salesOptions);
+      }
+    }
+  }
+  
+  if (context === 'subscription') {
+    // Adicionar opções específicas de subscription
+    const subscriptionOptions = [
+      // Inserir após períodos comerciais
+      {
+        name: '━━━ 🔄 Gestão de Assinaturas ━━━',
+        value: '_divider_subscription',
+        description: 'Filtros específicos para assinaturas recorrentes',
+      },
+      {
+        name: 'Próximas Renovações (7 dias)',
+        value: 'renewalPeriod',
+        description: 'Assinaturas que serão renovadas nos próximos 7 dias',
+      },
+      {
+        name: 'Próximas Renovações (30 dias)',
+        value: 'renewal30Days',
+        description: 'Assinaturas que serão renovadas nos próximos 30 dias',
+      },
+      {
+        name: 'Risco de Churn',
+        value: 'churnRisk',
+        description: 'Assinaturas com risco de cancelamento (vencendo em 30 dias)',
+      },
+      {
+        name: 'Cancelamentos Recentes',
+        value: 'recentCancellations',
+        description: 'Assinaturas canceladas nos últimos 7 dias',
+      },
+      {
+        name: 'Novas Assinaturas (Hoje)',
+        value: 'newToday',
+        description: 'Assinaturas criadas hoje',
+      },
+      {
+        name: 'Assinaturas Ativas',
+        value: 'activeSubscriptions',
+        description: 'Todas as assinaturas com status ACTIVE',
+      },
+      {
+        name: 'Assinaturas com Atraso',
+        value: 'delayedSubscriptions',
+        description: 'Assinaturas com pagamento em atraso (DELAYED)',
+      },
+      
+      // Análises comparativas
+      {
+        name: '━━━ 📈 Análises Comparativas ━━━',
+        value: '_divider_comparison',
+        description: 'Períodos para comparação e análise temporal',
+      },
+      {
+        name: 'Mesmo Período Ano Passado',
+        value: 'samePeridLastYear',
+        description: 'Compara com o mesmo período do ano anterior',
+      },
+      {
+        name: 'Período Anterior',
+        value: 'previousPeriod',
+        description: 'Período anterior ao atual (para comparação)',
+      },
+    ];
+    
+    // Inserir antes do período especial
+    if (baseOption.options) {
+      const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
+      if (periodSpecialIndex !== -1) {
+        baseOption.options.splice(periodSpecialIndex, 0, ...subscriptionOptions);
+      }
+    }
+  }
+  
+  if (context === 'transactions') {
+    // Adicionar opções específicas de transações
+    const transactionOptions = [
+      // Análise de Transações
+      {
+        name: '━━━ 💰 Análise de Transações ━━━',
+        value: '_divider_transactions',
+        description: 'Filtros específicos para análise de transações financeiras',
+      },
+      {
+        name: 'Cobranças de Hoje',
+        value: 'chargedToday',
+        description: 'Transações cobradas hoje',
+      },
+      {
+        name: 'Cobranças com Sucesso (7 dias)',
+        value: 'successfulCharges7Days',
+        description: 'Cobranças aprovadas dos últimos 7 dias',
+      },
+      {
+        name: 'Cobranças com Falha (7 dias)',
+        value: 'failedCharges7Days',
+        description: 'Cobranças com falha dos últimos 7 dias',
+      },
+      {
+        name: 'Pagamentos Pendentes',
+        value: 'pendingPayments',
+        description: 'Transações aguardando pagamento',
+      },
+      {
+        name: 'Chargebacks (30 dias)',
+        value: 'chargebacks30Days',
+        description: 'Estornos dos últimos 30 dias',
+      },
+      {
+        name: 'Reembolsos (30 dias)',
+        value: 'refunds30Days',
+        description: 'Reembolsos dos últimos 30 dias',
+      },
+    ];
+    
+    // Inserir antes do período especial
+    if (baseOption.options) {
+      const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
+      if (periodSpecialIndex !== -1) {
+        baseOption.options.splice(periodSpecialIndex, 0, ...transactionOptions);
+      }
+    }
+  }
+  
+  return baseOption;
+}

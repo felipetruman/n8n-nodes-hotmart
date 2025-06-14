@@ -6,11 +6,18 @@ export const mockRequest = jest.fn();
 // Mock para contexto de execução
 export function createCompleteExecuteFunctions(): IExecuteFunctions {
   return {
-    getNodeParameter: jest.fn(),
+    getNodeParameter: jest.fn().mockReturnValue({}),
     getCredentials: jest.fn().mockResolvedValue({
       clientId: 'test-client-id',
       clientSecret: 'test-client-secret'
     }),
+    continueOnFail: jest.fn().mockReturnValue(false),
+    logger: {
+      debug: jest.fn(),
+      info: jest.fn(),
+      warn: jest.fn(),
+      error: jest.fn(),
+    },
     helpers: {
       request: mockRequest,
       httpRequest: mockRequest,
@@ -49,7 +56,6 @@ export function createCompleteExecuteFunctions(): IExecuteFunctions {
     getWorkflowStaticData: jest.fn().mockReturnValue({}),
     getRestApiUrl: jest.fn().mockReturnValue('http://localhost:5678'),
     getExecutionId: jest.fn().mockReturnValue('test-execution-id'),
-    continueOnFail: jest.fn().mockReturnValue(false),
     evaluateExpression: jest.fn((expr) => expr),
     prepareOutputData: jest.fn((items) => items),
     getExecuteFunctions: jest.fn(),

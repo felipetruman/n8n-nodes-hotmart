@@ -422,7 +422,7 @@ export const description: INodeProperties[] = [
     default: 'last30Days',
     noDataExpression: false,
     description: 'Selecione um período pré-definido para filtrar assinaturas criadas. "Automático" usa o comportamento padrão da API',
-    hint: '💡 DICA: Use "Automático (~30 dias)" quando preencher datas específicas nos Filtros Adicionais abaixo',
+    hint: 'IMPORTANTE: Este período sobrescreve as datas específicas dos Filtros Adicionais. Use "Automático" para que datas específicas funcionem',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -437,7 +437,7 @@ export const description: INodeProperties[] = [
     placeholder: 'Adicionar Filtro',
     default: {},
     description: 'Filtros adicionais para refinar a busca de assinaturas. Combine múltiplos filtros para resultados mais precisos',
-    hint: '💡 IMPORTANTE: Para usar filtros de data específicas, deixe "Período de Busca" em "Automático (~30 dias)"',
+    hint: 'IMPORTANTE: Para usar filtros de data específicas, deixe "Período de Busca" em "Automático (~30 dias)"',
     displayOptions: {
       show: {
         resource: ['subscription'],
@@ -507,7 +507,7 @@ export const description: INodeProperties[] = [
         type: 'dateTime',
         default: '',
         description: 'Data a partir da qual filtrar assinaturas criadas',
-        hint: '⚠️ LEMBRE-SE: Deixe "Período de Busca" em "Automático" para esta data funcionar corretamente',
+        hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // naturalLanguageMap: {
@@ -556,7 +556,7 @@ export const description: INodeProperties[] = [
         type: 'dateTime',
         default: '',
         description: 'Data até a qual filtrar assinaturas criadas',
-        hint: '⚠️ LEMBRE-SE: Deixe "Período de Busca" em "Automático" para esta data funcionar corretamente',
+        hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // naturalLanguageMap: {
@@ -686,7 +686,7 @@ export const description: INodeProperties[] = [
         type: 'dateTime',
         default: '',
         description: 'Data a partir da qual filtrar assinaturas canceladas',
-        hint: '⚠️ LEMBRE-SE: Deixe "Período de Busca" em "Automático" para esta data funcionar corretamente',
+        hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // naturalLanguageMap: {
@@ -714,7 +714,7 @@ export const description: INodeProperties[] = [
         type: 'dateTime',
         default: '',
         description: 'Data até a qual filtrar assinaturas canceladas',
-        hint: '⚠️ LEMBRE-SE: Deixe "Período de Busca" em "Automático" para esta data funcionar corretamente',
+        hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // extractionHint: 'Use em conjunto com cancelationDate para definir períodos de cancelamento',
@@ -730,7 +730,7 @@ export const description: INodeProperties[] = [
         type: 'dateTime',
         default: '',
         description: 'Data a partir da qual filtrar próximas cobranças',
-        hint: '⚠️ LEMBRE-SE: Deixe "Período de Busca" em "Automático" para esta data funcionar corretamente',
+        hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // naturalLanguageMap: {
@@ -762,7 +762,7 @@ export const description: INodeProperties[] = [
         type: 'dateTime',
         default: '',
         description: 'Data até a qual filtrar próximas cobranças',
-        hint: '⚠️ LEMBRE-SE: Deixe "Período de Busca" em "Automático" para esta data funcionar corretamente',
+        hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
           // extractionHint: 'Use em conjunto com dateNextCharge para definir período de cobranças',

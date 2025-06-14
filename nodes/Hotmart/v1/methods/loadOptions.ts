@@ -58,10 +58,11 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
         });
       }
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Log mais detalhado do erro
-    const errorMessage = error.response?.data?.message || error.message || 'Erro desconhecido';
-    const statusCode = error.response?.status || 'N/A';
+    const apiError = error as { response?: { data?: { message?: string }; status?: number }; message?: string };
+    const errorMessage = apiError.response?.data?.message || apiError.message || 'Erro desconhecido';
+    const statusCode = apiError.response?.status || 'N/A';
     
     if (this.logger) {
       this.logger.error('Erro ao buscar produtos Hotmart', { 
@@ -130,10 +131,11 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
         value: '',
       });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     // Log mais detalhado do erro
-    const errorMessage = error.response?.data?.message || error.message || 'Erro desconhecido';
-    const statusCode = error.response?.status || 'N/A';
+    const apiError = error as { response?: { data?: { message?: string }; status?: number }; message?: string };
+    const errorMessage = apiError.response?.data?.message || apiError.message || 'Erro desconhecido';
+    const statusCode = apiError.response?.status || 'N/A';
     
     if (this.logger) {
       this.logger.error('Erro ao buscar produtos de assinatura Hotmart', { 

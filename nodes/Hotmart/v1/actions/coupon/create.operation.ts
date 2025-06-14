@@ -273,7 +273,7 @@ export const execute = async function (
 
       returnData.push(...executionData);
     } catch (error) {
-      const errorMessage = (error as any).message || 'Erro desconhecido';
+      const errorMessage = (error as Error).message || 'Erro desconhecido';
       
       // Tratar erros específicos da API Hotmart
       if (errorMessage.includes('Bad request')) {

@@ -1,12 +1,13 @@
 import { IExecuteFunctions } from 'n8n-workflow';
-import { createCompleteExecuteFunctions, mockRequest } from '../helpers/completeMocks';
+import { hotmartApiRequestTyped } from '../../nodes/Hotmart/v1/transport/requestTyped';
+import { createCompleteExecuteFunctions } from '../helpers/completeMocks';
 
 // Mock do módulo antes de importar
-jest.mock('../../nodes/Hotmart/v1/transport/request', () => ({
-  makeRequest: jest.fn()
+jest.mock('../../nodes/Hotmart/v1/transport/requestTyped', () => ({
+  hotmartApiRequestTyped: jest.fn()
 }));
 
-describe('subscription/getAll - Complete Test Suite', () => {
+describe('subscription-getAll - Complete Test Suite', () => {
   let mockContext: IExecuteFunctions;
   let execute: any;
 
@@ -39,18 +40,27 @@ describe('subscription/getAll - Complete Test Suite', () => {
         page_info: { total_results: 1 }
       };
 
+      const mockParams: Record<string, any> = {
+        returnAll: true,
+        quickPeriod: 'last30Days',
+        productMode: 'all',
+        statusMode: 'all',
+        billingTypeMode: 'all',
+        recurrencyStatusMode: 'all',
+        purchaseStatusMode: 'all',
+        paymentTypeMode: 'all',
+        additionalFilters: {},
+        filters: {}
+      };
+
       mockContext.getNodeParameter = jest.fn().mockImplementation((param: string) => {
-        const params: Record<string, any> = {
-          returnAll: true,
-          dateFilter: 'last30Days'
-        };
-        return params[param];
+        return mockParams[param] || {};
       });
 
-      mockRequest.mockResolvedValueOnce(mockResponse);
+      (hotmartApiRequestTyped as jest.Mock).mockResolvedValueOnce(mockResponse);
 
       // Act
-      const result = await execute.call(mockContext, 0);
+      const result = await execute.call(mockContext, [{ json: {} }]);
 
       // Assert
       expect(result).toBeDefined();
@@ -59,21 +69,31 @@ describe('subscription/getAll - Complete Test Suite', () => {
 
     it('deve executar com paginação', async () => {
       // Arrange
+      const mockParams: Record<string, any> = {
+        returnAll: false,
+        limit: 10,
+        quickPeriod: 'last30Days',
+        productMode: 'all',
+        statusMode: 'all',
+        billingTypeMode: 'all',
+        recurrencyStatusMode: 'all',
+        purchaseStatusMode: 'all',
+        paymentTypeMode: 'all',
+        additionalFilters: {},
+        filters: {}
+      };
+
       mockContext.getNodeParameter = jest.fn().mockImplementation((param: string) => {
-        const params: Record<string, any> = {
-          returnAll: false,
-          limit: 10
-        };
-        return params[param];
+        return mockParams[param] || {};
       });
 
-      mockRequest.mockResolvedValueOnce({
+      (hotmartApiRequestTyped as jest.Mock).mockResolvedValueOnce({
         items: Array(10).fill({ id: 1 }),
         page_info: { total_results: 50, next_page_token: 'next' }
       });
 
       // Act
-      const result = await execute.call(mockContext, 0);
+      const result = await execute.call(mockContext, [{ json: {} }]);
 
       // Assert
       expect(result).toBeDefined();
@@ -83,42 +103,83 @@ describe('subscription/getAll - Complete Test Suite', () => {
   describe('Testes de erro', () => {
     it('deve tratar erro 400', async () => {
       // Arrange
-      mockContext.getNodeParameter = jest.fn().mockReturnValue('invalid');
-      
-      mockRequest.mockRejectedValueOnce({
-        response: {
-          status: 400,
-          data: { error: 'Bad Request' }
-        }
+      const mockParams: Record<string, any> = {
+        returnAll: false,
+        limit: 10,
+        quickPeriod: 'last30Days',
+        productMode: 'all',
+        statusMode: 'all',
+        billingTypeMode: 'all',
+        recurrencyStatusMode: 'all',
+        purchaseStatusMode: 'all',
+        paymentTypeMode: 'all',
+        additionalFilters: {},
+        filters: {}
+      };
+
+      mockContext.getNodeParameter = jest.fn().mockImplementation((param: string) => {
+        return mockParams[param] || {};
       });
+      mockContext.continueOnFail = jest.fn().mockReturnValue(false);
+      
+      (hotmartApiRequestTyped as jest.Mock).mockRejectedValueOnce(new Error('Bad Request'));
 
       // Act & Assert
-      await expect(execute.call(mockContext, 0)).rejects.toThrow();
+      await expect(execute.call(mockContext, [{ json: {} }])).rejects.toThrow();
     });
 
     it('deve tratar erro 401', async () => {
       // Arrange
-      mockContext.getNodeParameter = jest.fn().mockReturnValue('test');
-      
-      mockRequest.mockRejectedValueOnce({
-        response: {
-          status: 401,
-          data: { error: 'Unauthorized' }
-        }
+      const mockParams: Record<string, any> = {
+        returnAll: false,
+        limit: 10,
+        quickPeriod: 'last30Days',
+        productMode: 'all',
+        statusMode: 'all',
+        billingTypeMode: 'all',
+        recurrencyStatusMode: 'all',
+        purchaseStatusMode: 'all',
+        paymentTypeMode: 'all',
+        additionalFilters: {},
+        filters: {}
+      };
+
+      mockContext.getNodeParameter = jest.fn().mockImplementation((param: string) => {
+        return mockParams[param] || {};
       });
+      mockContext.continueOnFail = jest.fn().mockReturnValue(false);
+      
+      (hotmartApiRequestTyped as jest.Mock).mockRejectedValueOnce(new Error('Unauthorized'));
 
       // Act & Assert
-      await expect(execute.call(mockContext, 0)).rejects.toThrow();
+      await expect(execute.call(mockContext, [{ json: {} }])).rejects.toThrow();
     });
 
     it('deve tratar erro de rede', async () => {
       // Arrange
-      mockContext.getNodeParameter = jest.fn().mockReturnValue('test');
+      const mockParams: Record<string, any> = {
+        returnAll: false,
+        limit: 10,
+        quickPeriod: 'last30Days',
+        productMode: 'all',
+        statusMode: 'all',
+        billingTypeMode: 'all',
+        recurrencyStatusMode: 'all',
+        purchaseStatusMode: 'all',
+        paymentTypeMode: 'all',
+        additionalFilters: {},
+        filters: {}
+      };
+
+      mockContext.getNodeParameter = jest.fn().mockImplementation((param: string) => {
+        return mockParams[param] || {};
+      });
+      mockContext.continueOnFail = jest.fn().mockReturnValue(false);
       
-      mockRequest.mockRejectedValueOnce(new Error('Network Error'));
+      (hotmartApiRequestTyped as jest.Mock).mockRejectedValueOnce(new Error('Network Error'));
 
       // Act & Assert
-      await expect(execute.call(mockContext, 0)).rejects.toThrow('Network Error');
+      await expect(execute.call(mockContext, [{ json: {} }])).rejects.toThrow('Network Error');
     });
   });
 
@@ -128,7 +189,7 @@ describe('subscription/getAll - Complete Test Suite', () => {
       mockContext.getNodeParameter = jest.fn().mockReturnValue(null);
       
       // Act & Assert
-      await expect(execute.call(mockContext, 0)).rejects.toThrow();
+      await expect(execute.call(mockContext, [{ json: {} }])).rejects.toThrow();
     });
 
     it('deve tratar valores undefined', async () => {
@@ -136,22 +197,18 @@ describe('subscription/getAll - Complete Test Suite', () => {
       mockContext.getNodeParameter = jest.fn().mockReturnValue(undefined);
       
       // Act & Assert
-      await expect(execute.call(mockContext, 0)).rejects.toThrow();
+      await expect(execute.call(mockContext, [{ json: {} }])).rejects.toThrow();
     });
 
     it('deve tratar strings vazias', async () => {
       // Arrange
       mockContext.getNodeParameter = jest.fn().mockReturnValue('');
+      mockContext.continueOnFail = jest.fn().mockReturnValue(false);
       
-      mockRequest.mockRejectedValueOnce({
-        response: {
-          status: 400,
-          data: { error: 'Invalid parameter' }
-        }
-      });
+      (hotmartApiRequestTyped as jest.Mock).mockRejectedValueOnce(new Error('Invalid parameter'));
       
       // Act & Assert
-      await expect(execute.call(mockContext, 0)).rejects.toThrow();
+      await expect(execute.call(mockContext, [{ json: {} }])).rejects.toThrow();
     });
   });
 });
