@@ -231,6 +231,65 @@ de compra e histórico de cada segmento de cliente"
 - ⚡ **Resposta Instantânea**: Execução e análise em tempo real para tomada de decisão
 - 🛡️ **Validação Automática**: Prevenção de erros através de validação inteligente de parâmetros
 
+## 🔍 Rate Limit Monitoring - NOVO!
+
+### 📊 Informações Automáticas de Rate Limit
+
+Todas as requisições agora incluem informações de rate limit da API Hotmart no campo `_rateLimit`:
+
+```javascript
+{
+  "data": [...], // Dados normais da API
+  "_rateLimit": {
+    "hasRateLimitInfo": true,
+    "limit": 1000,           // Limite total por período
+    "remaining": 945,        // Requisições restantes
+    "reset": 1609459200,     // Timestamp Unix do reset
+    "resetTime": "2021-01-01T00:00:00.000Z" // Data legível do reset
+  }
+}
+```
+
+### 🎯 Casos de Uso Práticos
+
+**1. Prevenção de Bloqueios:**
+```javascript
+if ($json._rateLimit?.remaining < 10) {
+  // Aguardar antes da próxima requisição
+  await wait(60); // 1 minuto
+}
+```
+
+**2. Monitoramento Proativo:**
+```javascript
+// Enviar alerta quando uso > 90%
+const usage = (rateLimit.limit - rateLimit.remaining) / rateLimit.limit;
+if (usage > 0.9) {
+  await sendSlackAlert("Rate limit alto: " + usage + "%");
+}
+```
+
+**3. Otimização Automática:**
+```javascript
+// AI Agents podem adaptar comportamento
+if (rateLimit.remaining < 50) {
+  return "Aguardando reset do rate limit para continuar processamento";
+}
+```
+
+### 📋 Headers Suportados
+
+A funcionalidade detecta automaticamente diversos padrões de headers:
+
+- **RFC 6585**: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
+- **Hotmart Específico**: `X-Hotmart-RateLimit-*`
+- **Retry-After**: Para casos de limite atingido (HTTP 429)
+- **Case-insensitive**: Funciona independente de maiúscula/minúscula
+
+### 💡 Exemplo Completo
+
+Veja um workflow completo em: [`examples/rate-limit-usage-example.json`](./examples/rate-limit-usage-example.json)
+
 ## 🎯 RFC-007: Repository Enhancements - COMPLETO
 
 ### 🚀 Novidades da v0.6.6
