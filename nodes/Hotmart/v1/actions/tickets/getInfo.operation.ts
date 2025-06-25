@@ -1,9 +1,14 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // EVENTO - 3 níveis (sem "Todos" pois é obrigatório)
   {
     displayName: 'Evento',
@@ -73,7 +78,8 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[0-9]+$',
-      validationMessage: 'Use apenas números. O ID do evento deve conter apenas dígitos (ex: 1234567)',
+      validationMessage:
+        'Use apenas números. O ID do evento deve conter apenas dígitos (ex: 1234567)',
     },
   },
 ];
@@ -92,7 +98,7 @@ export const execute = async function (
       // Processar campo com padrão 3 níveis
       const eventMode = this.getNodeParameter('eventMode', i) as string;
       let eventId: string;
-      
+
       if (eventMode === 'list') {
         eventId = this.getNodeParameter('event_id', i) as string;
       } else {

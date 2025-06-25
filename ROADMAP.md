@@ -5,6 +5,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
 ## 📌 Versão Atual: 0.6.6 (STABLE)
 
 ### ✅ Conquistas Recentes
+
 - Outputs dinâmicos 100% funcionais
 - Smart mode: 15 outputs separados por tipo de evento
 - Super Smart mode: 18 outputs com separação granular
@@ -16,6 +17,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
 ## 🎯 Próximas Prioridades
 
 ### 1. **Cobertura de Testes - Os Últimos 6.76%** 🧪
+
 - **Status**: Planejado
 - **Esforço**: 3-4 horas
 - **Meta**: Alcançar 100% de cobertura
@@ -26,6 +28,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
   - Casos de erro específicos
 
 ### 2. **Melhorias na Documentação** 📚
+
 - **Status**: Em andamento
 - **Esforço**: Contínuo
 - **Tarefas**:
@@ -36,6 +39,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
   - [ ] Guia de migração de versões antigas
 
 ### 3. **Templates de Workflows Avançados** 🔧
+
 - **Status**: Parcialmente completo (6 templates básicos já criados)
 - **Esforço**: 1 semana
 - **Templates planejados**:
@@ -48,6 +52,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
   - [ ] Sistema de notificações multi-canal
 
 ### 4. **Completar Cobertura de Operações da API** 🔌
+
 - **Status**: Análise
 - **Esforço**: 1-2 dias por operação
 - **Operações já implementadas**:
@@ -64,6 +69,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
   - [ ] Endpoints novos que a Hotmart liberar
 
 ### 5. **Melhorias de Performance** ⚡
+
 - **Status**: Planejado
 - **Esforço**: 1-2 semanas
 - **Otimizações**:
@@ -74,6 +80,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
   - [ ] Compressão de requests/responses
 
 ### 6. **Melhorias no HotmartTrigger** 🎯
+
 - **Status**: Planejado
 - **Esforço**: 3-5 dias
 - **Features**:
@@ -86,16 +93,19 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
 ## 🚀 Features Futuras (Backlog)
 
 ### Integrações com Ecossistema Hotmart
+
 - [ ] Novas APIs que a Hotmart disponibilizar
 - [ ] Endpoints adicionais conforme documentação oficial
 
 ### Melhorias de Developer Experience
+
 - [ ] CLI para gerar boilerplate de operações
 - [ ] Testes automatizados contra sandbox Hotmart
 - [ ] Mock server para desenvolvimento local
 - [ ] Gerador de tipos TypeScript da API
 
 ### Features Enterprise
+
 - [ ] Rate limiting inteligente por conta
 - [ ] Logs estruturados para observability
 - [ ] Métricas Prometheus/Grafana
@@ -104,6 +114,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
 ## 📊 Métricas de Qualidade
 
 ### Metas Atuais
+
 - ✅ Cobertura de testes > 90% (atual: 93.24%)
 - ✅ Zero warnings de lint
 - ✅ Build sem erros de TypeScript
@@ -137,6 +148,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
 ## 📌 Operações e Eventos Confirmados da API
 
 ### Operações Implementadas ✅
+
 - **Club**: getAll, getModules, getPages, getProgress
 - **Coupon**: create, delete, get
 - **Product**: getAll
@@ -146,6 +158,7 @@ Este documento lista as próximas features e melhorias planejadas para o projeto
 - **Negotiate**: generateNegotiation
 
 ### Eventos de Webhook Suportados ✅
+
 - **Eventos de Compra**: PURCHASE_APPROVED, PURCHASE_COMPLETE, PURCHASE_CANCELED, PURCHASE_REFUNDED, PURCHASE_CHARGEBACK, PURCHASE_BILLET_PRINTED, PURCHASE_DELAYED, PURCHASE_PROTEST, PURCHASE_OUT_OF_SHOPPING_CART, PURCHASE_EXPIRED
 - **Eventos de Assinatura**: SUBSCRIPTION_CANCELLATION, SWITCH_PLAN, UPDATE_SUBSCRIPTION_CHARGE_DATE
 - **Eventos de Área de Membros**: CLUB_FIRST_ACCESS, CLUB_MODULE_COMPLETED

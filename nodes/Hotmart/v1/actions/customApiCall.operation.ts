@@ -31,8 +31,10 @@ export async function execute(
   _items: INodeExecutionData[]
 ): Promise<INodeExecutionData[][]> {
   // Log usando o logger do n8n ao invés de console.log
-  this.logger.warn('Tentativa de usar Custom API Call no nó Hotmart. Esta funcionalidade está desativada.');
-  
+  this.logger.warn(
+    'Tentativa de usar Custom API Call no nó Hotmart. Esta funcionalidade está desativada.'
+  );
+
   // Retorna um array vazio para evitar erros
   // Não execute nenhuma operação real aqui
   this.logger.warn(

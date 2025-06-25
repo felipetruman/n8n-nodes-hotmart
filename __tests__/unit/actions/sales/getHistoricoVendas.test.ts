@@ -1,17 +1,17 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/request';
+import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
 import { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 
 // Mock dos módulos
-jest.mock('../../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
 
 // Mock do console.log
 global.console.log = jest.fn();
 
 describe('Sales - Get Historico Vendas Operation', () => {
   let mockThis: IExecuteFunctions;
-  let mockHotmartApiRequest: jest.Mock;
+  let mockHotmartApiRequestTyped: jest.Mock;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -19,8 +19,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
     mockThis.getNode = jest.fn().mockReturnValue({ name: 'Hotmart' });
     mockThis.continueOnFail = jest.fn().mockReturnValue(false);
     
-    // Mock hotmartApiRequest
-    mockHotmartApiRequest = request.hotmartApiRequest as jest.Mock;
+    // Mock logger
+    mockThis.logger = {
+      debug: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warn: jest.fn(),
+    };
+    
+    // Mock hotmartApiRequestTyped
+    mockHotmartApiRequestTyped = requestTyped.hotmartApiRequestTyped as jest.Mock;
   });
 
   describe('execute', () => {
@@ -37,6 +45,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'quickPeriod') return undefined; // Sem período rápido
           if (param === 'filters') return {};
           if (param === 'limit') return 10;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
@@ -47,22 +56,26 @@ describe('Sales - Get Historico Vendas Operation', () => {
         ]
       };
 
-      mockHotmartApiRequest.mockResolvedValueOnce(mockResponse);
+      mockHotmartApiRequestTyped.mockResolvedValueOnce(mockResponse);
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(mockHotmartApiRequest).toHaveBeenCalledTimes(1);
-      expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
         'GET',
         '/payments/api/v1/sales/history',
         {},
-        { max_results: 10 }
+        { max_results: 10 }  // Com limit=10 e maxResults=100, busca min(10, 100) = 10
       );
 
-      expect(result).toEqual([[
-        { json: mockResponse.items[0], pairedItem: { item: 0 } },
-        { json: mockResponse.items[1], pairedItem: { item: 0 } }
-      ]]);
+      // Com a nova implementação, o primeiro item é metadata
+      expect(result[0]).toHaveLength(3); // metadata + 2 items
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(result[0][0].json.metadata.pagination).toBeDefined();
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(2);
+      expect(result[0][1]).toEqual({ json: mockResponse.items[0], pairedItem: { item: 0 } });
+      expect(result[0][2]).toEqual({ json: mockResponse.items[1], pairedItem: { item: 0 } });
     });
 
     it('should apply transaction status filter', async () => {
@@ -77,14 +90,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'quickPeriod') return undefined; // Sem período rápido
           if (param === 'filters') return {};
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
-      mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
 
       await execute.call(mockThis, testItems);
 
-      expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
         'GET',
         '/payments/api/v1/sales/history',
         {},
@@ -109,14 +124,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
             endDate: '2024-01-31T23:59:59Z'
           };
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
-      mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
 
       await execute.call(mockThis, testItems);
 
-      expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
         'GET',
         '/payments/api/v1/sales/history',
         {},
@@ -147,14 +164,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
             endDate: '2024-01-31T23:59:59Z'
           };
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
-      mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
 
       await execute.call(mockThis, testItems);
 
-      expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
         'GET',
         '/payments/api/v1/sales/history',
         {},
@@ -193,14 +212,16 @@ describe('Sales - Get Historico Vendas Operation', () => {
         page_info: { next_page_token: null }
       };
 
-      mockHotmartApiRequest
+      mockHotmartApiRequestTyped
         .mockResolvedValueOnce(page1)
         .mockResolvedValueOnce(page2);
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(mockHotmartApiRequest).toHaveBeenCalledTimes(2);
-      expect(result[0]).toHaveLength(3);
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(2);
+      // metadata + 3 items
+      expect(result[0]).toHaveLength(4);
+      expect(result[0][0].json).toHaveProperty('metadata');
     });
 
     it('should handle errors with continueOnFail=true', async () => {
@@ -213,12 +234,13 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'productFilterMode') return 'all';
           if (param === 'filters') return {};
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
       mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 
       const error = new Error('API Error');
-      mockHotmartApiRequest.mockRejectedValueOnce(error);
+      mockHotmartApiRequestTyped.mockRejectedValueOnce(error);
 
       const result = await execute.call(mockThis, testItems);
 
@@ -240,12 +262,13 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'productFilterMode') return 'all';
           if (param === 'filters') return {};
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
       mockThis.continueOnFail = jest.fn().mockReturnValue(false);
 
       const error = new Error('API Error');
-      mockHotmartApiRequest.mockRejectedValueOnce(error);
+      mockHotmartApiRequestTyped.mockRejectedValueOnce(error);
 
       await expect(execute.call(mockThis, testItems)).rejects.toThrow('API Error');
     });
@@ -260,14 +283,18 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'productFilterMode') return 'all';
           if (param === 'filters') return {};
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
-      mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result).toEqual([[]]);
+      // Com resposta vazia, ainda retorna metadata
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
     });
 
     it('should handle empty items array', async () => {
@@ -282,17 +309,21 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'productFilterMode') return 'all';
           if (param === 'filters') return {};
           if (param === 'limit') return 10;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
-      mockHotmartApiRequest.mockResolvedValueOnce({ 
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ 
         items: [{ transaction: 'HP123', status: 'approved' }] 
       });
 
       const result = await execute.call(mockThis, emptyItems);
 
-      expect(result[0]).toHaveLength(1);
-      expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      // metadata + 1 item
+      expect(result[0]).toHaveLength(2);
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
         'GET',
         '/payments/api/v1/sales/history',
         {},
@@ -312,16 +343,18 @@ describe('Sales - Get Historico Vendas Operation', () => {
             transaction: 'HP999888777'
           };
           if (param === 'limit') return 10;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
-      mockHotmartApiRequest.mockResolvedValueOnce({ 
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ 
         items: [{ transaction: 'HP999888777', status: 'approved' }] 
       });
 
       await execute.call(mockThis, testItems);
 
-      expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
         'GET',
         '/payments/api/v1/sales/history',
         {},
@@ -342,14 +375,18 @@ describe('Sales - Get Historico Vendas Operation', () => {
           if (param === 'productFilterMode') return 'all';
           if (param === 'filters') return {};
           if (param === 'limit') return 10;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
-      mockHotmartApiRequest.mockResolvedValueOnce({}); // Response without items
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({}); // Response without items
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result).toEqual([[]]);
+      // Com resposta vazia, ainda retorna metadata
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
     });
   });
 });

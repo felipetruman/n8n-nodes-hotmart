@@ -1,5 +1,4 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import type { ProductQueryParams, ProductItem } from '../../types';
 import {
   returnAllOption,
@@ -9,20 +8,19 @@ import {
   productFormatOptions,
 } from '../common.descriptions';
 import { buildQueryParams } from '../../helpers/queryBuilder';
+import { handlePagination } from '../../helpers/paginationHandler';
 
 // Mapeamento de status para português
 const statusMap: Record<string, string> = {
-  'ACTIVE': 'Ativo',
-  'CHANGES_PENDING_ON_PRODUCT': 'Alterações Pendentes',
-  'DELETED': 'Excluído',
-  'DRAFT': 'Rascunho',
-  'IN_REVIEW': 'Em Análise',
-  'NOT_APPROVED': 'Não Aprovado',
-  'PAUSED': 'Pausado',
-  'PUBLISHED': 'Publicado'
+  ACTIVE: 'Ativo',
+  CHANGES_PENDING_ON_PRODUCT: 'Alterações Pendentes',
+  DELETED: 'Excluído',
+  DRAFT: 'Rascunho',
+  IN_REVIEW: 'Em Análise',
+  NOT_APPROVED: 'Não Aprovado',
+  PAUSED: 'Pausado',
+  PUBLISHED: 'Publicado',
 };
-
-type ProductListResponse = { items: ProductItem[]; page_info?: { next_page_token?: string } };
 
 export const description: INodeProperties[] = [
   {
@@ -53,6 +51,13 @@ export const description: INodeProperties[] = [
   },
   {
     ...maxResultsOption,
+    default: 100,
+    description:
+      'Configure o número máximo de itens a retornar por página ao paginar. Valor máximo: 500',
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
     displayOptions: {
       show: {
         resource: ['product'],
@@ -61,9 +66,9 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  
+
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // PRODUTO - 3 níveis
   {
     displayName: 'Filtrar por Produto',
@@ -134,11 +139,11 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: "^[0-9]+$",
-      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Formato inválido. Use apenas números (ex: 1234567)',
     },
   },
-  
+
   // STATUS - 3 níveis
   {
     displayName: 'Filtrar por Status',
@@ -211,7 +216,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: ACTIVE)',
     },
   },
-  
+
   // FORMATO - 3 níveis
   {
     displayName: 'Filtrar por Formato',
@@ -298,17 +303,17 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      
+
       // Processar campo com padrão 3 níveis
       const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
       let productId: string | undefined;
-      
+
       if (productFilterMode === 'list') {
         productId = this.getNodeParameter('productId', i) as string;
       } else if (productFilterMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
       }
-      
+
       // Processar STATUS com padrão 3 níveis
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       let status: string | undefined;
@@ -317,7 +322,7 @@ export const execute = async function (
       } else if (statusMode === 'manual') {
         status = this.getNodeParameter('statusManual', i) as string;
       }
-      
+
       // Processar FORMATO com padrão 3 níveis
       const formatMode = this.getNodeParameter('formatMode', i, 'all') as string;
       let format: string | undefined;
@@ -329,7 +334,7 @@ export const execute = async function (
 
       // Preparar filtros para a utility
       const processedFilters: Record<string, string> = {};
-      
+
       // Adicionar filtros se especificados
       if (productId) {
         processedFilters.id = productId;
@@ -340,115 +345,35 @@ export const execute = async function (
       if (format) {
         processedFilters.format = format;
       }
-      
+
       // Usar a utility - campos já estão com os nomes corretos (id, status, format)
       const qs = buildQueryParams(processedFilters) as ProductQueryParams;
 
-      if (returnAll) {
-        // SOLUÇÃO DIRETA: Implementação manual de paginação
-        // Inicializar com valor máximo permitido pela API (500)
-        qs.max_results = 500;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-        // Resultados acumulados
-        const allItems: ProductItem[] = [];
-        let hasMorePages = true;
-
-        // Loop manual de paginação
-        while (hasMorePages) {
-          // Log para depuração
-          this.logger.debug(
-            '\n[Paginação manual] Requisição com parâmetros:',
-            qs
-          );
-
-          // Fazer requisição
-          const response = await hotmartApiRequestTyped<ProductListResponse>(
-            this,
-            'GET',
-            '/products/api/v1/products',
-            {},
-            qs
-          );
-
-          // Adicionar itens da página atual
-          if (response && response.items && Array.isArray(response.items)) {
-            this.logger.debug(`\n[Paginação manual] Recebidos ${response.items.length} itens`);
-            allItems.push(...response.items);
-          }
-
-          // Verificar se há mais páginas
-          if (response && response.page_info && response.page_info.next_page_token) {
-            // Tem próxima página, atualizar token
-            qs.page_token = response.page_info.next_page_token;
-            this.logger.debug(`\n[Paginação manual] Próxima página disponível: ${qs.page_token}`);
-
-            // Pequeno delay para evitar problemas de rate limit
-            await new Promise((resolve) => {
-              Promise.resolve().then(resolve);
-            });
-          } else {
-            // Não tem mais páginas
-            hasMorePages = false;
-            this.logger.debug('\n[Paginação manual] Fim da paginação');
-          }
-        }
-
-        this.logger.debug(`\n[Paginação manual] Total de itens: ${allItems.length}`);
-
-        // Formatar produtos para mostrar ID primeiro e status
-        const formattedItems = allItems.map(item => {
+      const executionData = await handlePagination<ProductItem>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/products/api/v1/products',
+        queryParams: qs,
+        returnAll,
+        limit,
+        maxResults,
+        // Função para formatar itens (opcional)
+        formatItem: (item: ProductItem) => {
           const statusLabel = statusMap[item.status] || item.status;
           return {
             ...item,
             name: `${item.id} - ${item.name} (${statusLabel})`,
             original_name: item.name,
-            status_label: statusLabel
+            status_label: statusLabel,
           };
-        });
+        },
+      });
 
-        // Correção: Passando o array diretamente, como no getAll.operation.ts que funciona
-        const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(formattedItems),
-          { itemData: { item: i } }
-        );
-
-        returnData.push(...executionData);
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        qs.max_results = limit || 50;
-
-        const response = await hotmartApiRequestTyped<{
-          items: ProductItem[];
-          page_info?: { next_page_token?: string };
-        }>(
-          this,
-          'GET',
-          '/products/api/v1/products',
-          {},
-          qs
-        );
-
-        // Processar resultados para o caso onde returnAll=false
-        const items = response.items || [];
-        
-        // Formatar produtos para mostrar ID primeiro e status
-        const formattedItems = items.map(item => {
-          const statusLabel = statusMap[item.status] || item.status;
-          return {
-            ...item,
-            name: `${item.id} - ${item.name} (${statusLabel})`,
-            original_name: item.name,
-            status_label: statusLabel
-          };
-        });
-        
-        const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(formattedItems),
-          { itemData: { item: i } }
-        );
-
-        returnData.push(...executionData);
-      }
+      returnData.push(...executionData);
     } catch (error) {
       if (this.continueOnFail()) {
         returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });

@@ -3,23 +3,28 @@ import { createMockExecuteFunction } from '../../../helpers/mocks';
 import type { IExecuteFunctions } from 'n8n-workflow';
 
 // Mock the request module
-jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
-  hotmartApiRequest: jest.fn(),
-}));
+jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped', () => ({
-  hotmartApiRequestTyped: jest.fn(),
-}));
-
-import { hotmartApiRequest } from '../../../../nodes/Hotmart/v1/transport/request';
-import { hotmartApiRequestTyped } from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
 
 describe('Coupon get operation', () => {
   let mockThis: IExecuteFunctions;
+  let mockHotmartApiRequestTyped: jest.Mock;
 
   beforeEach(() => {
     mockThis = createMockExecuteFunction();
     jest.clearAllMocks();
+    
+    // Mock logger
+    mockThis.logger = {
+      debug: jest.fn(),
+      error: jest.fn(),
+      info: jest.fn(),
+      warn: jest.fn(),
+    };
+    
+    // Mock mockHotmartApiRequestTyped
+    mockHotmartApiRequestTyped = requestTyped.hotmartApiRequestTyped as jest.Mock;
   });
 
   it('should get coupons successfully', async () => {
@@ -40,21 +45,25 @@ describe('Coupon get operation', () => {
       if (param === 'productFilterMode') return 'manual';
       if (param === 'product_idManual') return 'prod_1234567890';
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       return defaultValue;
     });
 
     // Mock the API request
-    (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockCoupons);
+    mockHotmartApiRequestTyped.mockResolvedValueOnce(mockCoupons);
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json.coupon_code).toBe('DESCONTO20');
-    expect(result[0][0].json.discount_percentage).toBe('20%');
-    expect(result[0][0].json.coupon_info).toBe('DESCONTO20 - 20% (ACTIVE)');
+    // Com metadata + 1 item
+    expect(result[0]).toHaveLength(2);
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(result[0][1].json.coupon_code).toBe('DESCONTO20');
+    expect(result[0][1].json.discount_percentage).toBe('20%');
+    expect(result[0][1].json.coupon_info).toBe('DESCONTO20 - 20% (ACTIVE)');
     
-    expect(hotmartApiRequest).toHaveBeenCalledWith(
+    expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+      mockThis,
       'GET',
       '/products/api/v1/coupon/product/prod_1234567890',
       {},
@@ -68,10 +77,11 @@ describe('Coupon get operation', () => {
       if (param === 'productFilterMode') return 'manual';
       if (param === 'product_idManual') return 'prod_invalid123';
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       return defaultValue;
     });
 
-    (hotmartApiRequest as jest.Mock).mockRejectedValueOnce(new Error('Product not found'));
+    mockHotmartApiRequestTyped.mockRejectedValueOnce(new Error('Product not found'));
 
     (mockThis.continueOnFail as jest.Mock).mockReturnValueOnce(true);
 
@@ -88,10 +98,11 @@ describe('Coupon get operation', () => {
       if (param === 'productFilterMode') return 'manual';
       if (param === 'product_idManual') return 'prod_invalid123';
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       return defaultValue;
     });
 
-    (hotmartApiRequest as jest.Mock).mockRejectedValueOnce(new Error('Product not found'));
+    mockHotmartApiRequestTyped.mockRejectedValueOnce(new Error('Product not found'));
 
     (mockThis.continueOnFail as jest.Mock).mockReturnValueOnce(false);
 
@@ -125,19 +136,21 @@ describe('Coupon get operation', () => {
       return defaultValue;
     });
 
-    (hotmartApiRequestTyped as jest.Mock)
+    (mockHotmartApiRequestTyped as jest.Mock)
       .mockResolvedValueOnce(mockFirstPage)
       .mockResolvedValueOnce(mockSecondPage);
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(3);
-    expect(result[0][0].json.coupon_code).toBe('COUPON1');
-    expect(result[0][1].json.coupon_code).toBe('COUPON2');
-    expect(result[0][2].json.coupon_code).toBe('COUPON3');
+    // metadata + 3 itens
+    expect(result[0]).toHaveLength(4);
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(result[0][1].json.coupon_code).toBe('COUPON1');
+    expect(result[0][2].json.coupon_code).toBe('COUPON2');
+    expect(result[0][3].json.coupon_code).toBe('COUPON3');
 
-    expect(hotmartApiRequestTyped).toHaveBeenCalledTimes(2);
+    expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(2);
   });
 
   it('should handle empty items array', async () => {
@@ -147,6 +160,7 @@ describe('Coupon get operation', () => {
       if (param === 'productFilterMode') return 'manual';
       if (param === 'product_idManual') return 'prod_1234567890';
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       return defaultValue;
     });
 
@@ -160,14 +174,15 @@ describe('Coupon get operation', () => {
       ]
     };
 
-    (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockCoupons);
+    mockHotmartApiRequestTyped.mockResolvedValueOnce(mockCoupons);
 
     // Call with empty items array
     const result = await execute.call(mockThis, []);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json.coupon_code).toBe('EMPTY_TEST');
+    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(result[0][1].json.coupon_code).toBe('EMPTY_TEST');
   });
 
   it('should handle coupons without discount field', async () => {
@@ -186,19 +201,21 @@ describe('Coupon get operation', () => {
       if (param === 'productFilterMode') return 'manual';
       if (param === 'product_idManual') return 'prod_1234567890';
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       return defaultValue;
     });
 
-    (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockCoupons);
+    mockHotmartApiRequestTyped.mockResolvedValueOnce(mockCoupons);
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json.coupon_code).toBe('NO_DISCOUNT');
+    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(result[0][1].json.coupon_code).toBe('NO_DISCOUNT');
     // Should not have discount_percentage or coupon_info
-    expect(result[0][0].json.discount_percentage).toBeUndefined();
-    expect(result[0][0].json.coupon_info).toBeUndefined();
+    expect(result[0][1].json.discount_percentage).toBeUndefined();
+    expect(result[0][1].json.coupon_info).toBeUndefined();
   });
 
   it('should handle coupons without status field', async () => {
@@ -217,19 +234,21 @@ describe('Coupon get operation', () => {
       if (param === 'productFilterMode') return 'manual';
       if (param === 'product_idManual') return 'prod_1234567890';
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       return defaultValue;
     });
 
-    (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockCoupons);
+    mockHotmartApiRequestTyped.mockResolvedValueOnce(mockCoupons);
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json.coupon_code).toBe('NO_STATUS');
-    expect(result[0][0].json.discount_percentage).toBe('25%');
+    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(result[0][1].json.coupon_code).toBe('NO_STATUS');
+    expect(result[0][1].json.discount_percentage).toBe('25%');
     // Should have coupon_info with 'unknown' status
-    expect(result[0][0].json.coupon_info).toBe('NO_STATUS - 25% (unknown)');
+    expect(result[0][1].json.coupon_info).toBe('NO_STATUS - 25% (unknown)');
   });
 
   it('should handle pagination without page_info', async () => {
@@ -247,13 +266,14 @@ describe('Coupon get operation', () => {
       return defaultValue;
     });
 
-    (hotmartApiRequestTyped as jest.Mock).mockResolvedValueOnce(mockPage);
+    (mockHotmartApiRequestTyped as jest.Mock).mockResolvedValueOnce(mockPage);
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(1);
-    expect(hotmartApiRequestTyped).toHaveBeenCalledTimes(1);
+    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
   });
 
   it('should handle response without items field', async () => {
@@ -269,14 +289,16 @@ describe('Coupon get operation', () => {
       if (param === 'productFilterMode') return 'manual';
       if (param === 'product_idManual') return 'prod_1234567890';
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       return defaultValue;
     });
 
-    (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(mockResponse);
+    mockHotmartApiRequestTyped.mockResolvedValueOnce(mockResponse);
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(0); // Deve retornar array vazio
+    expect(result[0]).toHaveLength(1); // Apenas metadata quando não há items
+    expect(result[0][0].json).toHaveProperty('metadata');
   });
 });

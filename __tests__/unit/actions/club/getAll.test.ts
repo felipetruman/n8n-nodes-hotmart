@@ -35,11 +35,14 @@ describe('Club - Get All Operation', () => {
     const testItems: INodeExecutionData[] = [{ json: {} }];
 
     it('should fetch club students', async () => {
-      mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club-123') // subdomain
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+      mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+        if (param === 'returnAll') return false;
+        if (param === 'subdomain') return 'club-123';
+        if (param === 'filters') return {};
+        if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
+        return defaultValue;
+      });
 
       const mockResponse = {
         items: [
@@ -60,22 +63,26 @@ describe('Club - Get All Operation', () => {
         {},
         { 
           subdomain: 'club-123',
-          max_results: 10
+          max_results: 10  // Com limit=10, busca apenas 10 items
         }
       );
 
-      expect(result).toEqual([[
-        { json: mockResponse.items[0], pairedItem: { item: 0 } },
-        { json: mockResponse.items[1], pairedItem: { item: 0 } }
-      ]]);
+      // Com a nova implementação, o primeiro item é metadata
+      expect(result[0]).toHaveLength(3); // metadata + 2 items
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(result[0][1]).toEqual({ json: mockResponse.items[0], pairedItem: { item: 0 } });
+      expect(result[0][2]).toEqual({ json: mockResponse.items[1], pairedItem: { item: 0 } });
     });
 
     it('should handle errors with continueOnFail=true', async () => {
-      mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club-123') // subdomain
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+      mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+        if (param === 'returnAll') return false;
+        if (param === 'subdomain') return 'club-123';
+        if (param === 'filters') return {};
+        if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
+        return defaultValue;
+      });
       mockThis.continueOnFail = jest.fn().mockReturnValue(true);
 
       const error = new Error('API Error');
@@ -83,6 +90,7 @@ describe('Club - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
+      // Com erro, retorna apenas o erro (sem metadata)
       expect(result).toEqual([[
         {
           json: { error: 'API Error' },
@@ -92,11 +100,14 @@ describe('Club - Get All Operation', () => {
     });
 
     it('should throw error with continueOnFail=false', async () => {
-      mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club-123') // subdomain
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+      mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+        if (param === 'returnAll') return false;
+        if (param === 'subdomain') return 'club-123';
+        if (param === 'filters') return {};
+        if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
+        return defaultValue;
+      });
       mockThis.continueOnFail = jest.fn().mockReturnValue(false);
 
       const error = new Error('API Error');
@@ -106,17 +117,22 @@ describe('Club - Get All Operation', () => {
     });
 
     it('should handle empty response', async () => {
-      mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(false) // returnAll
-        .mockReturnValueOnce('club-123') // subdomain
-        .mockReturnValueOnce({}) // filters
-        .mockReturnValueOnce(10); // limit
+      mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+        if (param === 'returnAll') return false;
+        if (param === 'subdomain') return 'club-123';
+        if (param === 'filters') return {};
+        if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
+        return defaultValue;
+      });
 
       mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result).toEqual([[]]);
+      // Com resposta vazia, ainda retorna metadata
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toHaveProperty('metadata');
     });
 
     it('should handle returnAll with pagination', async () => {
@@ -124,6 +140,8 @@ describe('Club - Get All Operation', () => {
         if (param === 'returnAll') return true;
         if (param === 'subdomain') return 'club-123';
         if (param === 'filters') return {};
+        if (param === 'limit') return 50;
+        if (param === 'maxResults') return 100;
         return undefined;
       });
 
@@ -162,22 +180,28 @@ describe('Club - Get All Operation', () => {
       expect(firstCall[2]).toBe('/club/api/v1/users');
       expect(firstCall[4]).toMatchObject({
         subdomain: 'club-123',
-        max_results: 500
+        max_results: 500  // Com returnAll=true, usa 500
       });
       
       // Verificar segunda chamada tem page_token
       const secondCall = mockHotmartApiRequestTyped.mock.calls[1];
       expect(secondCall[4]).toHaveProperty('page_token');
 
-      expect(result[0]).toHaveLength(3);
-      expect(mockThis.logger.debug).toHaveBeenCalled();
+      // metadata + 3 items
+      expect(result[0]).toHaveLength(4);
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(mockThis.logger?.debug).toHaveBeenCalled();
     });
 
     it('should handle returnAll without page_info', async () => {
-      mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce('club-123') // subdomain
-        .mockReturnValueOnce({}); // filters
+      mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+        if (param === 'returnAll') return true;
+        if (param === 'subdomain') return 'club-123';
+        if (param === 'filters') return {};
+        if (param === 'limit') return defaultValue === undefined ? 50 : defaultValue;
+        if (param === 'maxResults') return defaultValue === undefined ? 100 : defaultValue;
+        return defaultValue;
+      });
 
       const mockResponse = {
         items: [
@@ -192,14 +216,20 @@ describe('Club - Get All Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
-      expect(result[0]).toHaveLength(2);
+      // metadata + 2 items
+      expect(result[0]).toHaveLength(3);
+      expect(result[0][0].json).toHaveProperty('metadata');
     });
 
     it('should handle returnAll with no items in response', async () => {
-      mockThis.getNodeParameter = jest.fn()
-        .mockReturnValueOnce(true) // returnAll
-        .mockReturnValueOnce('club-123') // subdomain
-        .mockReturnValueOnce({}); // filters
+      mockThis.getNodeParameter = jest.fn().mockImplementation((param: string, index: number, defaultValue?: any) => {
+        if (param === 'returnAll') return true;
+        if (param === 'subdomain') return 'club-123';
+        if (param === 'filters') return {};
+        if (param === 'limit') return defaultValue === undefined ? 50 : defaultValue;
+        if (param === 'maxResults') return defaultValue === undefined ? 100 : defaultValue;
+        return defaultValue;
+      });
 
       const mockResponse = {
         page_info: {
@@ -213,7 +243,12 @@ describe('Club - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result[0]).toHaveLength(0);
+      // Com returnAll=true e sem items, ainda retorna metadata
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(result[0][0].json.metadata).toBeDefined();
+      expect(result[0][0].json.metadata.pagination).toBeDefined();
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
     });
 
     it('should handle returnAll with filters', async () => {
@@ -223,6 +258,8 @@ describe('Club - Get All Operation', () => {
         if (param === 'filters') return {
           email: 'test@example.com'
         };
+        if (param === 'limit') return 50;
+        if (param === 'maxResults') return 100;
         return undefined;
       });
 
@@ -242,11 +279,13 @@ describe('Club - Get All Operation', () => {
         {},
         {
           subdomain: 'club-123',
-          max_results: 500,
+          max_results: 500,  // Com returnAll=true, usa 500
           email: 'test@example.com'
         }
       );
-      expect(result[0]).toHaveLength(1);
+      // metadata + 1 item
+      expect(result[0]).toHaveLength(2);
+      expect(result[0][0].json).toHaveProperty('metadata');
     });
 
     it('should handle empty items array', async () => {
@@ -257,6 +296,7 @@ describe('Club - Get All Operation', () => {
         if (param === 'subdomain') return 'test-subdomain';
         if (param === 'filters') return {};
         if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -270,7 +310,9 @@ describe('Club - Get All Operation', () => {
 
       const result = await execute.call(mockThis, emptyItems);
 
-      expect(result[0]).toHaveLength(2);
+      // metadata + 2 items
+      expect(result[0]).toHaveLength(3);
+      expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         mockThis,
         'GET',
@@ -278,7 +320,7 @@ describe('Club - Get All Operation', () => {
         {},
         expect.objectContaining({ 
           subdomain: 'test-subdomain',
-          max_results: 10
+          max_results: 10  // Com limit=10, busca apenas 10 items
         })
       );
     });
@@ -289,6 +331,7 @@ describe('Club - Get All Operation', () => {
         if (param === 'subdomain') return 'test-subdomain';
         if (param === 'filters') return {};
         if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -302,7 +345,9 @@ describe('Club - Get All Operation', () => {
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(0); // Deve retornar array vazio
+      // Apenas metadata quando não há items
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json).toHaveProperty('metadata');
     });
   });
 });

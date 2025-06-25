@@ -1,4 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
@@ -9,7 +14,8 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     placeholder: 'sub_123abc, sub_456def, sub_789ghi',
-    description: 'Lista de códigos de assinantes para cancelar, separados por vírgula. Formato: sub_[código]',
+    description:
+      'Lista de códigos de assinantes para cancelar, separados por vírgula. Formato: sub_[código]',
     hint: '⚠️ Máximo recomendado: 100 assinaturas por vez. Use vírgulas para separar os códigos',
     typeOptions: {
       rows: 3,
@@ -23,7 +29,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções',
-      description: 'Configurações adicionais para o cancelamento em lote de assinaturas',
+    description: 'Configurações adicionais para o cancelamento em lote de assinaturas',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',

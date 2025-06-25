@@ -39,10 +39,10 @@ function createBadRequestDetails(
   _body: Record<string, unknown>
 ): string {
   const details: string[] = [];
-  
+
   // Adicionar contexto do endpoint
   details.push(`📍 **Endpoint:** ${endpoint}`);
-  
+
   // Analisar parâmetros de query problemáticos
   const queryParams = Object.entries(query);
   if (queryParams.length > 0) {
@@ -52,49 +52,52 @@ function createBadRequestDetails(
       details.push(`   • ${key}: ${valueStr}`);
     });
   }
-  
+
   // Verificar problemas comuns
   const commonIssues: string[] = [];
-  
+
   // Email inválido
   const emailFields = ['buyerEmail', 'subscriberEmail', 'email'];
-  emailFields.forEach(field => {
+  emailFields.forEach((field) => {
     const emailValue = query[field] as string;
-    if (emailValue && (!emailValue.includes('@') || emailValue.includes('{{') || emailValue.includes('$('))) {
+    if (
+      emailValue &&
+      (!emailValue.includes('@') || emailValue.includes('{{') || emailValue.includes('$('))
+    ) {
       commonIssues.push(`❌ **${field}**: "${emailValue}" não é um email válido`);
     }
   });
-  
+
   // Datas inválidas
   const dateFields = ['startDate', 'endDate', 'created_at_start', 'created_at_end'];
-  dateFields.forEach(field => {
+  dateFields.forEach((field) => {
     const dateValue = query[field] as string;
     if (dateValue && (dateValue.includes('{{') || dateValue.includes('$('))) {
       commonIssues.push(`❌ **${field}**: "${dateValue}" parece ser uma expressão não resolvida`);
     }
   });
-  
+
   // IDs inválidos
   const idFields = ['productId', 'subscriberId', 'subscriptionId'];
-  idFields.forEach(field => {
+  idFields.forEach((field) => {
     const idValue = query[field];
     if (idValue && (String(idValue).includes('{{') || String(idValue).includes('$('))) {
       commonIssues.push(`❌ **${field}**: "${idValue}" parece ser uma expressão não resolvida`);
     }
   });
-  
+
   if (commonIssues.length > 0) {
     details.push(`\n⚠️ **Problemas identificados:**`);
     details.push(...commonIssues);
   }
-  
+
   // Sugestões de correção
   details.push(`\n💡 **Sugestões de correção:**`);
   details.push(`   • Verifique se todos os campos obrigatórios estão preenchidos`);
   details.push(`   • Confirme que expressões {{ }} estão sendo resolvidas corretamente`);
   details.push(`   • Valide formatos de email, datas e IDs`);
   details.push(`   • Teste com valores fixos primeiro para isolar o problema`);
-  
+
   // Adicionar erro original se disponível
   if (errorBody && typeof errorBody === 'object') {
     const errorStr = JSON.stringify(errorBody, null, 2);
@@ -103,7 +106,7 @@ function createBadRequestDetails(
       details.push(`\`\`\`json\n${errorStr}\n\`\`\``);
     }
   }
-  
+
   return details.join('\n');
 }
 
@@ -115,25 +118,37 @@ function createBadRequestDetails(
  */
 function extractRateLimitInfo(headers: Record<string, unknown>): RateLimitInfo {
   const rateLimitInfo: RateLimitInfo = {
-    hasRateLimitInfo: false
+    hasRateLimitInfo: false,
   };
 
   // Converter headers para lowercase para busca case-insensitive
   const lowerHeaders: Record<string, unknown> = {};
-  Object.keys(headers).forEach(key => {
+  Object.keys(headers).forEach((key) => {
     lowerHeaders[key.toLowerCase()] = headers[key];
   });
 
   // Padrões comuns de headers de rate limit
   const rateLimitPatterns = [
     // Padrão RFC 6585 e GitHub/Twitter
-    { limit: ['x-ratelimit-limit', 'x-rate-limit-limit'], remaining: ['x-ratelimit-remaining', 'x-rate-limit-remaining'], reset: ['x-ratelimit-reset', 'x-rate-limit-reset'] },
+    {
+      limit: ['x-ratelimit-limit', 'x-rate-limit-limit'],
+      remaining: ['x-ratelimit-remaining', 'x-rate-limit-remaining'],
+      reset: ['x-ratelimit-reset', 'x-rate-limit-reset'],
+    },
     // Padrão Hotmart (se específico)
-    { limit: ['x-hotmart-ratelimit-limit'], remaining: ['x-hotmart-ratelimit-remaining'], reset: ['x-hotmart-ratelimit-reset'] },
+    {
+      limit: ['x-hotmart-ratelimit-limit'],
+      remaining: ['x-hotmart-ratelimit-remaining'],
+      reset: ['x-hotmart-ratelimit-reset'],
+    },
     // Padrões alternativos
-    { limit: ['ratelimit-limit', 'rate-limit'], remaining: ['ratelimit-remaining', 'rate-remaining'], reset: ['ratelimit-reset', 'rate-reset'] },
+    {
+      limit: ['ratelimit-limit', 'rate-limit'],
+      remaining: ['ratelimit-remaining', 'rate-remaining'],
+      reset: ['ratelimit-reset', 'rate-reset'],
+    },
     // Retry-After header (RFC 7231)
-    { retryAfter: ['retry-after'] }
+    { retryAfter: ['retry-after'] },
   ];
 
   for (const pattern of rateLimitPatterns) {
@@ -167,7 +182,8 @@ function extractRateLimitInfo(headers: Record<string, unknown>): RateLimitInfo {
           const resetValue = parseInt(String(value), 10);
           rateLimitInfo.reset = resetValue;
           // Se é timestamp Unix, converter para data legível
-          if (resetValue > 1000000000) { // Timestamp Unix válido
+          if (resetValue > 1000000000) {
+            // Timestamp Unix válido
             rateLimitInfo.resetTime = new Date(resetValue * 1000).toISOString();
           }
           rateLimitInfo.hasRateLimitInfo = true;
@@ -189,7 +205,7 @@ function extractRateLimitInfo(headers: Record<string, unknown>): RateLimitInfo {
   }
 
   // Adicionar todos os headers relacionados a rate limit encontrados
-  Object.keys(lowerHeaders).forEach(key => {
+  Object.keys(lowerHeaders).forEach((key) => {
     if (key.includes('ratelimit') || key.includes('rate-limit') || key.includes('rate_limit')) {
       rateLimitInfo[key] = lowerHeaders[key];
       rateLimitInfo.hasRateLimitInfo = true;
@@ -237,14 +253,17 @@ export async function hotmartApiRequest<T>(
 
   // Processar datas automaticamente antes de processar arrays
   // Passa o endpoint para tratamento especial de Tickets/Events
-  const queryWithDates = processDateParameters(query as Record<string, unknown>, endpoint) as IDataObject;
-  
+  const queryWithDates = processDateParameters(
+    query as Record<string, unknown>,
+    endpoint
+  ) as IDataObject;
+
   // Processar query params manualmente para arrays
   let finalUrl = `${baseUrl}${endpoint}`;
-  
+
   // DEBUG: Log da requisição (removido para produção)
   // Informações de debug agora são enviadas apenas para o logger do n8n
-  
+
   const processedQuery: IDataObject = {};
   const arrayParams: string[] = [];
 
@@ -252,7 +271,7 @@ export async function hotmartApiRequest<T>(
   Object.entries(queryWithDates).forEach(([key, value]) => {
     if (Array.isArray(value)) {
       // Para arrays, criar múltiplos parâmetros
-      value.forEach(v => {
+      value.forEach((v) => {
         arrayParams.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(v))}`);
       });
     } else {
@@ -287,7 +306,6 @@ export async function hotmartApiRequest<T>(
       method: options.method,
       queryParams: query, // Log original params
       processedParams: options.qs,
-      body: options.body || undefined
     });
 
     const fullResponse = await this.helpers.httpRequestWithAuthentication.call(
@@ -300,24 +318,32 @@ export async function hotmartApiRequest<T>(
     const responseHeaders = fullResponse?.headers || {};
     const rateLimitInfo = extractRateLimitInfo(responseHeaders);
 
-    // Log da resposta
+    // Log resumido da resposta (sem o body completo)
     this.logger.debug('\n[Hotmart API Response]', {
       status: fullResponse?.statusCode || 'N/A',
-      headers: fullResponse?.headers || {},
-      body: fullResponse?.body || {}
+      endpoint: endpoint,
+      hasPageInfo: !!fullResponse?.body?.page_info,
+      hasTotalResults: !!(
+        fullResponse?.body?.page_info?.total_results || fullResponse?.body?.total_results
+      ),
+      totalResults:
+        fullResponse?.body?.page_info?.total_results ||
+        fullResponse?.body?.total_results ||
+        'não presente',
+      itemsCount: fullResponse?.body?.items?.length || 0,
     });
 
     // Log específico para rate limit se disponível
     if (rateLimitInfo.hasRateLimitInfo) {
       this.logger.info('\n[Hotmart API Rate Limit]', rateLimitInfo);
     }
-    
+
     // DEBUG: Log da resposta (removido para produção)
     // Status e resposta agora são enviados apenas para o logger do n8n
 
     // Adicionar informações de debug ao resultado
-    const result = fullResponse && fullResponse.body ? fullResponse.body : {} as T;
-    
+    const result = fullResponse && fullResponse.body ? fullResponse.body : ({} as T);
+
     // Se estiver em modo debug, adicionar _request info
     // Usar informações do contexto n8n ao invés de process.env
     const isDebugMode = this.getMode?.() === 'manual' || this.getNodeParameter?.('debug', 0, false);
@@ -329,16 +355,16 @@ export async function hotmartApiRequest<T>(
           url: options.url,
           headers: options.headers,
           params: options.qs,
-          body: options.body
+          body: options.body,
         },
         response: {
           statusCode: fullResponse?.statusCode,
-          headers: fullResponse?.headers
+          headers: fullResponse?.headers,
         },
-        rateLimit: rateLimitInfo
+        rateLimit: rateLimitInfo,
       };
     }
-    
+
     // Adicionar informações de rate limit ao resultado (sempre, não apenas em debug)
     const enhancedResult = result as T & { _rateLimit?: Record<string, unknown> };
     if (rateLimitInfo.hasRateLimitInfo) {
@@ -370,11 +396,11 @@ export async function hotmartApiRequest<T>(
     const statusCode = apiError.statusCode || apiError.response?.statusCode;
     const errorMessage = apiError.response?.body?.message || apiError.message;
     const errorBody = apiError.response?.body;
-    
+
     // Create enhanced error message with specific details
     let userMessage = '';
     let detailedDescription = '';
-    
+
     if (statusCode === 400) {
       // Bad Request - criar mensagem específica e útil
       userMessage = '🚨 Erro nos Parâmetros da Requisição';
@@ -398,7 +424,7 @@ export async function hotmartApiRequest<T>(
       ...(apiError.statusCode !== undefined && { statusCode: apiError.statusCode }),
       ...(apiError.response !== undefined && { response: apiError.response }),
     };
-    
+
     throw new NodeApiError(this.getNode(), errorData, {
       message: userMessage,
       description: detailedDescription,

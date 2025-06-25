@@ -23,7 +23,8 @@ export const resourceDescription: INodeProperties = {
     },
   ],
   default: 'generateNegotiation',
-  description: 'Gerencie negociações de parcelas em atraso, permitindo que clientes paguem múltiplas parcelas de uma vez com desconto opcional',
+  description:
+    'Gerencie negociações de parcelas em atraso, permitindo que clientes paguem múltiplas parcelas de uma vez com desconto opcional',
 };
 
 // Export description separately

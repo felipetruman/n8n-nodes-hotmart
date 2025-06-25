@@ -1,9 +1,13 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequest } from '../../transport/request';
-import { hotmartApiRequestTyped } from '../../transport/requestTyped';
-import { returnAllOption, limitOption, maxResultsOption } from '../common.descriptions';
-import type { CouponQueryParams, CouponItem, CouponListResponse } from '../../types';
-import { buildQueryParams } from '../../helpers/queryBuilder';
+import {
+  returnAllOption,
+  limitOption,
+  maxResultsOption,
+  customResponseField,
+} from '../common.descriptions';
+import type { CouponQueryParams, CouponItem } from '../../types';
+import { buildQueryParams, addCustomResponseToQuery } from '../../helpers/queryBuilder';
+import { handlePagination } from '../../helpers/paginationHandler';
 
 export const description: INodeProperties[] = [
   {
@@ -34,9 +38,9 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  
+
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // PRODUTO - 3 níveis
   {
     displayName: 'Filtrar por Produto',
@@ -102,8 +106,8 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: "^[0-9]+$",
-      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Formato inválido. Use apenas números (ex: 1234567)',
     },
   },
   {
@@ -126,9 +130,11 @@ export const description: INodeProperties[] = [
         type: 'string',
         default: '',
         placeholder: 'PROMO2024, DESCONTO20',
-        description: 'Buscar cupom por código exato. Útil para verificar se um cupom específico existe',
+        description:
+          'Buscar cupom por código exato. Útil para verificar se um cupom específico existe',
         hint: 'Digite o código exato do cupom. A busca é sensível a maiúsculas/minúsculas',
       },
+      customResponseField,
     ],
   },
 ];
@@ -145,11 +151,10 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
       // Processar campo com padrão 3 níveis
       const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
       let productId: string | undefined;
-      
+
       if (productFilterMode === 'list') {
         productId = this.getNodeParameter('product_id', i) as string;
       } else if (productFilterMode === 'manual') {
@@ -157,84 +162,44 @@ export const execute = async function (
       }
       const filters = this.getNodeParameter('filters', i, {}) as {
         code?: string;
+        customResponse?: string;
       };
 
       // Usar a utility - campo já está com nome correto
       const qs = buildQueryParams(filters) as CouponQueryParams;
 
-      let responseData;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResultsParam = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-      if (returnAll) {
-        // Implementação manual da paginação para a API de cupons
-        const allItems: CouponItem[] = [];
-        let nextPageToken: string | undefined = undefined;
+      // Endpoint dinâmico baseado no productId
+      const endpoint = productId
+        ? `/products/api/v1/coupon/product/${productId}`
+        : '/products/api/v1/coupon';
 
-        do {
-          const currentQs: CouponQueryParams = {
-            ...qs,
-            max_results: maxResults,
-            ...(nextPageToken && { page_token: nextPageToken }),
-          };
+      // Adicionar Custom Response se especificado
+      addCustomResponseToQuery(qs, filters?.customResponse, this.logger);
 
-          const endpoint = productId 
-            ? `/products/api/v1/coupon/product/${productId}`
-            : '/products/api/v1/coupon';
-            
-          const pageResponse = await hotmartApiRequestTyped<CouponListResponse>(
-            this,
-            'GET',
-            endpoint,
-            {},
-            currentQs
-          );
-
-          if (pageResponse.items && Array.isArray(pageResponse.items)) {
-            allItems.push(...pageResponse.items);
+      const executionData = await handlePagination<CouponItem>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: endpoint,
+        queryParams: qs,
+        returnAll,
+        limit,
+        maxResults: maxResultsParam,
+        // Função para formatar cupons
+        formatItem: (item: CouponItem) => {
+          const formatted = { ...item };
+          if (formatted.discount) {
+            formatted.discount_percentage = `${(formatted.discount * 100).toFixed(0)}%`;
           }
-
-          nextPageToken = pageResponse.page_info?.next_page_token;
-
-          if (nextPageToken) {
-            await new Promise((resolve) => {
-              Promise.resolve().then(resolve);
-            });
+          if (formatted.coupon_code && formatted.discount) {
+            formatted.coupon_info = `${formatted.coupon_code} - ${(formatted.discount * 100).toFixed(0)}% (${formatted.status || 'unknown'})`;
           }
-        } while (nextPageToken);
-
-        responseData = { items: allItems };
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        qs.max_results = limit;
-        const endpoint = productId 
-          ? `/products/api/v1/coupon/product/${productId}`
-          : '/products/api/v1/coupon';
-          
-        responseData = await hotmartApiRequest.call(
-          this,
-          'GET',
-          endpoint,
-          {},
-          qs
-        );
-      }
-
-      // Adicionar informações visuais amigáveis para cada cupom
-      const responseWithItems = responseData as { items?: CouponItem[] };
-      if (responseWithItems && responseWithItems.items && Array.isArray(responseWithItems.items)) {
-        responseWithItems.items.forEach((item: CouponItem) => {
-          if (item.discount) {
-            item.discount_percentage = `${(item.discount * 100).toFixed(0)}%`;
-          }
-          if (item.coupon_code && item.discount) {
-            item.coupon_info = `${item.coupon_code} - ${(item.discount * 100).toFixed(0)}% (${item.status || 'unknown'})`;
-          }
-        });
-      }
-
-      const executionData = this.helpers.constructExecutionMetaData(
-        this.helpers.returnJsonArray(responseWithItems.items || []),
-        { itemData: { item: i } }
-      );
+          return formatted;
+        },
+      });
 
       returnData.push(...executionData);
     } catch (error) {

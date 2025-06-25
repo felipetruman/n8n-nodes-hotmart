@@ -3,13 +3,13 @@ import * as getInfo from './getInfo.operation';
 
 /**
  * Resource de Ingressos (Tickets) para Eventos
- * 
+ *
  * Este resource permite gerenciar ingressos e participantes de eventos na Hotmart.
- * 
+ *
  * Operações disponíveis:
  * - getAll: Lista todos os participantes/compradores de ingressos de um evento
  * - getInfo: Obtém informações detalhadas sobre um evento específico
- * 
+ *
  * Use cases comuns:
  * - Controle de acesso e check-in em eventos
  * - Gestão de lista de presença

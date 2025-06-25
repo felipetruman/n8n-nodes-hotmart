@@ -8,7 +8,6 @@ import * as club from './club/Club.resource';
 import * as tickets from './tickets/Tickets.resource';
 import * as negotiate from './negotiate/Negotiate.resource';
 
-
 /**
  * IMPORTANTE: Prevenção da injeção de "Custom API Call"
  *
@@ -262,31 +261,36 @@ export const versionDescription: INodeTypeDescription = {
         {
           name: 'Histórico de Vendas',
           value: 'getHistoricoVendas',
-          description: 'Lista completa de todas as vendas realizadas com filtros avançados por período, produto, status e muito mais',
+          description:
+            'Lista completa de todas as vendas realizadas com filtros avançados por período, produto, status e muito mais',
           action: 'Histórico de Vendas',
         },
         {
           name: 'Comissões de Vendas',
           value: 'getComissoesVendas',
-          description: 'Relatório detalhado de comissões ganhas como produtor, afiliado ou co-produtor',
+          description:
+            'Relatório detalhado de comissões ganhas como produtor, afiliado ou co-produtor',
           action: 'Comissões de Vendas',
         },
         {
           name: 'Sumário de Vendas',
           value: 'getResumoVendas',
-          description: 'Métricas consolidadas e KPIs de vendas para análise de performance e dashboards',
+          description:
+            'Métricas consolidadas e KPIs de vendas para análise de performance e dashboards',
           action: 'Sumário de Vendas',
         },
         {
           name: 'Participantes de Vendas',
           value: 'getParticipantesVendas',
-          description: 'Identifica todos os envolvidos em cada venda: produtores, afiliados e co-produtores',
+          description:
+            'Identifica todos os envolvidos em cada venda: produtores, afiliados e co-produtores',
           action: 'Participantes de Vendas',
         },
         {
           name: 'Detalhamento de Preços',
           value: 'getDetalhamentoPrecos',
-          description: 'Breakdown completo de valores: preço bruto, taxas, impostos e valor líquido recebido',
+          description:
+            'Breakdown completo de valores: preço bruto, taxas, impostos e valor líquido recebido',
           action: 'Detalhamento de Preços',
         },
         {

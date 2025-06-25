@@ -4,36 +4,31 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### [0.9.1](https://github.com/thaleslaray/n8n-nodes-hotmart/compare/v0.9.0...v0.9.1) (2025-06-14)
 
-
 ### 🚀 CI/CD
 
-* bump pnpm/action-setup from 2 to 4 ([a50a888](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/a50a8880c28e51cad072802a10df6993d0edf657))
-
+- bump pnpm/action-setup from 2 to 4 ([a50a888](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/a50a8880c28e51cad072802a10df6993d0edf657))
 
 ### 🐛 Bug Fixes
 
-* atualizar todos workflows para pnpm/action-setup@v4 ([fea180b](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/fea180b11ca03bbca93c606c1692730e8e92454b)), closes [#29](https://github.com/thaleslaray/n8n-nodes-hotmart/issues/29)
-* corrigir configuração pnpm nos workflows após merge ([2a5e5c1](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/2a5e5c1c419166c85864948dd48d755c15ea0cbf))
-* corrigir conflitos de versão pnpm e codecov nos workflows ([c82bab6](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/c82bab60c7bbd3a83ec98150b58f9edea39e9c5a))
-* corrigir falhas nos workflows GitHub Actions ([3d3d29d](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/3d3d29d2a62b01377ff036f730fd3bb9b22c9729))
+- atualizar todos workflows para pnpm/action-setup@v4 ([fea180b](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/fea180b11ca03bbca93c606c1692730e8e92454b)), closes [#29](https://github.com/thaleslaray/n8n-nodes-hotmart/issues/29)
+- corrigir configuração pnpm nos workflows após merge ([2a5e5c1](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/2a5e5c1c419166c85864948dd48d755c15ea0cbf))
+- corrigir conflitos de versão pnpm e codecov nos workflows ([c82bab6](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/c82bab60c7bbd3a83ec98150b58f9edea39e9c5a))
+- corrigir falhas nos workflows GitHub Actions ([3d3d29d](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/3d3d29d2a62b01377ff036f730fd3bb9b22c9729))
 
 ## [0.9.0](https://github.com/thaleslaray/n8n-nodes-hotmart/compare/v0.8.0...v0.9.0) (2025-06-14)
 
-
 ### 🔧 Chores
 
-* ignorar diretório .local nos testes ([22870ca](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/22870ca323f0c669d0f53d9a88134c01ee971ae5))
-
+- ignorar diretório .local nos testes ([22870ca](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/22870ca323f0c669d0f53d9a88134c01ee971ae5))
 
 ### 🐛 Bug Fixes
 
-* corrigir todos os testes para release 0.8.0 ([581d4d5](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/581d4d565d89494af794b0010a1dc419fd40ed8e))
-
+- corrigir todos os testes para release 0.8.0 ([581d4d5](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/581d4d565d89494af794b0010a1dc419fd40ed8e))
 
 ### ✨ Features
 
-* aumentar cobertura de testes para 94.83% ([f1273cf](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/f1273cf7319497b8a1769430f046fda146be1a82))
-* melhorar UX dos filtros de data com avisos inteligentes ([f0fdb80](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/f0fdb80f3a16445a485d1733d0d2953121270cf1))
+- aumentar cobertura de testes para 94.83% ([f1273cf](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/f1273cf7319497b8a1769430f046fda146be1a82))
+- melhorar UX dos filtros de data com avisos inteligentes ([f0fdb80](https://github.com/thaleslaray/n8n-nodes-hotmart/commit/f0fdb80f3a16445a485d1733d0d2953121270cf1))
 
 ### [0.6.6](https://github.com/thaleslaray/n8n-nodes-hotmart/compare/v0.6.5...v0.6.6) (2025-05-28)
 
@@ -44,6 +39,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### ✨ Novos Recursos
 
 #### 📋 1. Workflows de Exemplo (examples/)
+
 - **6 workflows prontos para uso** demonstrando o poder do n8n-nodes-hotmart
 - **examples/basic/** - 3 workflows fundamentais para iniciantes
   - `01-simple-product-list.json` - Lista produtos da Hotmart
@@ -56,6 +52,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 - **examples/README.md** - Documentação completa dos workflows
 
 #### 🏷️ 2. Templates GitHub em PT-BR (.github/)
+
 - **5 Issue Templates** em formato YAML estruturado:
   - `bug_report.yml` - Reportar bugs
   - `feature_request.yml` - Sugerir funcionalidades
@@ -66,6 +63,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 - **Todos os templates em português brasileiro**
 
 #### 🚀 3. CI/CD Completo (.github/workflows/)
+
 - **ci.yml** - Pipeline de CI com matriz de testes (Node 18/20, Ubuntu/macOS/Windows)
 - **pr-validation.yml** - Validação automática de Pull Requests
 - **release.yml** - Release automático baseado em conventional commits
@@ -75,32 +73,38 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### 🔧 Correções
 
 #### Lint 100% Limpo
+
 - **Corrigido**: Warning `catch (error: any)` em `request.ts:86`
 - **Implementado**: Type guard seguro e objeto limpo para `NodeApiError`
 - **Resultado**: Zero warnings de lint, TypeScript sem erros
 
 #### Testes Corrigidos
+
 - Ajustados testes de integração após mudanças nas mensagens de erro
 - Todos os 538 testes passando (100% success rate)
 
 ### 📚 Documentação
 
 #### ROADMAP.md Revisado
+
 - **Removidas**: Features fictícias que não existem na API Hotmart
 - **Adicionadas**: Apenas funcionalidades baseadas na documentação oficial
 - **Seção nova**: Lista completa de operações e eventos confirmados da API
 
 #### README.md Atualizado
+
 - **Nova seção**: RFC-007 Repository Enhancements completa
 - **Versão atualizada**: Badge da versão para 0.6.6
 - **Benefícios**: Listados todos os benefícios para usuários
 
 #### TASKS.md Atualizado
+
 - Status completo de todas as tarefas
 - RFC-007 marcada como 100% completa
 - Métricas atualizadas do projeto
 
 #### CLAUDE.md - Regras de Git
+
 - **Adicionada**: Regra obrigatória de Pull Request
 - **Proibido**: Merge direto no main
 - **Workflow**: Documentado processo correto com exemplos
@@ -117,11 +121,13 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### 🎯 Impacto
 
 #### Para Desenvolvedores
+
 - Workflows de exemplo facilitam onboarding de novos usuários
 - CI/CD completo garante qualidade em PRs futuros
 - Templates padronizam issues e PRs
 
 #### Para o Projeto
+
 - RFC-007 marca maturidade do projeto
 - Qualidade de código melhorada (lint 100% limpo)
 - Documentação mais precisa e confiável
@@ -131,6 +137,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### 🔧 Corrigido
 
 - **Outputs Dinâmicos Restaurados** 🎯
+
   - Smart mode: 15 outputs funcionando corretamente
   - Super Smart mode: 18 outputs funcionando (incluindo separação PIX/Boleto)
   - Revertido para implementação estável (commit d952932)
@@ -157,6 +164,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Adicionado
 
 - **Cobertura de Testes Massiva** 🧪
+
   - Cobertura de testes aumentada para 96.81% (de ~80%)
   - 100% de cobertura em Statements, Functions e Lines
   - 96.81% de cobertura em Branches (517/534)
@@ -169,6 +177,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
     - SuperSmartModeHandler edge cases
 
 - **Documentação e Planejamento** 📚
+
   - ROADMAP.md com todas as features futuras planejadas
   - Templates de issues para bugs e feature requests
   - Seção de Testes e Qualidade no README
@@ -185,6 +194,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Adicionado
 
 - **RFC-004: Script de Verificação de Build Aprimorado** 🔍
+
   - Script `verify-build.js` melhorado com verificações detalhadas
   - Verifica arquivos e diretórios obrigatórios
   - Detecta source maps faltando
@@ -201,6 +211,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Modificado
 
 - **RFC-003: Dependências Críticas Atualizadas** 📦
+
   - TypeScript: 4.9.5 → 5.8.3 (performance +30%, features modernas)
   - @types/node: 14.18.63 → 22.15.21 (Node 14 está EOL)
   - @types/express: 4.17.17 → 5.0.2
@@ -220,6 +231,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Corrigido
 
 - **Bug Crítico no HotmartTrigger** 🐛
+
   - Evento `PURCHASE_OUT_OF_SHOPPING_CART` agora é aceito corretamente
   - Causa: Enum com valor 0 era tratado como falsy (`if (!event)`)
   - Solução: Verificação explícita (`if (event === undefined || event === null)`)
@@ -242,12 +254,14 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Melhorado
 
 - **RFC-003: Atualização de Dependências**
+
   - Elimina código duplicado em 5 arquivos
   - Redução de 33% no código repetitivo
   - Suporte a mapeamento de campos e conversão de datas
   - 100% de cobertura de testes
 
 - **Documentação de Segurança e Contribuição** 📚
+
   - `SECURITY.md`: Política completa de segurança e reporte de vulnerabilidades
   - `CONTRIBUTING.md`: Guia detalhado para contribuidores
   - `LICENSE.md`: Copyright atualizado
@@ -267,6 +281,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Modificado
 
 - **Sistema Completo de Testes para Webhook** 🧪
+
   - Parser CSV para extrair 626 eventos reais de produção
   - Sistema de seleção estatística de fixtures (87 eventos representativos)
   - Anonimizador automático de dados pessoais (18.633 campos protegidos)
@@ -295,6 +310,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Adicionado
 
 - **Suporte Completo para AI Agents** 🤖
+
   - Implementação oficial de `usableAsTool: true`
   - Compatibilidade com `NodeConnectionTypes.Main`
   - Campo `action` em todas as 26 operações
@@ -302,6 +318,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
   - Documentação AI-friendly em `aiDocumentation.ts`
 
 - **Compatibilidade MCP (Model Context Protocol)** 🔌
+
   - Todas as 26 operações agora suportam execução sem dados de entrada
   - Correção aplicada para funcionar com AI/MCP triggers
   - Mantém 100% de compatibilidade com uso tradicional
@@ -316,7 +333,6 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
   - Valores padrão inteligentes (últimos 30 dias, returnAll false)
   - Collections para organizar campos relacionados
   - Notices em operações críticas (cancelamentos, reembolsos)
-  
 - **RFC-010: Implementação AI Ready**
   - Pesquisa detalhada de 20 nodes oficiais com `usableAsTool: true`
   - Análise de padrões de implementação (Crypto, S3, Twitter V2, JinaAI)
@@ -326,6 +342,7 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
 ### Melhorado
 
 - **Dependências Atualizadas**
+
   - n8n-workflow: 1.0.1 → 1.92.0+
   - n8n-core: 1.0.1 → 1.93.0
   - Suporte total para features modernas do n8n
@@ -335,7 +352,6 @@ Esta versão marca a conclusão da **RFC-007 Repository Enhancements**, trazendo
   - Interfaces específicas para cada operação
   - Type safety completo em todo o projeto
   - Atualização do TypeScript para 4.9.5
-  
 - **Sistema de testes aprimorado**
   - Jest configurado com suporte completo a TypeScript
   - Configuração protegida contra exclusão no build

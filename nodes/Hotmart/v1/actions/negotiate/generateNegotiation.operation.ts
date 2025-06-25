@@ -1,4 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 import { ERROR_MESSAGES } from '../../constants/errors';
@@ -27,7 +32,8 @@ export const description: INodeProperties[] = [
     required: true,
     default: '1',
     placeholder: '1,2,3',
-    description: 'Números das parcelas em atraso para incluir na negociação. Separe por vírgula. Exemplo: 1,2,3',
+    description:
+      'Números das parcelas em atraso para incluir na negociação. Separe por vírgula. Exemplo: 1,2,3',
     hint: 'Informe até 5 parcelas. A parcela 1 é a mais antiga em atraso',
     displayOptions: {
       show: {
@@ -41,15 +47,15 @@ export const description: INodeProperties[] = [
     name: 'paymentType',
     type: 'options',
     options: [
-      { 
-        name: 'Boleto Bancário', 
+      {
+        name: 'Boleto Bancário',
         value: 'BILLET',
-        description: 'Gera boleto com vencimento em 3 dias úteis'
+        description: 'Gera boleto com vencimento em 3 dias úteis',
       },
-      { 
-        name: 'PIX', 
+      {
+        name: 'PIX',
         value: 'PIX',
-        description: 'Gera código PIX para pagamento imediato'
+        description: 'Gera código PIX para pagamento imediato',
       },
     ],
     required: true,
@@ -70,7 +76,8 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     placeholder: '123.456.789-00',
-    description: 'Em caso de negociação via boleto bancário, é obrigatório fornecer o CPF ou CNPJ do comprador inadimplente.',
+    description:
+      'Em caso de negociação via boleto bancário, é obrigatório fornecer o CPF ou CNPJ do comprador inadimplente.',
     hint: 'Informe apenas números ou no formato completo',
     displayOptions: {
       show: {
@@ -105,7 +112,8 @@ export const description: INodeProperties[] = [
         },
         default: 0,
         placeholder: '50.00',
-        description: 'Valor absoluto do desconto a ser aplicado no total. Exemplo: 50.00 para R$ 50,00',
+        description:
+          'Valor absoluto do desconto a ser aplicado no total. Exemplo: 50.00 para R$ 50,00',
         hint: 'O desconto será aplicado proporcionalmente entre as parcelas',
       },
     ],
@@ -126,7 +134,8 @@ export const execute = async function (
       const subscriptionId = this.getNodeParameter('subscriptionId', i) as string;
       const recurrencesStr = this.getNodeParameter('recurrences', i) as string;
       const paymentType = this.getNodeParameter('paymentType', i) as string;
-      const document = paymentType === 'BILLET' ? this.getNodeParameter('document', i) as string : '';
+      const document =
+        paymentType === 'BILLET' ? (this.getNodeParameter('document', i) as string) : '';
       const additionalOptions = this.getNodeParameter('additionalOptions', i) as {
         discountValue?: number;
       };
@@ -164,7 +173,8 @@ export const execute = async function (
             this.getNode(),
             'Os números das parcelas devem ser positivos',
             {
-              description: 'Use números inteiros positivos (1, 2, 3...) para identificar as parcelas',
+              description:
+                'Use números inteiros positivos (1, 2, 3...) para identificar as parcelas',
             }
           );
         }

@@ -1,4 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { NodeOperationError } from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
@@ -10,7 +15,8 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     placeholder: 'SUB67E6CDA0',
-    description: 'Código único da assinatura que será cancelada. Deve começar com "SUB" seguido de caracteres alfanuméricos',
+    description:
+      'Código único da assinatura que será cancelada. Deve começar com "SUB" seguido de caracteres alfanuméricos',
     hint: '⚠️ ATENÇÃO: Esta ação cancelará permanentemente a assinatura. Encontre o código no painel de assinaturas do Hotmart',
     displayOptions: {
       show: {
@@ -30,8 +36,8 @@ export const description: INodeProperties[] = [
       examples: ['SUB67E6CDA0', 'SUB740B37F5', 'SUBXLRP1D'],
       extractionHint: 'Procure por IDs que começam com "SUB"',
       naturalLanguageMap: {
-        'assinatura': 'subscriberCode',
-        'código': 'subscriberCode',
+        assinatura: 'subscriberCode',
+        código: 'subscriberCode',
         'id da assinatura': 'subscriberCode',
       },
       commonMistakes: ['Usar apenas números', 'Esquecer o prefixo SUB', 'Usar minúsculas'],
@@ -39,7 +45,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções',
-      description: 'Configurações adicionais para o cancelamento da assinatura',
+    description: 'Configurações adicionais para o cancelamento da assinatura',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',
@@ -80,14 +86,10 @@ export const execute = async function (
 
       // Validar o subscriberCode antes de prosseguir
       if (!subscriberCode || typeof subscriberCode !== 'string' || subscriberCode.trim() === '') {
-        throw new NodeOperationError(
-          this.getNode(),
-          'Código de assinatura é obrigatório',
-          {
-            description: 'Por favor, forneça um código de assinatura válido',
-            itemIndex: i,
-          }
-        );
+        throw new NodeOperationError(this.getNode(), 'Código de assinatura é obrigatório', {
+          description: 'Por favor, forneça um código de assinatura válido',
+          itemIndex: i,
+        });
       }
 
       const body = {

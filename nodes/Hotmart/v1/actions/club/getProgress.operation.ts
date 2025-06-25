@@ -1,4 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
@@ -52,18 +57,20 @@ export const execute = async function (
 
       // Validação obrigatória do subdomain
       if (!subdomain || subdomain.trim() === '') {
-        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+        throw new Error(
+          'Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.'
+        );
       }
 
       const qs: { subdomain: string } = { subdomain };
 
-      const response = await hotmartApiRequest.call(
+      const response = (await hotmartApiRequest.call(
         this,
         'GET',
         `/club/api/v1/users/${userId}/lessons`,
         {},
         qs
-      ) as IDataObject;
+      )) as IDataObject;
 
       const executionData = this.helpers.constructExecutionMetaData(
         this.helpers.returnJsonArray((response.lessons as IDataObject[]) || []),

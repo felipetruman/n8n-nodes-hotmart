@@ -50,6 +50,7 @@ describe('Tickets - getAll', () => {
 				if (param === 'returnAll') return false;
 				if (param === 'filters') return {};
 				if (param === 'limit') return 10;
+				if (param === 'maxResults') return 100;
 				return defaultValue;
 			});
 

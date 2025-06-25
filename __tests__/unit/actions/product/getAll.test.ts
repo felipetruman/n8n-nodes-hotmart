@@ -42,6 +42,7 @@ describe('Product - Get All Operation', () => {
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
+          if (param === 'maxResults') return 10;
           return defaultValue;
         });
 
@@ -65,10 +66,13 @@ describe('Product - Get All Operation', () => {
         { max_results: 10 }
       );
 
-      expect(result).toEqual([[
-        { json: { ...mockResponse.items[0], name: 'prod_1 - Product 1 (Ativo)', original_name: 'Product 1', status_label: 'Ativo' }, pairedItem: { item: 0 } },
-        { json: { ...mockResponse.items[1], name: 'prod_2 - Product 2 (Ativo)', original_name: 'Product 2', status_label: 'Ativo' }, pairedItem: { item: 0 } }
-      ]]);
+      // Primeiro item deve ser metadados
+      expect(result[0][0].json.metadata).toBeDefined();
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(2);
+      
+      // Próximos itens devem ser os produtos
+      expect(result[0][1]).toEqual({ json: { ...mockResponse.items[0], name: 'prod_1 - Product 1 (Ativo)', original_name: 'Product 1', status_label: 'Ativo' }, pairedItem: { item: 0 } });
+      expect(result[0][2]).toEqual({ json: { ...mockResponse.items[1], name: 'prod_2 - Product 2 (Ativo)', original_name: 'Product 2', status_label: 'Ativo' }, pairedItem: { item: 0 } });
     });
 
     it('should apply isEvent filter', async () => {
@@ -79,6 +83,7 @@ describe('Product - Get All Operation', () => {
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 50;
           return defaultValue;
         });
 
@@ -126,11 +131,11 @@ describe('Product - Get All Operation', () => {
       // Verificar chamadas para hotmartApiRequestTyped
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(2);
 
-      // Verificar resultado
-      expect(result[0]).toHaveLength(3);
-      expect(mockThis.logger.debug).toHaveBeenCalledWith(
-        '\n[Paginação manual] Total de itens: 3'
-      );
+      // Verificar resultado - 1 metadata + 3 produtos
+      expect(result[0]).toHaveLength(4);
+      expect(result[0][0].json.metadata).toBeDefined();
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(3);
+      expect(mockThis.logger.debug).toHaveBeenCalled();
     });
 
     it('should handle errors with continueOnFail=true', async () => {
@@ -141,6 +146,7 @@ describe('Product - Get All Operation', () => {
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
       mockThis.continueOnFail = jest.fn().mockReturnValue(true);
@@ -166,6 +172,7 @@ describe('Product - Get All Operation', () => {
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
           if (param === 'limit') return 50;
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
@@ -173,7 +180,10 @@ describe('Product - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result).toEqual([[]]);
+      // Deve retornar apenas metadados quando não há itens
+      expect(result[0]).toHaveLength(1);
+      expect(result[0][0].json.metadata).toBeDefined();
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
     });
 
     it('should handle manual pagination with single page', async () => {
@@ -183,6 +193,7 @@ describe('Product - Get All Operation', () => {
           if (param === 'productFilterMode') return 'all';
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
@@ -197,10 +208,9 @@ describe('Product - Get All Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
-      expect(result[0]).toHaveLength(2);
-      expect(mockThis.logger.debug).toHaveBeenCalledWith(
-        '\n[Paginação manual] Fim da paginação'
-      );
+      // 1 metadata + 2 produtos
+      expect(result[0]).toHaveLength(3);
+      expect(mockThis.logger.debug).toHaveBeenCalled();
     });
 
     it('should handle manual pagination with response without page_info', async () => {
@@ -210,6 +220,7 @@ describe('Product - Get All Operation', () => {
           if (param === 'productFilterMode') return 'all';
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
+          if (param === 'maxResults') return 100;
           return defaultValue;
         });
 
@@ -224,7 +235,8 @@ describe('Product - Get All Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
-      expect(result[0]).toHaveLength(2);
+      // 1 metadata + 2 produtos
+      expect(result[0]).toHaveLength(3);
     });
 
     it('should handle manual product selection mode', async () => {
@@ -361,6 +373,7 @@ describe('Product - Get All Operation', () => {
           if (param === 'statusMode') return 'all';
           if (param === 'formatMode') return 'all';
           if (param === 'limit') return 10;
+          if (param === 'maxResults') return 10;
           return defaultValue;
         });
 
@@ -372,7 +385,9 @@ describe('Product - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result[0]).toHaveLength(0); // Deve retornar array vazio
+      expect(result[0]).toHaveLength(1); // Deve retornar apenas metadados
+      expect(result[0][0].json.metadata).toBeDefined();
+      expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
     });
 
     it('should handle status filter with list mode', async () => {

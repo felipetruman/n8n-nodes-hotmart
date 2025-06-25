@@ -1,15 +1,14 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import { returnAllOption, limitOption, maxResultsOption } from '../common.descriptions';
 import type { ClubQueryParams, ClubStudent } from '../../types';
 import { buildQueryParams } from '../../helpers/queryBuilder';
-
-type ClubListResponse = { items: ClubStudent[]; page_info?: { next_page_token?: string } };
+import { handlePagination } from '../../helpers/paginationHandler';
 
 export const description: INodeProperties[] = [
   {
     ...returnAllOption,
-    description: 'Se deseja buscar todos os alunos ou limitar os resultados. A API retorna até 500 alunos por página.',
+    description:
+      'Se deseja buscar todos os alunos ou limitar os resultados. A API retorna até 500 alunos por página.',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -30,7 +29,13 @@ export const description: INodeProperties[] = [
   },
   {
     ...maxResultsOption,
-    description: 'Limite total de alunos a retornar. Use para evitar requisições excessivas em áreas com muitos membros.',
+    default: 100,
+    description:
+      'Configure o número máximo de itens a retornar por página ao paginar. Valor máximo: 500',
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
     displayOptions: {
       show: {
         resource: ['club'],
@@ -47,7 +52,8 @@ export const description: INodeProperties[] = [
     required: true,
     noDataExpression: false,
     placeholder: 'minha-area-de-membros',
-    description: 'Subdomínio da área de membros. Ex: Se sua área é "minha-area.club.hotmart.com", use apenas "minha-area"',
+    description:
+      'Subdomínio da área de membros. Ex: Se sua área é "minha-area.club.hotmart.com", use apenas "minha-area"',
     hint: 'Digite apenas o subdomínio, sem ".club.hotmart.com"',
     displayOptions: {
       show: {
@@ -99,15 +105,17 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      
+
       // Obter subdomínio
       const subdomain = this.getNodeParameter('subdomain', i) as string;
-      
+
       // Validação obrigatória do subdomain
       if (!subdomain || subdomain.trim() === '') {
-        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+        throw new Error(
+          'Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.'
+        );
       }
-      
+
       const filters = this.getNodeParameter('filters', i, {}) as {
         email?: string;
       };
@@ -116,73 +124,21 @@ export const execute = async function (
       const filterParams = buildQueryParams(filters);
       const qs: ClubQueryParams = { subdomain, ...filterParams };
 
-      // SOLUÇÃO DIRETA: Implementação manual de paginação
-      if (returnAll) {
-        // Inicializar com valor máximo permitido pela API (500)
-        qs.max_results = 500;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-        // Resultados acumulados
-        const allItems: ClubStudent[] = [];
-        let hasMorePages = true;
+      const executionData = await handlePagination<ClubStudent>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/club/api/v1/users',
+        queryParams: qs,
+        returnAll,
+        limit,
+        maxResults,
+      });
 
-        // Loop manual de paginação
-        while (hasMorePages) {
-          // Log para depuração
-          this.logger.debug(
-            '\n[Paginação manual] Requisição com parâmetros:',
-            qs
-          );
-
-          // Fazer requisição
-          const response = await hotmartApiRequestTyped<ClubListResponse>(this, 'GET', '/club/api/v1/users', {}, qs);
-
-          // Adicionar itens da página atual
-          if (response && response.items && Array.isArray(response.items)) {
-            this.logger.debug(`\n[Paginação manual] Recebidos ${response.items.length} itens`);
-            allItems.push(...response.items);
-          }
-
-          // Verificar se há mais páginas
-          if (response && response.page_info && response.page_info.next_page_token) {
-            // Tem próxima página, atualizar token
-            qs.page_token = response.page_info.next_page_token;
-            this.logger.debug(`\n[Paginação manual] Próxima página disponível: ${qs.page_token}`);
-
-            // Pequeno delay para evitar problemas de rate limit usando Promise nativo
-            await new Promise((resolve) => {
-              Promise.resolve().then(resolve);
-            });
-          } else {
-            // Não tem mais páginas
-            hasMorePages = false;
-            this.logger.debug('\n[Paginação manual] Fim da paginação');
-          }
-        }
-
-        this.logger.debug(`\n[Paginação manual] Total de itens: ${allItems.length}`);
-        const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(allItems),
-          { itemData: { item: i } }
-        );
-
-        returnData.push(...executionData);
-      } else {
-        // Caso não queira retornar todos, usa o limit normal
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        qs.max_results = limit;
-
-        // Fazer requisição única
-        const response = await hotmartApiRequestTyped<ClubListResponse>(this, 'GET', '/club/api/v1/users', {}, qs);
-
-        // Processar resultados
-        const items = response.items || [];
-        const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(items),
-          { itemData: { item: i } }
-        );
-
-        returnData.push(...executionData);
-      }
+      returnData.push(...executionData);
     } catch (error) {
       if (this.continueOnFail()) {
         returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });

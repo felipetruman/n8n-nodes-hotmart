@@ -1,4 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
@@ -24,7 +29,8 @@ export const description: INodeProperties[] = [
     type: 'boolean',
     default: false,
     hint: 'Módulos extras são conteúdos adicionais, bônus ou materiais complementares separados do curso principal',
-    description: 'Ative para retornar apenas módulos extras/bônus. Desative para retornar todos os módulos do curso principal',
+    description:
+      'Ative para retornar apenas módulos extras/bônus. Desative para retornar todos os módulos do curso principal',
     displayOptions: {
       show: {
         resource: ['club'],
@@ -50,11 +56,13 @@ export const execute = async function (
 
       // Validação obrigatória do subdomain
       if (!subdomain || subdomain.trim() === '') {
-        throw new Error('Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.');
+        throw new Error(
+          'Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.'
+        );
       }
 
       const qs: { subdomain: string; is_extra?: boolean } = { subdomain };
-      
+
       if (isExtra) qs.is_extra = true;
 
       const response = await hotmartApiRequest.call(this, 'GET', '/club/api/v1/modules', {}, qs);

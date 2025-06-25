@@ -37,7 +37,7 @@ A Hotmart é uma plataforma de negócios digitais para criação, hospedagem e v
 
 [n8n](https://n8n.io/) é uma plataforma de automação de fluxo de trabalho [fair-code licensed](https://docs.n8n.io/reference/license/).
 
-## 🎯 Exemplo Rápido - IA Conversacional 
+## 🎯 Exemplo Rápido - IA Conversacional
 
 ```javascript
 // Ao invés de configurar manualmente...
@@ -94,6 +94,7 @@ Comando Natural → Análise Semântica → API Hotmart → Insights AI → Resu
 #### Exemplos de Comandos Práticos:
 
 **Análise de Vendas:**
+
 ```
 "Mostre as vendas de hoje com análise de performance"
 "Compare receita deste mês com o anterior"
@@ -101,6 +102,7 @@ Comando Natural → Análise Semântica → API Hotmart → Insights AI → Resu
 ```
 
 **Gestão de Assinaturas:**
+
 ```
 "Cancele todas as assinaturas vencidas do produto ID 123"
 "Liste assinantes ativos com risco de churn"
@@ -108,6 +110,7 @@ Comando Natural → Análise Semântica → API Hotmart → Insights AI → Resu
 ```
 
 **Marketing e Cupons:**
+
 ```
 "Crie um cupom de 15% para Black Friday válido até 30/11"
 "Analise performance dos cupons ativos"
@@ -115,6 +118,7 @@ Comando Natural → Análise Semântica → API Hotmart → Insights AI → Resu
 ```
 
 **Relatórios Inteligentes:**
+
 ```
 "Gere relatório de receita dos últimos 6 meses com tendências"
 "Liste alunos que completaram mais de 80% do curso com certificação"
@@ -134,16 +138,19 @@ Comando Natural → Análise Semântica → API Hotmart → Insights AI → Resu
 #### 🔮 Casos de Uso Avançados
 
 **E-commerce Intelligence:**
+
 - Análise de abandono de carrinho com ações automáticas
 - Segmentação de clientes por comportamento de compra
 - Otimização de preços baseada em elasticidade da demanda
 
 **Gestão de Membros:**
+
 - Identificação de padrões de engajamento
 - Previsão de cancelamentos (churn prediction)
 - Personalização de jornadas de aprendizado
 
 **Marketing Automatizado:**
+
 - Criação de campanhas baseadas em dados comportamentais
 - A/B testing automatizado de cupons e ofertas
 - Otimização de timing de comunicações
@@ -167,17 +174,20 @@ O node Hotmart foi projetado desde o início para ser **100% compatível com AI 
 #### 🛠️ Integração com Ecosistemas de IA
 
 **1. n8n AI Agent Workflows:**
+
 ```mermaid
 flowchart LR
     A[User Request] → B[AI Agent] → C[Hotmart Node] → D[API Call] → E[Structured Response] → F[AI Analysis] → G[Insights & Actions]
 ```
 
 **2. Model Context Protocol (MCP):**
+
 - **Descoberta Automática**: IA identifica automaticamente todas as operações disponíveis
 - **Documentação Dinâmica**: Acesso em tempo real às especificações de cada endpoint
 - **Validação Contextual**: Verificação automática de parâmetros e permissões
 
 **3. Execução Autônoma:**
+
 - Clique em "Execute" sem conectar a outros nodes
 - Perfeito para testes, demonstrações e prototipagem rápida
 - Ideal para cenários de desenvolvimento e validação
@@ -185,29 +195,33 @@ flowchart LR
 #### 🚀 Casos de Uso com AI Agents
 
 **Análise Automatizada:**
+
 ```typescript
 // AI Agent pode executar análises complexas automaticamente
-"Analise o desempenho de vendas dos últimos 3 meses, 
+"Analise o desempenho de vendas dos últimos 3 meses,
 identifique tendências de produtos e sugira ações estratégicas"
 ```
 
 **Monitoramento Proativo:**
+
 ```typescript
 // Detecção automática de anomalias e alertas
-"Monitore assinaturas em tempo real, 
+"Monitore assinaturas em tempo real,
 detecte padrões de churn e execute ações preventivas"
 ```
 
 **Otimização de Marketing:**
+
 ```typescript
 // Campanhas inteligentes baseadas em dados
-"Crie cupons personalizados baseados no comportamento 
+"Crie cupons personalizados baseados no comportamento
 de compra e histórico de cada segmento de cliente"
 ```
 
 #### 🔮 Compatibilidade com Ferramentas de IA
 
 **Plataformas Suportadas:**
+
 - ✅ **n8n AI Agent** (nativo)
 - ✅ **OpenAI Function Calling**
 - ✅ **Anthropic Claude Tools**
@@ -217,6 +231,7 @@ de compra e histórico de cada segmento de cliente"
 - ✅ **AutoGen Agents**
 
 **APIs e Protocolos:**
+
 - 🔧 **MCP (Model Context Protocol)**
 - 🔧 **OpenAPI/Swagger Spec**
 - 🔧 **JSONSchema Validation**
@@ -253,6 +268,7 @@ Todas as requisições agora incluem informações de rate limit da API Hotmart 
 ### 🎯 Casos de Uso Práticos
 
 **1. Prevenção de Bloqueios:**
+
 ```javascript
 if ($json._rateLimit?.remaining < 10) {
   // Aguardar antes da próxima requisição
@@ -261,19 +277,21 @@ if ($json._rateLimit?.remaining < 10) {
 ```
 
 **2. Monitoramento Proativo:**
+
 ```javascript
 // Enviar alerta quando uso > 90%
 const usage = (rateLimit.limit - rateLimit.remaining) / rateLimit.limit;
 if (usage > 0.9) {
-  await sendSlackAlert("Rate limit alto: " + usage + "%");
+  await sendSlackAlert('Rate limit alto: ' + usage + '%');
 }
 ```
 
 **3. Otimização Automática:**
+
 ```javascript
 // AI Agents podem adaptar comportamento
 if (rateLimit.remaining < 50) {
-  return "Aguardando reset do rate limit para continuar processamento";
+  return 'Aguardando reset do rate limit para continuar processamento';
 }
 ```
 
@@ -297,29 +315,35 @@ Veja um workflow completo em: [`examples/rate-limit-usage-example.json`](./examp
 A versão 0.6.6 marca a conclusão da **RFC-007 Repository Enhancements**, trazendo melhorias significativas para desenvolvedores e usuários:
 
 #### 📋 1. Workflows de Exemplo (examples/)
+
 Workflows prontos para uso que demonstram o poder do n8n-nodes-hotmart:
 
 - **📝 examples/basic/** - Workflows fundamentais para iniciantes
+
   - `01-simple-product-list.json` - Lista produtos da Hotmart
   - `02-subscription-management.json` - Gestão de assinaturas
   - `03-webhook-handler.json` - Processamento de webhooks modo Smart
 
 - **⚡ examples/intermediate/** - Automações avançadas
+
   - `01-sales-report-automation.json` - Relatórios automatizados com análise
 
 - **🛠️ examples/templates/** - Templates reutilizáveis
   - `error-handling-template.json` - Tratamento robusto de erros
 
 **Como usar:**
+
 ```bash
 # Importe diretamente no n8n
 # Vá em Import > Selecione o arquivo .json desejado
 ```
 
 #### 🏷️ 2. Templates GitHub em PT-BR (.github/)
+
 Templates profissionais para melhorar colaboração:
 
 - **📋 Issue Templates** - Formulários estruturados para:
+
   - 🐛 Reportar bugs (`bug_report.yml`)
   - ✨ Sugerir funcionalidades (`feature_request.yml`)
   - ❓ Fazer perguntas (`question.yml`)
@@ -329,6 +353,7 @@ Templates profissionais para melhorar colaboração:
 - **⚙️ Configuração** - Links úteis e direcionamento automático
 
 #### 🚀 3. CI/CD Completo (.github/workflows/)
+
 Pipeline automatizado de qualidade:
 
 - **🧪 ci.yml** - Testes em matriz (Node 18/20, Ubuntu/macOS/Windows)
@@ -338,6 +363,7 @@ Pipeline automatizado de qualidade:
 - **🤖 dependabot.yml** - Atualizações automáticas de dependências
 
 #### 🔧 4. Melhorias de Qualidade
+
 - **Lint 100% limpo** - Zero warnings
 - **Documentação revisada** - ROADMAP baseado em docs oficiais da Hotmart
 - **Testes robustos** - 538 testes com 93% de cobertura
@@ -352,14 +378,18 @@ Pipeline automatizado de qualidade:
 ## 📁 Estrutura do Projeto
 
 ### Diretório Principal
+
 O diretório raiz contém apenas arquivos essenciais do projeto:
+
 - Código fonte (`nodes/`, `credentials/`, `__tests__/`)
 - Configurações (`package.json`, `tsconfig.json`, etc.)
 - Documentação principal (`README.md`, `CHANGELOG.md`)
 - Scripts essenciais (`install`, `test`)
 
 ### Diretório .local/
+
 Arquivos de desenvolvimento local (não versionados):
+
 ```
 .local/
 ├── archive/     # Documentação antiga e releases .tgz
@@ -406,6 +436,7 @@ npm list --prefix ~/.n8n/nodes n8n-nodes-hotmart
 ```
 
 **Pós-instalação**:
+
 ```bash
 # Reiniciar n8n para carregar o novo nó
 systemctl restart n8n
@@ -423,15 +454,18 @@ pkill -f n8n && n8n start
 **Passo a passo detalhado**:
 
 1. **Acesse as Configurações**
+
    - Abra seu n8n no navegador
    - Clique no seu avatar (canto superior direito)
    - Selecione **"Settings"** no menu
 
 2. **Navegue para Community Nodes**
+
    - No menu lateral, clique em **"Community nodes"**
    - Você verá a lista de nós comunitários instalados
 
 3. **Instale o Nó Hotmart**
+
    - Clique no botão **"Install a community node"**
    - Digite `n8n-nodes-hotmart` no campo de busca
    - Clique em **"Install"**
@@ -470,11 +504,13 @@ pkill -f n8n && n8n start
 Após qualquer método de instalação, verifique se tudo funcionou:
 
 **1. Verificação Visual**:
+
 - Crie um novo workflow
 - Busque por "Hotmart" nos nós disponíveis
 - Você deve ver **Hotmart** e **Hotmart Trigger**
 
 **2. Verificação Técnica**:
+
 ```bash
 # Verificar se o pacote está instalado
 npm list --prefix ~/.n8n/nodes | grep hotmart
@@ -487,6 +523,7 @@ tail -f ~/.n8n/logs/n8n.log
 ```
 
 **3. Teste Rápido**:
+
 - Adicione um nó Hotmart ao workflow
 - Configure credenciais temporárias
 - Execute operação "Obter Produtos" sem filtros
@@ -499,6 +536,7 @@ tail -f ~/.n8n/logs/n8n.log
 #### ❌ Erro "Cannot find module" ou "Module not found"
 
 **Sintomas:**
+
 - Erro ao iniciar n8n: `Cannot find module 'n8n-nodes-hotmart'`
 - Nó não carrega: `Error loading node type n8n-nodes-hotmart.hotmart`
 - Falha na inicialização: `Failed to load nodes from package`
@@ -525,6 +563,7 @@ npm install --prefix ~/.n8n/nodes n8n-nodes-hotmart@latest --verbose
 ```
 
 **Verificação após correção:**
+
 ```bash
 # Confirmar instalação
 npm list --prefix ~/.n8n/nodes n8n-nodes-hotmart
@@ -538,11 +577,13 @@ ls ~/.n8n/nodes/node_modules/n8n-nodes-hotmart/nodes/Hotmart/
 #### 🔍 Nó não aparece na interface do n8n
 
 **Sintomas:**
+
 - n8n inicia normalmente mas não mostra o nó Hotmart
 - Busca por "Hotmart" não retorna resultados
 - Lista de community nodes vazia
 
 **Diagnóstico:**
+
 ```bash
 # 1. Verificar se n8n reconhece o diretório de nodes
 echo $N8N_USER_FOLDER
@@ -591,7 +632,7 @@ services:
   n8n:
     image: n8nio/n8n:latest
     ports:
-      - "5678:5678"
+      - '5678:5678'
     environment:
       - N8N_USER_FOLDER=/home/node/.n8n
     volumes:
@@ -636,18 +677,21 @@ docker exec -it n8n ls -la /home/node/.n8n/nodes/
 #### ☁️ Problemas no n8n Cloud
 
 **Limitações Conhecidas:**
+
 - n8n Cloud pode ter restrições para alguns community nodes
 - Processo de instalação ligeiramente diferente
 
 **Solução n8n Cloud:**
 
 1. **Via Interface Web (Recomendado):**
+
    ```
    Settings → Community Nodes → Install Community Node
    Package: n8n-nodes-hotmart
    ```
 
 2. **Verificação de Status:**
+
    ```
    Settings → Community Nodes → Ver lista instalados
    Status deve mostrar: "Installed" ou "Active"
@@ -761,16 +805,19 @@ curl -X POST "https://developers.hotmart.com/payments/api/oauth/token" \
 #### 📞 Quando Buscar Ajuda
 
 **Problemas Simples** (tente primeiro):
+
 - Reinstalação básica
 - Verificação de permissões
 - Reinicialização do n8n
 
 **Problemas Complexos** (contate suporte):
+
 - Erro persistente após múltiplas tentativas
 - Problemas específicos de ambiente
 - Conflitos com outros nodes
 
 **Informações para incluir no suporte:**
+
 ```bash
 # Coleta de informações para suporte
 echo "Sistema: $(uname -a)"
@@ -792,11 +839,13 @@ Esta seção cobre problemas que podem ocorrer durante o **uso normal** do node 
 #### ❌ Erro "Invalid Client Credentials" ou "Unauthorized"
 
 **Sintomas:**
+
 - Erro 401: "The request is unauthorized"
-- Erro 400: "Invalid client credentials" 
+- Erro 400: "Invalid client credentials"
 - Erro: "invalid_grant" ou "invalid_client"
 
 **Causas Comuns:**
+
 1. **Credenciais incorretas** - Client ID ou Secret errados
 2. **Ambiente incorreto** - Credenciais de sandbox em produção ou vice-versa
 3. **Credenciais expiradas** - Chaves revogadas no portal Hotmart
@@ -815,7 +864,7 @@ Esta seção cobre problemas que podem ocorrer durante o **uso normal** do node 
 curl -X POST "https://developers.hotmart.com/payments/api/oauth/token" \
   -H "Content-Type: application/json" \
   -d '{
-    "grant_type": "client_credentials", 
+    "grant_type": "client_credentials",
     "client_id": "SEU_CLIENT_ID",
     "client_secret": "SEU_CLIENT_SECRET"
   }'
@@ -829,6 +878,7 @@ curl -X POST "https://developers.hotmart.com/payments/api/oauth/token" \
 ```
 
 **Checklist de Verificação:**
+
 - [ ] Client ID correto (formato UUID)
 - [ ] Client Secret correto (40+ caracteres)
 - [ ] Ambiente correto (sandbox vs production)
@@ -838,15 +888,18 @@ curl -X POST "https://developers.hotmart.com/payments/api/oauth/token" \
 #### 🔑 Erro "Token Expired" ou "Token Invalid"
 
 **Sintomas:**
+
 - Erro 401 após funcionar anteriormente
 - "Access token has expired"
 - "Invalid access token"
 
 **Causa:**
+
 - Tokens OAuth2 têm vida útil limitada (normalmente 1 hora)
 - Sistema de refresh automático com problemas
 
 **Solução:**
+
 ```javascript
 // O node gerencia tokens automaticamente, mas se persistir:
 // 1. Editar credencial no n8n
@@ -860,12 +913,14 @@ curl -X POST "https://developers.hotmart.com/payments/api/oauth/token" \
 #### 🔌 Erro "Network Error" ou "ECONNREFUSED"
 
 **Sintomas:**
+
 - "Failed to fetch"
 - "Network request failed"
 - "ECONNREFUSED 443"
 - Timeout errors
 
 **Diagnóstico:**
+
 ```bash
 # 1. Testar conectividade básica
 curl -I https://developers.hotmart.com/
@@ -904,11 +959,13 @@ n8n Cloud:
 #### ⏱️ Erro "Timeout" ou "Request Timeout"
 
 **Sintomas:**
+
 - "Request timeout after 30000ms"
 - "Socket timeout"
 - Operações que "pendem" indefinidamente
 
 **Configuração de Timeout:**
+
 ```javascript
 // No node, ajustar timeout para operações lentas
 // Configurações → Advanced → Request Timeout
@@ -917,6 +974,7 @@ n8n Cloud:
 ```
 
 **Otimizações:**
+
 ```javascript
 // Para datasets grandes, usar paginação manual
 // Ao invés de "Return All": true
@@ -928,11 +986,13 @@ n8n Cloud:
 #### 📄 Paginação Retorna Dados Incompletos
 
 **Sintomas:**
+
 - Resultados limitados a 50-100 itens
 - Mensagem "Has more data" mas execução para
 - Inconsistência entre execuções
 
 **Diagnóstico:**
+
 ```javascript
 // Verificar configuração de paginação
 console.log('Total items received:', items.length);
@@ -941,6 +1001,7 @@ console.log('Current page:', result.currentPage);
 ```
 
 **Soluções:**
+
 ```javascript
 // Solução 1: Ativar "Return All Results"
 // No node: Return All Results = true
@@ -957,11 +1018,13 @@ console.log('Current page:', result.currentPage);
 #### 🔍 Dados Ausentes ou Formatação Incorreta
 
 **Sintomas:**
+
 - Campos retornam `null` ou `undefined`
 - Datas em formato estranho
 - Valores monetários como string
 
 **Verificações:**
+
 ```javascript
 // 1. Verificar estrutura retornada
 console.log('Response structure:', JSON.stringify(item.json, null, 2));
@@ -975,6 +1038,7 @@ console.log('Response structure:', JSON.stringify(item.json, null, 2));
 ```
 
 **Formatação de Dados:**
+
 ```javascript
 // Correção de datas
 const dataCorreta = new Date(item.json.date).toLocaleDateString('pt-BR');
@@ -991,11 +1055,13 @@ const campo = item.json.optional_field || 'Valor padrão';
 #### ⏲️ Erro "Rate Limit Exceeded" ou 429
 
 **Sintomas:**
+
 - HTTP 429: "Too Many Requests"
 - "Rate limit exceeded - try again later"
 - Falhas intermitentes em horários de pico
 
 **Entendimento dos Limits:**
+
 ```yaml
 API Hotmart Rate Limits:
   Produção: 500 requests/minuto
@@ -1023,6 +1089,7 @@ API Hotmart Rate Limits:
 ```
 
 **Implementação de Retry com Backoff:**
+
 ```javascript
 // No Function node, implementar retry inteligente
 const maxRetries = 3;
@@ -1034,7 +1101,7 @@ async function callWithRetry(operation, attempt = 1) {
   } catch (error) {
     if (error.status === 429 && attempt <= maxRetries) {
       const delay = baseDelay * Math.pow(2, attempt); // Exponential backoff
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise((resolve) => setTimeout(resolve, delay));
       return callWithRetry(operation, attempt + 1);
     }
     throw error;
@@ -1047,6 +1114,7 @@ async function callWithRetry(operation, attempt = 1) {
 #### 📡 Webhook não recebe eventos
 
 **Sintomas:**
+
 - Webhook configurado mas não dispara
 - Eventos perdidos
 - Disparos intermitentes
@@ -1054,25 +1122,23 @@ async function callWithRetry(operation, attempt = 1) {
 **Checklist de Configuração:**
 
 ```yaml
-1. URL do Webhook:
-   ✓ HTTPS obrigatório (não HTTP)
-   ✓ Publicamente acessível
-   ✓ Porta 443 ou 80
-   ✓ Sem autenticação básica na URL
+1. URL do Webhook: ✓ HTTPS obrigatório (não HTTP)
+  ✓ Publicamente acessível
+  ✓ Porta 443 ou 80
+  ✓ Sem autenticação básica na URL
 
-2. Configuração na Hotmart:
-   ✓ Webhook ativo no painel
-   ✓ Eventos selecionados
-   ✓ URL correta copiada do n8n
-   ✓ Token HOTTOK configurado (opcional)
+2. Configuração na Hotmart: ✓ Webhook ativo no painel
+  ✓ Eventos selecionados
+  ✓ URL correta copiada do n8n
+  ✓ Token HOTTOK configurado (opcional)
 
-3. Configuração no n8n:
-   ✓ HotmartTrigger node ativo
-   ✓ Workflow salvo e ativo
-   ✓ n8n rodando continuamente
+3. Configuração no n8n: ✓ HotmartTrigger node ativo
+  ✓ Workflow salvo e ativo
+  ✓ n8n rodando continuamente
 ```
 
 **Teste Manual do Webhook:**
+
 ```bash
 # Testar URL do webhook manualmente
 curl -X POST "SUA_WEBHOOK_URL" \
@@ -1109,6 +1175,7 @@ curl -X POST "SUA_WEBHOOK_URL" \
 ```
 
 **Debug de Webhook:**
+
 ```javascript
 // No primeiro nó após o trigger, adicionar Function:
 console.log('Event Type:', $input.item.json.event);
@@ -1123,6 +1190,7 @@ return $input.all();
 #### 🐌 Execução muito lenta
 
 **Identificação:**
+
 ```yaml
 Operação Normal: < 5 segundos
 Operação Lenta: > 30 segundos
@@ -1137,14 +1205,14 @@ Operação Travada: > 120 segundos
 const filters = {
   date_from: '2025-01-01',
   date_to: '2025-01-31',
-  product_id: 'PRODUTO_ESPECÍFICO'
+  product_id: 'PRODUTO_ESPECÍFICO',
 };
 
 // 2. Paginação excessiva
 // Solução: Limitar resultados ou paginar manualmente
 const options = {
   limit: 100, // Ao invés de "Return All"
-  page: 1
+  page: 1,
 };
 
 // 3. Processamento complexo
@@ -1155,11 +1223,13 @@ const options = {
 #### 💾 Erro "Out of Memory" ou travamento do n8n
 
 **Sintomas:**
+
 - n8n trava durante execução
 - Erro "JavaScript heap out of memory"
 - Sistema fica lento
 
 **Soluções:**
+
 ```bash
 # 1. Aumentar limite de memória do Node.js
 export NODE_OPTIONS="--max-old-space-size=4096"
@@ -1196,35 +1266,37 @@ n8n start
 - Falhas da API Hotmart
 
 **Informações para Suporte:**
+
 ```yaml
 Sempre inclua:
-- Versão do node: n8n-nodes-hotmart@X.X.X
-- Versão do n8n: X.X.X
-- Tipo de operação com problema
-- Mensagem de erro completa
-- Steps para reproduzir
-- Screenshots da configuração
+  - Versão do node: n8n-nodes-hotmart@X.X.X
+  - Versão do n8n: X.X.X
+  - Tipo de operação com problema
+  - Mensagem de erro completa
+  - Steps para reproduzir
+  - Screenshots da configuração
 
 Dados sensíveis NÃO incluir:
-- Client ID/Secret
-- Tokens de acesso
-- Dados reais de clientes
+  - Client ID/Secret
+  - Tokens de acesso
+  - Dados reais de clientes
 ```
 
 **Canais de Suporte:**
+
 ```yaml
-1. Issues GitHub: 
-   - https://github.com/thaleslaray/n8n-nodes-hotmart/issues
-   - Para bugs e feature requests
+1. Issues GitHub:
+  - https://github.com/thaleslaray/n8n-nodes-hotmart/issues
+  - Para bugs e feature requests
 
 2. Documentação:
-   - README.md detalhado
-   - Exemplos práticos
-   - Troubleshooting guides
+  - README.md detalhado
+  - Exemplos práticos
+  - Troubleshooting guides
 
 3. Comunidade n8n:
-   - Forum oficial do n8n
-   - Discord/Slack do n8n
+  - Forum oficial do n8n
+  - Discord/Slack do n8n
 ```
 
 ## Nós Disponíveis
@@ -1277,88 +1349,88 @@ O n8n-nodes-hotmart oferece **26+ operações** organizadas em **7 recursos prin
 
 ### 📊 Visão Geral das Operações
 
-| Recurso | Operações | Casos de Uso Principais |
-|:--------|:---------:|:------------------------|
-| **🔄 Assinaturas** | 8 | Gestão completa de assinaturas, cancelamentos, reativações |
-| **💰 Vendas** | 6 | Análise de receita, comissões, reembolsos |
-| **📦 Produtos** | 1 | Catálogo de produtos e informações |
-| **🎫 Cupons** | 3 | Criação e gestão de cupons promocionais |
-| **🎓 Club (Membros)** | 4 | Área de membros, progresso de alunos |
-| **🎪 Ingressos** | 2 | Eventos e participantes |
-| **🤝 Negociação** | 1 | Links de pagamento personalizados |
+| Recurso               | Operações | Casos de Uso Principais                                    |
+| :-------------------- | :-------: | :--------------------------------------------------------- |
+| **🔄 Assinaturas**    |     8     | Gestão completa de assinaturas, cancelamentos, reativações |
+| **💰 Vendas**         |     6     | Análise de receita, comissões, reembolsos                  |
+| **📦 Produtos**       |     1     | Catálogo de produtos e informações                         |
+| **🎫 Cupons**         |     3     | Criação e gestão de cupons promocionais                    |
+| **🎓 Club (Membros)** |     4     | Área de membros, progresso de alunos                       |
+| **🎪 Ingressos**      |     2     | Eventos e participantes                                    |
+| **🤝 Negociação**     |     1     | Links de pagamento personalizados                          |
 
 ### 🔄 Assinaturas (8 operações)
 
 **Gestão completa do ciclo de vida de assinaturas** com operações para monitoramento, cancelamento, reativação e análise de dados de assinantes.
 
-| Operação | Descrição Detalhada | Casos de Uso | Comandos IA |
-|:---------|:-------------------|:-------------|:-----------|
-| **📋 Obter Assinaturas** | Lista todas as assinaturas com filtros avançados (status, produto, período, assinante) e paginação automática | • Relatórios gerenciais<br>• Análise de churn<br>• Segmentação de clientes | `"mostre assinaturas ativas"`<br>`"liste canceladas este mês"` |
-| **❌ Cancelar Assinatura** | Cancela uma assinatura específica com tratamento de erros robusto | • Solicitações de cancelamento<br>• Gestão de inadimplência<br>• Automação de churn | `"cancele assinatura 123456"`<br>`"cancele por inadimplência"` |
-| **📝 Cancelar Lista** | Cancela múltiplas assinaturas em lote com validação individual | • Cancelamentos em massa<br>• Limpeza de base<br>• Gestão de produtos descontinuados | `"cancele todas vencidas"`<br>`"cancelar lista do produto X"` |
-| **📅 Alterar Dia Cobrança** | Modifica data de cobrança com validação de dias válidos (1-28) | • Adequação a fluxo de caixa<br>• Solicitações de clientes<br>• Sincronização com outros sistemas | `"altere cobrança para dia 15"`<br>`"mude vencimento para início do mês"` |
-| **🛒 Compras Assinantes** | Lista histórico completo de compras de um assinante específico | • Suporte ao cliente<br>• Análise de LTV<br>• Cross-selling | `"histórico do cliente João"`<br>`"compras do email user@email.com"` |
-| **🔄 Reativar Assinatura** | Reativa assinatura cancelada e processa cobrança imediata | • Recuperação de clientes<br>• Campanhas de reativação<br>• Win-back automático | `"reactive e cobre assinatura"`<br>`"reativar cliente arrependido"` |
-| **📈 Sumário Assinaturas** | Dados agregados: total ativo, cancelado, receita, métricas de churn | • Dashboards executivos<br>• KPIs de assinatura<br>• Análise de tendências | `"resumo de assinaturas"`<br>`"métricas de recorrência"` |
-| **💳 Transações** | Lista todas as transações de cobrança com status e detalhes | • Conciliação financeira<br>• Auditoria de pagamentos<br>• Análise de inadimplência | `"transações deste mês"`<br>`"cobranças rejeitadas"` |
+| Operação                    | Descrição Detalhada                                                                                           | Casos de Uso                                                                                      | Comandos IA                                                               |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------ |
+| **📋 Obter Assinaturas**    | Lista todas as assinaturas com filtros avançados (status, produto, período, assinante) e paginação automática | • Relatórios gerenciais<br>• Análise de churn<br>• Segmentação de clientes                        | `"mostre assinaturas ativas"`<br>`"liste canceladas este mês"`            |
+| **❌ Cancelar Assinatura**  | Cancela uma assinatura específica com tratamento de erros robusto                                             | • Solicitações de cancelamento<br>• Gestão de inadimplência<br>• Automação de churn               | `"cancele assinatura 123456"`<br>`"cancele por inadimplência"`            |
+| **📝 Cancelar Lista**       | Cancela múltiplas assinaturas em lote com validação individual                                                | • Cancelamentos em massa<br>• Limpeza de base<br>• Gestão de produtos descontinuados              | `"cancele todas vencidas"`<br>`"cancelar lista do produto X"`             |
+| **📅 Alterar Dia Cobrança** | Modifica data de cobrança com validação de dias válidos (1-28)                                                | • Adequação a fluxo de caixa<br>• Solicitações de clientes<br>• Sincronização com outros sistemas | `"altere cobrança para dia 15"`<br>`"mude vencimento para início do mês"` |
+| **🛒 Compras Assinantes**   | Lista histórico completo de compras de um assinante específico                                                | • Suporte ao cliente<br>• Análise de LTV<br>• Cross-selling                                       | `"histórico do cliente João"`<br>`"compras do email user@email.com"`      |
+| **🔄 Reativar Assinatura**  | Reativa assinatura cancelada e processa cobrança imediata                                                     | • Recuperação de clientes<br>• Campanhas de reativação<br>• Win-back automático                   | `"reactive e cobre assinatura"`<br>`"reativar cliente arrependido"`       |
+| **📈 Sumário Assinaturas**  | Dados agregados: total ativo, cancelado, receita, métricas de churn                                           | • Dashboards executivos<br>• KPIs de assinatura<br>• Análise de tendências                        | `"resumo de assinaturas"`<br>`"métricas de recorrência"`                  |
+| **💳 Transações**           | Lista todas as transações de cobrança com status e detalhes                                                   | • Conciliação financeira<br>• Auditoria de pagamentos<br>• Análise de inadimplência               | `"transações deste mês"`<br>`"cobranças rejeitadas"`                      |
 
 ### 💰 Vendas (6 operações)
 
 **Análise completa de performance comercial** com dados de receita, comissões, participantes e gestão de reembolsos.
 
-| Operação | Descrição Detalhada | Casos de Uso | Comandos IA |
-|:---------|:-------------------|:-------------|:-----------|
-| **📊 Histórico de Vendas** | Lista todas as transações com filtros por período, produto, status, valor | • Relatórios de vendas<br>• Análise de performance<br>• Auditoria financeira | `"vendas dos últimos 30 dias"`<br>`"histórico produto específico"` |
-| **📈 Sumário de Vendas** | Métricas agregadas: receita total, ticket médio, conversão, volume | • KPIs comerciais<br>• Dashboards executivos<br>• Análise de tendências | `"resumo de vendas mensal"`<br>`"performance geral"` |
-| **💲 Detalhamento Preços** | Breakdown completo de valores: produto, taxa, comissão, líquido | • Análise de margem<br>• Auditoria de comissões<br>• Controle financeiro | `"detalhes da venda 789"`<br>`"breakdown de valores"` |
-| **🤝 Comissões** | Lista comissões pagas a afiliados com detalhes por transação | • Gestão de afiliados<br>• Controle de comissionamento<br>• Relatórios de parceiros | `"comissões dos afiliados"`<br>`"quanto paguei em comissão"` |
-| **👥 Participantes** | Produtores e afiliados envolvidos nas vendas com dados de performance | • Análise de canal<br>• Gestão de parceiros<br>• Otimização de comissões | `"principais afiliados"`<br>`"performance por produtor"` |
-| **↩️ Solicitar Reembolso** | Processa reembolso total ou parcial com motivo e documentação | • Atendimento ao cliente<br>• Gestão de disputas<br>• Política de reembolso | `"reembolse venda 456"`<br>`"estornar por insatisfação"` |
+| Operação                   | Descrição Detalhada                                                       | Casos de Uso                                                                        | Comandos IA                                                        |
+| :------------------------- | :------------------------------------------------------------------------ | :---------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
+| **📊 Histórico de Vendas** | Lista todas as transações com filtros por período, produto, status, valor | • Relatórios de vendas<br>• Análise de performance<br>• Auditoria financeira        | `"vendas dos últimos 30 dias"`<br>`"histórico produto específico"` |
+| **📈 Sumário de Vendas**   | Métricas agregadas: receita total, ticket médio, conversão, volume        | • KPIs comerciais<br>• Dashboards executivos<br>• Análise de tendências             | `"resumo de vendas mensal"`<br>`"performance geral"`               |
+| **💲 Detalhamento Preços** | Breakdown completo de valores: produto, taxa, comissão, líquido           | • Análise de margem<br>• Auditoria de comissões<br>• Controle financeiro            | `"detalhes da venda 789"`<br>`"breakdown de valores"`              |
+| **🤝 Comissões**           | Lista comissões pagas a afiliados com detalhes por transação              | • Gestão de afiliados<br>• Controle de comissionamento<br>• Relatórios de parceiros | `"comissões dos afiliados"`<br>`"quanto paguei em comissão"`       |
+| **👥 Participantes**       | Produtores e afiliados envolvidos nas vendas com dados de performance     | • Análise de canal<br>• Gestão de parceiros<br>• Otimização de comissões            | `"principais afiliados"`<br>`"performance por produtor"`           |
+| **↩️ Solicitar Reembolso** | Processa reembolso total ou parcial com motivo e documentação             | • Atendimento ao cliente<br>• Gestão de disputas<br>• Política de reembolso         | `"reembolse venda 456"`<br>`"estornar por insatisfação"`           |
 
 ### 📦 Produtos (1 operação)
 
 **Catálogo completo de produtos** com informações detalhadas para gestão e análise.
 
-| Operação | Descrição Detalhada | Casos de Uso | Comandos IA |
-|:---------|:-------------------|:-------------|:-----------|
+| Operação              | Descrição Detalhada                                                   | Casos de Uso                                                                  | Comandos IA                                                      |
+| :-------------------- | :-------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :--------------------------------------------------------------- |
 | **📋 Obter Produtos** | Lista todos os produtos com metadados: preço, status, tipo, categoria | • Catálogo de produtos<br>• Integração com sistemas<br>• Análise de portfólio | `"liste todos os produtos"`<br>`"produtos ativos por categoria"` |
 
 ### 🎫 Cupons (3 operações)
 
 **Sistema completo de cupons promocionais** para criação, gestão e análise de campanhas de desconto.
 
-| Operação | Descrição Detalhada | Casos de Uso | Comandos IA |
-|:---------|:-------------------|:-------------|:-----------|
-| **➕ Criar Cupom** | Cria cupons com desconto percentual/fixo, validade, limite de uso | • Campanhas promocionais<br>• Black Friday<br>• Desconto para afiliados | `"crie cupom Black Friday 25%"`<br>`"cupom desconto R$ 50"` |
-| **🔍 Obter Cupom** | Consulta detalhes: valor, validade, usos restantes, produtos aplicáveis | • Validação de cupons<br>• Suporte ao cliente<br>• Análise de campanhas | `"detalhes cupom PROMO2024"`<br>`"verificar cupom cliente"` |
-| **🗑️ Excluir Cupom** | Remove cupom permanentemente do sistema com confirmação | • Fim de campanha<br>• Cupons incorretos<br>• Limpeza de base | `"delete cupom vencido"`<br>`"remover cupom BLACK50"` |
+| Operação             | Descrição Detalhada                                                     | Casos de Uso                                                            | Comandos IA                                                 |
+| :------------------- | :---------------------------------------------------------------------- | :---------------------------------------------------------------------- | :---------------------------------------------------------- |
+| **➕ Criar Cupom**   | Cria cupons com desconto percentual/fixo, validade, limite de uso       | • Campanhas promocionais<br>• Black Friday<br>• Desconto para afiliados | `"crie cupom Black Friday 25%"`<br>`"cupom desconto R$ 50"` |
+| **🔍 Obter Cupom**   | Consulta detalhes: valor, validade, usos restantes, produtos aplicáveis | • Validação de cupons<br>• Suporte ao cliente<br>• Análise de campanhas | `"detalhes cupom PROMO2024"`<br>`"verificar cupom cliente"` |
+| **🗑️ Excluir Cupom** | Remove cupom permanentemente do sistema com confirmação                 | • Fim de campanha<br>• Cupons incorretos<br>• Limpeza de base           | `"delete cupom vencido"`<br>`"remover cupom BLACK50"`       |
 
 ### 🎓 Club - Área de Membros (4 operações)
 
 **Gestão completa de área de membros** com dados de alunos, progresso, módulos e páginas de curso.
 
-| Operação | Descrição Detalhada | Casos de Uso | Comandos IA |
-|:---------|:-------------------|:-------------|:-----------|
-| **👨‍🎓 Obter Alunos** | Lista todos os alunos com dados: email, data de acesso, progresso geral | • Gestão de alunos<br>• Relatórios acadêmicos<br>• Engajamento | `"alunos do curso Python"`<br>`"lista de matriculados"` |
-| **📚 Obter Módulos** | Estrutura curricular: módulos, ordem, conteúdo, duração | • Gestão de conteúdo<br>• Análise curricular<br>• Planejamento pedagógico | `"módulos do produto 123"`<br>`"estrutura do curso"` |
-| **📄 Obter Páginas** | Páginas detalhadas de um módulo: título, tipo, ordem, conteúdo | • Detalhamento de conteúdo<br>• Análise de páginas<br>• Gestão curricular | `"páginas do módulo básico"`<br>`"conteúdo detalhado"` |
-| **📊 Obter Progresso** | Progresso individual: percentual, módulos concluídos, tempo de estudo | • Acompanhamento pedagógico<br>• Certificação<br>• Gamificação | `"progresso aluno@email.com"`<br>`"taxa de conclusão"` |
+| Operação               | Descrição Detalhada                                                     | Casos de Uso                                                              | Comandos IA                                             |
+| :--------------------- | :---------------------------------------------------------------------- | :------------------------------------------------------------------------ | :------------------------------------------------------ |
+| **👨‍🎓 Obter Alunos**    | Lista todos os alunos com dados: email, data de acesso, progresso geral | • Gestão de alunos<br>• Relatórios acadêmicos<br>• Engajamento            | `"alunos do curso Python"`<br>`"lista de matriculados"` |
+| **📚 Obter Módulos**   | Estrutura curricular: módulos, ordem, conteúdo, duração                 | • Gestão de conteúdo<br>• Análise curricular<br>• Planejamento pedagógico | `"módulos do produto 123"`<br>`"estrutura do curso"`    |
+| **📄 Obter Páginas**   | Páginas detalhadas de um módulo: título, tipo, ordem, conteúdo          | • Detalhamento de conteúdo<br>• Análise de páginas<br>• Gestão curricular | `"páginas do módulo básico"`<br>`"conteúdo detalhado"`  |
+| **📊 Obter Progresso** | Progresso individual: percentual, módulos concluídos, tempo de estudo   | • Acompanhamento pedagógico<br>• Certificação<br>• Gamificação            | `"progresso aluno@email.com"`<br>`"taxa de conclusão"`  |
 
 ### 🎪 Ingressos (2 operações)
 
 **Gestão de eventos e ingressos** para controle de participantes e informações de eventos.
 
-| Operação | Descrição Detalhada | Casos de Uso | Comandos IA |
-|:---------|:-------------------|:-------------|:-----------|
-| **ℹ️ Info do Evento** | Detalhes completos: data, local, capacidade, vendas, status | • Gestão de eventos<br>• Planejamento logístico<br>• Controle de vendas | `"info evento São Paulo"`<br>`"detalhes workshop 456"` |
+| Operação                | Descrição Detalhada                                                | Casos de Uso                                                             | Comandos IA                                              |
+| :---------------------- | :----------------------------------------------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------- |
+| **ℹ️ Info do Evento**   | Detalhes completos: data, local, capacidade, vendas, status        | • Gestão de eventos<br>• Planejamento logístico<br>• Controle de vendas  | `"info evento São Paulo"`<br>`"detalhes workshop 456"`   |
 | **🎫 Listar Ingressos** | Participantes confirmados: nome, email, tipo de ingresso, check-in | • Lista de presença<br>• Controle de acesso<br>• Gestão de participantes | `"lista participantes"`<br>`"ingressos vendidos evento"` |
 
 ### 🤝 Negociação (1 operação)
 
 **Links de pagamento personalizados** para vendas diretas e negociações especiais.
 
-| Operação | Descrição Detalhada | Casos de Uso | Comandos IA |
-|:---------|:-------------------|:-------------|:-----------|
+| Operação                | Descrição Detalhada                                                    | Casos de Uso                                                   | Comandos IA                                                |
+| :---------------------- | :--------------------------------------------------------------------- | :------------------------------------------------------------- | :--------------------------------------------------------- |
 | **🔗 Gerar Negociação** | Cria link personalizado com valor, parcelamento, validade customizados | • Vendas diretas<br>• Promoções especiais<br>• Negociações B2B | `"gere link desconto 30%"`<br>`"negociação parcelada 12x"` |
 
 ### Hotmart Trigger
@@ -1407,7 +1479,9 @@ O modo Super Smart permite criar fluxos de trabalho sofisticados baseados nestes
 ### [Unreleased] - 2025-05-23
 
 #### Adicionado
+
 - **Melhorias AI Ready Completas** em TODOS os 7 resources (26 operações)
+
   - Hints informativos em todos os campos
   - Descrições detalhadas com exemplos práticos
   - Placeholders úteis e realistas
@@ -1422,7 +1496,9 @@ O modo Super Smart permite criar fluxos de trabalho sofisticados baseados nestes
   - Estratégia para compatibilidade com versão 1.0.1
 
 #### Melhorado
+
 - **100% de cobertura de tipos TypeScript**
+
   - Eliminados todos os 33 warnings de tipo `any`
   - Type safety completo em todo o projeto
   - TypeScript atualizado para 4.9.5
@@ -1508,6 +1584,7 @@ O n8n-nodes-hotmart utiliza **autenticação OAuth 2.0 com Client Credentials Fl
 ### 🎯 Configuração Passo a Passo
 
 #### 1. **Acessar Portal de Desenvolvedores**
+
 ```
 👉 URL: https://app-vlc.hotmart.com/tools/credentials
 📋 Requisitos: Conta Hotmart com acesso de desenvolvedor
@@ -1516,24 +1593,27 @@ O n8n-nodes-hotmart utiliza **autenticação OAuth 2.0 com Client Credentials Fl
 #### 2. **Criar Credenciais (Detalhado)**
 
 **2.1. Login no Portal:**
+
 - Acesse o portal com sua conta Hotmart
 - Navegue até "Ferramentas" → "Credenciais de API"
 - Clique em "Criar Nova Credencial"
 
 **2.2. Configuração da Aplicação:**
+
 ```yaml
-Nome da Aplicação: "n8n Integration - [Seu Nome/Empresa]"
-Descrição: "Integração n8n para automação de workflows"
-Ambiente: 
+Nome da Aplicação: 'n8n Integration - [Seu Nome/Empresa]'
+Descrição: 'Integração n8n para automação de workflows'
+Ambiente:
   - 🧪 Sandbox (para testes)
   - 🏭 Produção (para uso real)
 ```
 
 **2.3. Definir Escopos (Permissões):**
+
 ```yaml
 Escopos Recomendados:
 ✅ subscription:read     # Ler assinaturas
-✅ subscription:write    # Gerenciar assinaturas  
+✅ subscription:write    # Gerenciar assinaturas
 ✅ sales:read           # Visualizar vendas
 ✅ product:read         # Acessar produtos
 ✅ coupon:read          # Visualizar cupons
@@ -1546,7 +1626,9 @@ Escopos Recomendados:
 ```
 
 #### 3. **Obter Credenciais**
+
 Após criar a aplicação, você receberá:
+
 ```yaml
 Client ID: "12345678-abcd-1234-efgh-123456789012"
 Client Secret: "abcdef123456789012345678901234567890abcdef"
@@ -1556,42 +1638,47 @@ Environment: "sandbox" ou "production"
 #### 4. **Configurar no n8n**
 
 **4.1. Criar Nova Credencial:**
+
 - No n8n, vá em "Settings" → "Credentials"
 - Clique em "New Credential"
 - Busque por "Hotmart OAuth2 API"
 
 **4.2. Preencher Campos:**
+
 ```yaml
 Nome: "Hotmart - Produção" (ou "Sandbox")
 Client ID: [Cole o Client ID obtido]
-Client Secret: [Cole o Client Secret obtido]  
+Client Secret: [Cole o Client Secret obtido]
 Ambiente: "production" (ou "sandbox")
 ```
 
 **4.3. Testar Conexão:**
+
 - Clique em "Test Connection"
 - Deve retornar "✅ Connection successful"
 
 ### 📋 Referência Completa de Campos
 
-| Campo | Descrição | Exemplo | Validação |
-|:------|:----------|:--------|:----------|
-| **Client ID** | Identificador único da aplicação OAuth2 | `12345678-abcd-1234-efgh-123456789012` | UUID obrigatório |
-| **Client Secret** | Chave secreta para autenticação | `abcdef123456...` | String 40+ chars |
-| **Ambiente** | Ambiente de execução da API | `production` ou `sandbox` | Enum obrigatório |
+| Campo             | Descrição                               | Exemplo                                | Validação        |
+| :---------------- | :-------------------------------------- | :------------------------------------- | :--------------- |
+| **Client ID**     | Identificador único da aplicação OAuth2 | `12345678-abcd-1234-efgh-123456789012` | UUID obrigatório |
+| **Client Secret** | Chave secreta para autenticação         | `abcdef123456...`                      | String 40+ chars |
+| **Ambiente**      | Ambiente de execução da API             | `production` ou `sandbox`              | Enum obrigatório |
 
 ### 🌍 Ambientes Disponíveis
 
 #### 🧪 Sandbox (Desenvolvimento)
+
 ```yaml
 Finalidade: Testes e desenvolvimento
 URL Base: https://sandbox.hotmart.com/
-Dados: Fictícios, não impactam produção  
+Dados: Fictícios, não impactam produção
 Limitações: Alguns endpoints podem ter comportamento simplificado
 Recomendado para: Desenvolvimento, testes, homologação
 ```
 
 #### 🏭 Production (Produção)
+
 ```yaml
 Finalidade: Uso em produção
 URL Base: https://developers.hotmart.com/
@@ -1603,34 +1690,37 @@ Recomendado para: Workflows de produção, automações críticas
 ### 🔒 Segurança e Boas Práticas
 
 #### Proteção de Credenciais
+
 ```yaml
 ✅ FAÇA:
-- Use ambientes separados (sandbox/production)
-- Rotacione credenciais regularmente (a cada 90 dias)
-- Configure escopos mínimos necessários
-- Monitore logs de acesso no portal Hotmart
-- Use variáveis de ambiente em produção
+  - Use ambientes separados (sandbox/production)
+  - Rotacione credenciais regularmente (a cada 90 dias)
+  - Configure escopos mínimos necessários
+  - Monitore logs de acesso no portal Hotmart
+  - Use variáveis de ambiente em produção
 
 ❌ NÃO FAÇA:
-- Compartilhe credenciais por email/chat
-- Use credenciais de produção em desenvolvimento
-- Conceda escopos desnecessários
-- Versione credenciais no Git
-- Use a mesma credencial para múltiplos projetos
+  - Compartilhe credenciais por email/chat
+  - Use credenciais de produção em desenvolvimento
+  - Conceda escopos desnecessários
+  - Versione credenciais no Git
+  - Use a mesma credencial para múltiplos projetos
 ```
 
 #### Monitoramento de Acesso
+
 ```yaml
 Portal Hotmart → Credenciais → [Sua App] → Logs:
-- Visualizar tentativas de autenticação
-- Monitorar uso de API por endpoint
-- Detectar acessos anômalos
-- Verificar rate limits
+  - Visualizar tentativas de autenticação
+  - Monitorar uso de API por endpoint
+  - Detectar acessos anômalos
+  - Verificar rate limits
 ```
 
 ### 🚨 Troubleshooting de Credenciais
 
 #### Erro "Invalid Client Credentials"
+
 ```bash
 Possíveis Causas:
 1. Client ID ou Secret incorretos
@@ -1644,6 +1734,7 @@ Solução:
 ```
 
 #### Erro "Insufficient Scope"
+
 ```bash
 Possível Causa:
 - Operação requer escopo não concedido
@@ -1655,8 +1746,9 @@ Solução:
 ```
 
 #### Rate Limit Exceeded
+
 ```bash
-Possível Causa:  
+Possível Causa:
 - Muitas requisições em pouco tempo
 
 Solução:
@@ -1668,6 +1760,7 @@ Solução:
 ### 🔄 Renovação e Rotação
 
 #### Política Recomendada
+
 ```yaml
 Frequência: A cada 90 dias
 Processo:
@@ -1679,6 +1772,7 @@ Processo:
 ```
 
 #### Versionamento de Credenciais
+
 ```yaml
 Convenção de Nomes:
 - "Hotmart Prod v1" → "Hotmart Prod v2"
@@ -1694,77 +1788,83 @@ O n8n-nodes-hotmart foi projetado para **máxima compatibilidade** com diferente
 
 #### ✅ Versões do n8n Suportadas
 
-| Versão n8n | Status | Funcionalidades | Observações |
-|:-----------|:-------|:----------------|:------------|
-| **1.94.0+** | 🟢 **Totalmente Suportado** | IA Conversacional, AI Ready, MCP | Versão recomendada - todas as features |
-| **1.70.0 - 1.93.x** | 🟢 **Totalmente Suportado** | Todas as operações de API | Suporte completo, exceto IA conversacional |
-| **1.50.0 - 1.69.x** | 🟡 **Suportado** | API operations básicas | Algumas limitações em features avançadas |
-| **1.0.0 - 1.49.x** | 🟡 **Suportado** | Core API features | Compatibilidade básica |
-| **0.214.0 - 0.999.x** | 🟡 **Suportado Legado** | Operações essenciais | Sem features modernas |
-| **< 0.214.0** | 🔴 **Não Suportado** | N/A | Upgrade necessário |
+| Versão n8n            | Status                      | Funcionalidades                  | Observações                                |
+| :-------------------- | :-------------------------- | :------------------------------- | :----------------------------------------- |
+| **1.94.0+**           | 🟢 **Totalmente Suportado** | IA Conversacional, AI Ready, MCP | Versão recomendada - todas as features     |
+| **1.70.0 - 1.93.x**   | 🟢 **Totalmente Suportado** | Todas as operações de API        | Suporte completo, exceto IA conversacional |
+| **1.50.0 - 1.69.x**   | 🟡 **Suportado**            | API operations básicas           | Algumas limitações em features avançadas   |
+| **1.0.0 - 1.49.x**    | 🟡 **Suportado**            | Core API features                | Compatibilidade básica                     |
+| **0.214.0 - 0.999.x** | 🟡 **Suportado Legado**     | Operações essenciais             | Sem features modernas                      |
+| **< 0.214.0**         | 🔴 **Não Suportado**        | N/A                              | Upgrade necessário                         |
 
 #### 🐳 Ambientes de Execução
 
-| Ambiente | Status | Configuração Especial | Performance |
-|:---------|:-------|:---------------------|:------------|
-| **🖥️ Instalação Local** | 🟢 **Otimizado** | Nenhuma | 100% |
-| **🐳 Docker Official** | 🟢 **Otimizado** | Volume mount necessário | 95% |
-| **☁️ n8n Cloud** | 🟢 **Otimizado** | Instalação via interface | 98% |
-| **🔧 Docker Custom** | 🟡 **Suportado** | Configuração manual | 90% |
-| **📱 Mobile/Tablet** | 🟡 **Interface apenas** | Não recomendado para edição | 60% |
+| Ambiente                | Status                  | Configuração Especial       | Performance |
+| :---------------------- | :---------------------- | :-------------------------- | :---------- |
+| **🖥️ Instalação Local** | 🟢 **Otimizado**        | Nenhuma                     | 100%        |
+| **🐳 Docker Official**  | 🟢 **Otimizado**        | Volume mount necessário     | 95%         |
+| **☁️ n8n Cloud**        | 🟢 **Otimizado**        | Instalação via interface    | 98%         |
+| **🔧 Docker Custom**    | 🟡 **Suportado**        | Configuração manual         | 90%         |
+| **📱 Mobile/Tablet**    | 🟡 **Interface apenas** | Não recomendado para edição | 60%         |
 
 ### 🛠️ Dependências e Requisitos
 
 #### Dependências Obrigatórias
+
 ```yaml
-n8n-workflow: ">=1.92.0"
-n8n-core: ">=1.93.0"  
-Node.js: ">=18.0.0"
+n8n-workflow: '>=1.92.0'
+n8n-core: '>=1.93.0'
+Node.js: '>=18.0.0'
 ```
 
 #### Dependências Opcionais (para desenvolvimento)
+
 ```yaml
-TypeScript: "^4.9.5"
-Jest: "^29.0.0"
-ESLint: "^8.0.0"
+TypeScript: '^4.9.5'
+Jest: '^29.0.0'
+ESLint: '^8.0.0'
 ```
 
 #### Sistema Operacional
+
 ```yaml
 ✅ Suportados:
-- Linux (Ubuntu 20.04+, CentOS 7+, Debian 10+)
-- macOS (10.15+, Apple Silicon incluído)
-- Windows (10+, WSL2 recomendado)
+  - Linux (Ubuntu 20.04+, CentOS 7+, Debian 10+)
+  - macOS (10.15+, Apple Silicon incluído)
+  - Windows (10+, WSL2 recomendado)
 
 🔧 Testado especificamente:
-- Ubuntu 22.04 LTS (ambiente principal de CI/CD)
-- macOS Ventura 13.x (desenvolvimento)
-- Windows 11 com WSL2 (validação)
+  - Ubuntu 22.04 LTS (ambiente principal de CI/CD)
+  - macOS Ventura 13.x (desenvolvimento)
+  - Windows 11 com WSL2 (validação)
 ```
 
 ### 🌍 Configurações Regionais
 
 #### Localização Brasileira
+
 ```yaml
 Formatos Suportados:
-- 📅 Datas: DD/MM/AAAA, DD/MM/AA
-- 💰 Moeda: R$ 1.234,56
-- 📱 Telefone: (11) 99999-9999
-- 🏢 CPF/CNPJ: 123.456.789-01 / 12.345.678/0001-90
-- ⏰ Fuso: America/Sao_Paulo (UTC-3/-2)
+  - 📅 Datas: DD/MM/AAAA, DD/MM/AA
+  - 💰 Moeda: R$ 1.234,56
+  - 📱 Telefone: (11) 99999-9999
+  - 🏢 CPF/CNPJ: 123.456.789-01 / 12.345.678/0001-90
+  - ⏰ Fuso: America/Sao_Paulo (UTC-3/-2)
 ```
 
 #### Internacionalização
+
 ```yaml
 Idiomas:
-- 🇧🇷 Português (Brasil) - Nativo
-- 🇺🇸 English - Básico em interfaces
-- 🇪🇸 Español - Parcial em documentação
+  - 🇧🇷 Português (Brasil) - Nativo
+  - 🇺🇸 English - Básico em interfaces
+  - 🇪🇸 Español - Parcial em documentação
 ```
 
 ### 🔄 Migração entre Versões
 
 #### Upgrade do n8n
+
 ```yaml
 Processo Seguro:
 1. Backup completo dos workflows
@@ -1776,6 +1876,7 @@ Processo Seguro:
 ```
 
 #### Versionamento do Node
+
 ```yaml
 Política de Compatibilidade:
 - Patch (0.6.1 → 0.6.2): 100% compatível
@@ -1790,6 +1891,7 @@ Política de Compatibilidade:
 #### Benchmarks de Referência
 
 **Instalação Local (i7-8th gen, 16GB RAM):**
+
 ```yaml
 Operações de API: ~500 req/min
 Webhooks processados: ~1,200/min
@@ -1798,6 +1900,7 @@ CPU usage: ~5% em operações contínuas
 ```
 
 **Docker (4 CPU cores, 8GB RAM):**
+
 ```yaml
 Operações de API: ~450 req/min
 Webhooks processados: ~1,000/min
@@ -1806,6 +1909,7 @@ Container overhead: ~10%
 ```
 
 **n8n Cloud:**
+
 ```yaml
 Operações de API: ~400 req/min*
 Webhooks processados: ~800/min*
@@ -1817,6 +1921,7 @@ Latency adicional: ~50ms
 ### 🧪 Validação de Compatibilidade
 
 #### Teste Rápido de Compatibilidade
+
 ```bash
 # Verificar versão do n8n
 n8n --version
@@ -1829,13 +1934,16 @@ npm install --prefix ~/.n8n/nodes n8n-nodes-hotmart@latest
 ```
 
 #### Script de Diagnóstico
+
 ```javascript
 // Executar no n8n para verificar ambiente
 const diagnostics = {
   n8nVersion: this.getWorkflow().settings?.version,
   nodeVersion: process.version,
   platform: process.platform,
-  hotmartNodeInstalled: !!this.getWorkflow().nodes.find(n => n.type === 'n8n-nodes-hotmart.hotmart')
+  hotmartNodeInstalled: !!this.getWorkflow().nodes.find(
+    (n) => n.type === 'n8n-nodes-hotmart.hotmart'
+  ),
 };
 console.log('Diagnóstico:', diagnostics);
 ```
@@ -1843,19 +1951,21 @@ console.log('Diagnóstico:', diagnostics);
 ### 🔮 Roadmap de Compatibilidade
 
 #### Próximas Versões
+
 ```yaml
 Q2 2025:
-- Suporte nativo para n8n 2.0 (quando lançado)
-- Otimizações para ARM64/Apple Silicon
-- Compatibilidade com n8n Enterprise
+  - Suporte nativo para n8n 2.0 (quando lançado)
+  - Otimizações para ARM64/Apple Silicon
+  - Compatibilidade com n8n Enterprise
 
 Q3 2025:
-- Support para Edge Computing
-- Integração com n8n AI Agents 2.0
-- Multi-tenant configurations
+  - Support para Edge Computing
+  - Integração com n8n AI Agents 2.0
+  - Multi-tenant configurations
 ```
 
 #### Políticas de Suporte
+
 ```yaml
 Suporte Ativo: Últimas 3 versões major do n8n
 Suporte LTS: n8n 1.x.x até 2026
@@ -1880,6 +1990,7 @@ ROI Estimado: Alto - economiza 2h/dia de análise manual
 ```
 
 **Estrutura do Workflow:**
+
 ```mermaid
 graph LR
     A[Cron Trigger<br/>08:00 diário] --> B[Hotmart IA<br/>Análise Executiva]
@@ -1906,6 +2017,7 @@ graph LR
 6. **Google Sheets**: Log para histórico e análise de tendências
 
 **Resultado Esperado:**
+
 ```yaml
 📊 Relatório Executivo - 15/05/2025
 
@@ -1932,6 +2044,7 @@ ROI Estimado: Muito Alto - reduz churn em 15-30%
 ```
 
 **Estrutura do Workflow:**
+
 ```mermaid
 graph TB
     A[Schedule Trigger<br/>6h] --> B[Hotmart IA<br/>Análise Churn]
@@ -1944,8 +2057,9 @@ graph TB
 ```
 
 **Comando IA Avançado:**
+
 ```javascript
-"Analise padrões de churn: identifique assinantes com risco de cancelamento baseado em uso da plataforma, atrasos de pagamento, engajamento em cursos, tempo desde último acesso. Classifique em Alto/Médio/Baixo risco e sugira ações personalizadas para cada segmento"
+'Analise padrões de churn: identifique assinantes com risco de cancelamento baseado em uso da plataforma, atrasos de pagamento, engajamento em cursos, tempo desde último acesso. Classifique em Alto/Médio/Baixo risco e sugira ações personalizadas para cada segmento';
 ```
 
 #### 🎯 Workflow 3: Otimizador de Preços com IA
@@ -1959,8 +2073,9 @@ ROI Estimado: Muito Alto - otimiza receita em 10-25%
 ```
 
 **Comando IA Estratégico:**
+
 ```javascript
-"Analise performance de vendas por produto últimas 4 semanas, identifique: produtos com baixa conversão, elasticidade de preço, sazonalidades, comparação com concorrentes. Sugira ajustes de preço otimizados para maximizar receita total, incluindo promoções estratégicas e bundling de produtos"
+'Analise performance de vendas por produto últimas 4 semanas, identifique: produtos com baixa conversão, elasticidade de preço, sazonalidades, comparação com concorrentes. Sugira ajustes de preço otimizados para maximizar receita total, incluindo promoções estratégicas e bundling de produtos';
 ```
 
 ### 🏢 Workflows Empresariais Avançados
@@ -1978,18 +2093,20 @@ Frequência: Tempo real + agendamentos
 **Processos Automatizados:**
 
 1. **Monitoramento de Engajamento**:
+
    ```javascript
-   "Identifique alunos com baixo engajamento nos últimos 7 dias, análise de padrões de acesso, progresso em cursos, e crie campanhas personalizadas de reengajamento"
+   'Identifique alunos com baixo engajamento nos últimos 7 dias, análise de padrões de acesso, progresso em cursos, e crie campanhas personalizadas de reengajamento';
    ```
 
 2. **Gestão de Certificações**:
+
    ```javascript
-   "Liste alunos próximos de conclusão (>80%), verifique requisitos de certificação, gere certificados automáticos e envie por email personalizado"
+   'Liste alunos próximos de conclusão (>80%), verifique requisitos de certificação, gere certificados automáticos e envie por email personalizado';
    ```
 
 3. **Análise de Conteúdo**:
    ```javascript
-   "Analise módulos com maior taxa de abandono, identifique gargalos pedagógicos, sugira melhorias de conteúdo e otimizações de UX"
+   'Analise módulos com maior taxa de abandono, identifique gargalos pedagógicos, sugira melhorias de conteúdo e otimizações de UX';
    ```
 
 #### 💰 Workflow 5: Sistema de Afiliados Inteligente
@@ -1999,18 +2116,20 @@ Frequência: Tempo real + agendamentos
 **Automações Incluídas:**
 
 1. **Onboarding Automático**:
+
    ```mermaid
    Novo Afiliado → Verificação KYC → Aprovação IA → Kit Boas-vindas → Treinamento Automático
    ```
 
 2. **Otimização de Comissões**:
+
    ```javascript
-   "Analise performance de afiliados últimos 90 dias, identifique top performers, calcule comissões otimizadas por tier, sugira bonificações e detecte possíveis fraudes"
+   'Analise performance de afiliados últimos 90 dias, identifique top performers, calcule comissões otimizadas por tier, sugira bonificações e detecte possíveis fraudes';
    ```
 
 3. **Material de Marketing Personalizado**:
    ```javascript
-   "Baseado no perfil do afiliado e audiência, gere materiais de marketing personalizados: emails, banners, copy para redes sociais e argumentos de venda"
+   'Baseado no perfil do afiliado e audiência, gere materiais de marketing personalizados: emails, banners, copy para redes sociais e argumentos de venda';
    ```
 
 ### 🔄 Workflows de Integração com Terceiros
@@ -2025,6 +2144,7 @@ Dados Sincronizados: Leads, Vendas, Comportamento, ROI por canal
 ```
 
 **Fluxo de Dados:**
+
 ```mermaid
 graph LR
     A[Hotmart Webhook] --> B[Data Processor<br/>IA Enhancement]
@@ -2040,7 +2160,7 @@ graph LR
 
 ```javascript
 // Comando IA para geração de conteúdo
-"Baseado nas vendas desta semana, gere 5 posts para Instagram: 2 depoimentos de clientes, 1 case de sucesso, 1 dica educativa e 1 behind-the-scenes. Inclua hashtags otimizadas e call-to-action persuasivos"
+'Baseado nas vendas desta semana, gere 5 posts para Instagram: 2 depoimentos de clientes, 1 case de sucesso, 1 dica educativa e 1 behind-the-scenes. Inclua hashtags otimizadas e call-to-action persuasivos';
 ```
 
 ### 🔧 Workflows Técnicos e Operacionais
@@ -2055,8 +2175,9 @@ Alertas: Slack/Discord para equipe técnica
 ```
 
 **Detecções Automatizadas**:
+
 ```javascript
-"Monitore transações suspeitas: múltiplas tentativas de pagamento, endereços de email duplicados, padrões de comportamento anômalos, velocidade de compra atípica. Classifique risco e sugira ações preventivas"
+'Monitore transações suspeitas: múltiplas tentativas de pagamento, endereços de email duplicados, padrões de comportamento anômalos, velocidade de compra atípica. Classifique risco e sugira ações preventivas';
 ```
 
 #### 📈 Workflow 9: A/B Testing Automatizado
@@ -2064,7 +2185,7 @@ Alertas: Slack/Discord para equipe técnica
 **Para**: Otimização contínua de conversão
 
 ```javascript
-"Configure testes A/B automáticos: páginas de venda, preços, cupons, timing de emails. Monitore performance, determine vencedores estatisticamente significantes e implemente automaticamente as melhores variações"
+'Configure testes A/B automáticos: páginas de venda, preços, cupons, timing de emails. Monitore performance, determine vencedores estatisticamente significantes e implemente automaticamente as melhores variações';
 ```
 
 ### 🎯 Quick Start: Templates Prontos para Copiar
@@ -2136,8 +2257,9 @@ Alertas: Slack/Discord para equipe técnica
 #### ⚡ Template 2: Dashboard de Vendas Tempo Real (15 minutos)
 
 **Funcionalidades:**
+
 - Atualização automática de métricas no Google Sheets
-- Gráficos dinâmicos 
+- Gráficos dinâmicos
 - Alertas para metas diárias
 
 ```javascript
@@ -2152,9 +2274,13 @@ const metaDiaria = 5000; // R$ 5.000
 const metricas = {
   vendas_hoje: vendasHoje.reduce((sum, v) => sum + v.valor, 0),
   vendas_count: vendasHoje.length,
-  ticket_medio: vendasHoje.length > 0 ? vendasHoje.reduce((sum, v) => sum + v.valor, 0) / vendasHoje.length : 0,
+  ticket_medio:
+    vendasHoje.length > 0 ? vendasHoje.reduce((sum, v) => sum + v.valor, 0) / vendasHoje.length : 0,
   meta_progress: (vendasHoje.reduce((sum, v) => sum + v.valor, 0) / metaDiaria) * 100,
-  status: vendasHoje.reduce((sum, v) => sum + v.valor, 0) >= metaDiaria ? '✅ Meta Atingida' : '⏳ Em Progresso'
+  status:
+    vendasHoje.reduce((sum, v) => sum + v.valor, 0) >= metaDiaria
+      ? '✅ Meta Atingida'
+      : '⏳ Em Progresso',
 };
 
 return [{ json: metricas }];
@@ -2163,6 +2289,7 @@ return [{ json: metricas }];
 #### ⚡ Template 3: Sistema de Backup Inteligente (8 minutos)
 
 **Características:**
+
 - Backup incremental
 - Compressão automática
 - Retenção por 90 dias
@@ -2170,14 +2297,14 @@ return [{ json: metricas }];
 ```yaml
 Workflow "Backup Hotmart":
   Trigger: Cron "0 2 * * *" (02:00 diário)
-  
+
   Node 1 - Hotmart API:
     Resource: Sales
     Operation: getHistoricoVendas
     Filters:
       dateFrom: "{{ $now.minus({days: 1}).toFormat('yyyy-MM-dd') }}"
       dateTo: "{{ $now.toFormat('yyyy-MM-dd') }}"
-  
+
   Node 2 - Data Processor:
     Function: |
       const dados = items.map(item => ({
@@ -2188,7 +2315,7 @@ Workflow "Backup Hotmart":
         status: item.json.purchase.status,
         comissao: item.json.commissions?.total || 0
       }));
-      
+
       return [{ 
         json: { 
           backup_date: new Date().toISOString(),
@@ -2196,7 +2323,7 @@ Workflow "Backup Hotmart":
           data: dados 
         } 
       }];
-  
+
   Node 3 - Google Drive Upload:
     Operation: upload
     fileName: "hotmart_backup_{{ $now.toFormat('yyyy-MM-dd') }}.json"
@@ -2212,53 +2339,49 @@ Workflow "Backup Hotmart":
 const analyzeTransaction = (transaction) => {
   const riskFactors = [];
   const data = transaction.json;
-  
+
   // Múltiplas tentativas de pagamento
   if (data.purchase.payment_attempts > 3) {
     riskFactors.push({
       type: 'multiple_attempts',
       severity: 'medium',
-      description: `${data.purchase.payment_attempts} tentativas de pagamento`
+      description: `${data.purchase.payment_attempts} tentativas de pagamento`,
     });
   }
-  
+
   // Email suspeito
-  const suspiciousEmailPatterns = [
-    /10minutemail/,
-    /tempmail/,
-    /guerrillamail/,
-    /mailinator/
-  ];
-  
-  if (suspiciousEmailPatterns.some(pattern => pattern.test(data.buyer.email))) {
+  const suspiciousEmailPatterns = [/10minutemail/, /tempmail/, /guerrillamail/, /mailinator/];
+
+  if (suspiciousEmailPatterns.some((pattern) => pattern.test(data.buyer.email))) {
     riskFactors.push({
       type: 'suspicious_email',
       severity: 'high',
-      description: 'Email temporário detectado'
+      description: 'Email temporário detectado',
     });
   }
-  
+
   // Velocidade de compra
   const timeBetweenEvents = Date.now() - new Date(data.purchase.creation_date).getTime();
-  if (timeBetweenEvents < 30000) { // Menos de 30 segundos
+  if (timeBetweenEvents < 30000) {
+    // Menos de 30 segundos
     riskFactors.push({
       type: 'fast_purchase',
       severity: 'medium',
-      description: 'Compra muito rápida após acesso'
+      description: 'Compra muito rápida após acesso',
     });
   }
-  
+
   // Score de risco
   const riskScore = riskFactors.reduce((score, factor) => {
     return score + (factor.severity === 'high' ? 3 : factor.severity === 'medium' ? 2 : 1);
   }, 0);
-  
+
   return {
     transaction_id: data.purchase.transaction,
     risk_score: riskScore,
     risk_level: riskScore >= 5 ? 'HIGH' : riskScore >= 3 ? 'MEDIUM' : 'LOW',
     risk_factors: riskFactors,
-    recommended_action: riskScore >= 5 ? 'BLOCK' : riskScore >= 3 ? 'REVIEW' : 'APPROVE'
+    recommended_action: riskScore >= 5 ? 'BLOCK' : riskScore >= 3 ? 'REVIEW' : 'APPROVE',
   };
 };
 
@@ -2289,47 +2412,48 @@ graph TB
 
 ```yaml
 Email 1 - Lembrete Suave:
-  Assunto: "Você esqueceu algo no seu carrinho 🛒"
+  Assunto: 'Você esqueceu algo no seu carrinho 🛒'
   Template: |
     Olá {{nome}},
-    
+
     Notamos que você estava interessado em {{produto}}.
     Que tal finalizar sua compra agora?
-    
+
     [FINALIZAR COMPRA] - {{link_carrinho}}
-    
+
     Qualquer dúvida, estamos aqui para ajudar!
 
 Email 2 - Urgência + Desconto:
-  Assunto: "⏰ Oferta especial de 10% OFF - Termina em 24h!"
+  Assunto: '⏰ Oferta especial de 10% OFF - Termina em 24h!'
   Template: |
     {{nome}}, esta é uma oferta exclusiva para você!
-    
+
     🎁 10% OFF em {{produto}}
     ⏰ Válido até {{data_expiracao}}
     💰 De R$ {{preco_original}} por R$ {{preco_desconto}}
-    
+
     Use o cupom: VOLTA10
-    
+
     [APROVEITAR OFERTA] - {{link_cupom}}
 
 Email 3 - Última Chance:
-  Assunto: "🚨 ÚLTIMA CHANCE: 15% OFF expira em 6 horas!"
+  Assunto: '🚨 ÚLTIMA CHANCE: 15% OFF expira em 6 horas!'
   Template: |
     {{nome}}, esta é realmente a última oportunidade!
-    
+
     🔥 15% OFF - MAIOR DESCONTO DO ANO
     ⏰ Expira hoje às 23:59
     💸 Economia de R$ {{valor_economia}}
-    
+
     Cupom: ULTIMACHANCE15
-    
+
     [GARANTIR AGORA] - {{link_cupom}}
 ```
 
 ### 📊 Exemplos de Comandos Naturais Avançados
 
 **Análises Financeiras:**
+
 ```
 "vendas acima de R$ 500 do último trimestre"
 "receita total por produto nos últimos 6 meses"
@@ -2339,6 +2463,7 @@ Email 3 - Última Chance:
 ```
 
 **Gestão de Assinaturas:**
+
 ```
 "assinaturas que vencem nos próximos 7 dias"
 "análise de churn das assinaturas"
@@ -2348,6 +2473,7 @@ Email 3 - Última Chance:
 ```
 
 **Monitoramento de Performance:**
+
 ```
 "produtos com baixa conversão este mês"
 "clientes que mais compraram este ano"
@@ -2357,6 +2483,7 @@ Email 3 - Última Chance:
 ```
 
 **Insights Operacionais:**
+
 ```
 "como está a saúde do negócio hoje?"
 "identifique assinaturas com problemas"
@@ -2552,12 +2679,14 @@ Se encontrar algum problema, abra uma issue no GitHub com:
 ## 0.6.4 (25/05/2025) - Versão Estável 🏷️ STABLE
 
 ### 🔧 Corrigido
+
 - **Outputs Dinâmicos Restaurados**
   - Smart mode: 15 outputs funcionando corretamente
   - Super Smart mode: 18 outputs funcionando (incluindo separação PIX/Boleto)
   - Revertido para implementação estável que funciona 100%
 
 ### 📝 Alterado
+
 - Scripts atualizados com `N8N_RUNNERS_ENABLED=true`
 - Versão marcada como STABLE no GitHub e NPM
 - Removida estrutura modularizada temporariamente
@@ -2565,6 +2694,7 @@ Se encontrar algum problema, abra uma issue no GitHub com:
 ## 0.6.2 (25/05/2025) - Cobertura de Testes 96.81% 🧪
 
 ### Adicionado
+
 - Cobertura de testes aumentada para 96.81%
 - 510 testes totais (aumentado de ~450)
 - Arquitetura modular do HotmartTrigger
@@ -2573,17 +2703,20 @@ Se encontrar algum problema, abra uma issue no GitHub com:
 ## 0.6.0 (24/05/2025) - Qualidade e Performance 🚀
 
 ### Adicionado
+
 - RFC-002: Sistema de eventos completamente refatorado
 - RFC-004: Script verify-build.js aprimorado com verificações detalhadas
 - RFC-005: Utility buildQueryParams para eliminar duplicação de código
 
 ### Melhorado
+
 - Router simplificado: 213 → 125 linhas (-41%)
 - Complexidade ciclomática reduzida de 15 para 3
 - Performance do webhook melhorada em ~40%
 - 0 warnings de lint no projeto completo
 
 ### Modificado
+
 - RFC-003: Dependências atualizadas (TypeScript 5.8.3)
 - 127 linhas de código duplicado removidas
 - 17 novos testes adicionados
@@ -2594,13 +2727,15 @@ Se encontrar algum problema, abra uma issue no GitHub com:
 
 #### Novidades Principais
 
-- **AI Ready Oficial** 
+- **AI Ready Oficial**
+
   - Implementação de `usableAsTool: true` para uso por AI Agents
   - Suporte completo a `NodeConnectionTypes.Main`
   - Campo `action` em todas as 26 operações
   - Metadados AI através de `_aiMetadata` oculto
 
 - **Execução sem Dados de Entrada**
+
   - Todas as operações funcionam sem precisar conectar a outros nodes
   - Execução manual direta com botão "Execute"
   - Compatibilidade total com MCP triggers
@@ -2614,11 +2749,13 @@ Se encontrar algum problema, abra uma issue no GitHub com:
 #### Melhorias Técnicas
 
 - **Dependências Atualizadas**
+
   - n8n-workflow: 1.0.1 → 1.92.0+
   - n8n-core: 1.0.1 → 1.93.0
   - 254 novos pacotes para suporte moderno
 
 - **TypeScript 100% Tipado**
+
   - Zero warnings de tipo `any`
   - Interfaces específicas para cada recurso
   - Type safety completo
@@ -2951,6 +3088,7 @@ Os workflows existentes continuam funcionando, mas para aproveitar as novas capa
 Este projeto mantém altos padrões de qualidade de código:
 
 ### Cobertura de Testes 🧪
+
 - **Statements**: 99.41% ✅
 - **Functions**: 100% ✅
 - **Lines**: 99.39% ✅
@@ -2958,6 +3096,7 @@ Este projeto mantém altos padrões de qualidade de código:
 - **Total de testes**: 500+
 
 ### Executar Testes
+
 ```bash
 # Rodar todos os testes
 pnpm test
@@ -2970,6 +3109,7 @@ pnpm test:watch
 ```
 
 ### Qualidade de Código
+
 ```bash
 # Verificar lint
 pnpm lint
@@ -3025,11 +3165,13 @@ npm run test:structure
 ### 📋 Workflow Padrão
 
 1. **Criar branch**
+
    ```bash
    git checkout -b feat/minha-feature
    ```
 
 2. **Desenvolver e testar**
+
    ```bash
    # Após criar/modificar uma operation
    npm run test:generate -- --operation=meu/recurso --type=structure
@@ -3037,6 +3179,7 @@ npm run test:structure
    ```
 
 3. **Verificar antes do commit**
+
    ```bash
    ./scripts/dev-check.sh
    ```

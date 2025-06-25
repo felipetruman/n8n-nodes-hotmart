@@ -280,7 +280,7 @@ export const quickPeriodOption: INodeProperties = {
       value: 'currentYear',
       description: 'Do início do ano até hoje',
     },
-    
+
     // 📊 PERÍODOS RELATIVOS
     {
       name: '━━━ 📊 Períodos Relativos ━━━',
@@ -342,7 +342,7 @@ export const quickPeriodOption: INodeProperties = {
       value: 'last365Days',
       description: '365 dias atrás até hoje',
     },
-    
+
     // 💼 PERÍODOS COMERCIAIS
     {
       name: '━━━ 💼 Períodos Comerciais ━━━',
@@ -374,7 +374,7 @@ export const quickPeriodOption: INodeProperties = {
       value: 'lastYearComplete',
       description: 'Todo o ano anterior (1º jan a 31 dez)',
     },
-    
+
     // 🌟 PERÍODO ESPECIAL
     {
       name: '━━━ 🌟 Período Especial ━━━',
@@ -384,20 +384,24 @@ export const quickPeriodOption: INodeProperties = {
     {
       name: 'Período Total',
       value: 'allTime',
-      description: 'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados',
+      description:
+        'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados',
     },
   ],
   default: 'last30Days',
   noDataExpression: false,
-  description: 'Selecione um período pré-definido para filtrar os resultados. "Automático" usa o comportamento padrão da API',
+  description:
+    'Selecione um período pré-definido para filtrar os resultados. "Automático" usa o comportamento padrão da API',
   hint: 'IMPORTANTE: Este período sobrescreve as datas específicas dos Filtros Adicionais. Use "Automático" para que datas específicas funcionem',
 };
 
 // Função helper para criar quickPeriod com opções específicas de contexto
-export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'transactions' | 'general' = 'general'): INodeProperties {
+export function createQuickPeriodOption(
+  context: 'subscription' | 'sales' | 'transactions' | 'general' = 'general'
+): INodeProperties {
   // Fazer deep clone para evitar mutação do objeto base
   const baseOption = JSON.parse(JSON.stringify(quickPeriodOption)) as INodeProperties;
-  
+
   // Ajustar o texto de "Automático" baseado no contexto
   if (context === 'sales' && baseOption.options) {
     // Para vendas, usar "Últimos 30 dias" ao invés de "Automático (~30 dias)"
@@ -411,7 +415,7 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
         description: 'Vendas dos últimos 30 dias (comportamento padrão da API)',
       };
     }
-    
+
     // Ajustar também outras descrições para contexto de vendas
     // Função auxiliar que modifica objetos de opção com estrutura dinâmica do n8n
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -431,12 +435,13 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
       }
       return opt;
     };
-    
+
     baseOption.options = baseOption.options.map(adjustSalesDescriptions);
-    
+
     // Ajustar também o hint principal para vendas
-    baseOption.hint = 'IMPORTANTE: Este período sobrescreve as datas específicas dos Filtros. Use "Últimos 30 dias" para que datas específicas funcionem';
-    
+    baseOption.hint =
+      'IMPORTANTE: Este período sobrescreve as datas específicas dos Filtros. Use "Últimos 30 dias" para que datas específicas funcionem';
+
     // Adicionar opções específicas de vendas
     const salesOptions = [
       // Datas Comerciais
@@ -485,7 +490,7 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
         value: 'carnival',
         description: 'Vendas do período de Carnaval',
       },
-      
+
       // Análises de Vendas
       {
         name: '━━━ 📈 Análises de Vendas ━━━',
@@ -503,18 +508,20 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
         description: 'Mesmo período do ano passado',
       },
     ];
-    
+
     // Inserir antes do período especial
     if (baseOption.options) {
       // Busca em array de opções com tipos variados (strings, objetos, dividers)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
+      const periodSpecialIndex = baseOption.options!.findIndex(
+        (opt: any) => opt.value === '_divider_special'
+      );
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...salesOptions);
       }
     }
   }
-  
+
   if (context === 'subscription') {
     // Adicionar opções específicas de subscription
     const subscriptionOptions = [
@@ -559,7 +566,7 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
         value: 'delayedSubscriptions',
         description: 'Assinaturas com pagamento em atraso (DELAYED)',
       },
-      
+
       // Análises comparativas
       {
         name: '━━━ 📈 Análises Comparativas ━━━',
@@ -577,18 +584,20 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
         description: 'Período anterior ao atual (para comparação)',
       },
     ];
-    
+
     // Inserir antes do período especial
     if (baseOption.options) {
       // Busca em array de opções com tipos variados (strings, objetos, dividers)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
+      const periodSpecialIndex = baseOption.options!.findIndex(
+        (opt: any) => opt.value === '_divider_special'
+      );
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...subscriptionOptions);
       }
     }
   }
-  
+
   if (context === 'transactions') {
     // Adicionar opções específicas de transações
     const transactionOptions = [
@@ -629,17 +638,34 @@ export function createQuickPeriodOption(context: 'subscription' | 'sales' | 'tra
         description: 'Reembolsos dos últimos 30 dias',
       },
     ];
-    
+
     // Inserir antes do período especial
     if (baseOption.options) {
       // Busca em array de opções com tipos variados (strings, objetos, dividers)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const periodSpecialIndex = baseOption.options!.findIndex((opt: any) => opt.value === '_divider_special');
+      const periodSpecialIndex = baseOption.options!.findIndex(
+        (opt: any) => opt.value === '_divider_special'
+      );
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...transactionOptions);
       }
     }
   }
-  
+
   return baseOption;
 }
+
+/**
+ * Campo Custom Response para otimização de respostas da API
+ * Permite selecionar apenas os campos necessários para reduzir o payload
+ * Ideal para uso com AI Agents e grandes volumes de dados
+ */
+export const customResponseField: INodeProperties = {
+  displayName: 'Custom Response',
+  name: 'customResponse',
+  type: 'string',
+  default: '',
+  placeholder: 'Ex: subscriber_code,status,plan.name',
+  description: 'Retorne apenas campos específicos para otimizar a resposta. Separe por vírgula.',
+  hint: 'Para contagem use apenas "subscriber_code". Para AI Agents, use apenas campos necessários.',
+};

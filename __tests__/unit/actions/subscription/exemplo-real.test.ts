@@ -41,10 +41,10 @@ describe('Subscription GetAll - Com Resposta REAL da API', () => {
 
     // Verificações com dados REAIS
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(2); // 2 assinaturas retornadas (limitado pelos dados do mock)
+    expect(result[0]).toHaveLength(3); // 2 assinaturas + 1 metadata
     
-    // Primeira assinatura
-    const primeiraAssinatura = result[0][0].json;
+    // Primeira assinatura (pulando metadata no índice 0)
+    const primeiraAssinatura = result[0][1].json;
     expect(primeiraAssinatura).toMatchObject({
       subscriber_code: "SUB67E6CDA0",
       subscription_id: 10000000,
@@ -106,7 +106,8 @@ describe('Subscription GetAll - Com Resposta REAL da API', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
     
-    const statuses = result[0].map((item: any) => item.json.status);
+    // Pular o primeiro item que é metadata
+    const statuses = result[0].slice(1).map((item: any) => item.json.status);
     
     expect(statuses).toContain('CANCELLED_BY_SELLER');
     expect(statuses).toContain('ACTIVE');
@@ -145,12 +146,12 @@ describe('Subscription GetAll - Com Resposta REAL da API', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
     
-    // Verifica que não quebrou
-    expect(result[0][0].json.subscriber_code).toBe("SUB67E6CDA0");
+    // Verifica que não quebrou (pulando metadata no índice 0)
+    expect(result[0][1].json.subscriber_code).toBe("SUB67E6CDA0");
     
     // E que os campos novos estão presentes
-    expect(result[0][0].json.campo_novo_2025).toBe("valor novo");
-    expect(result[0][0].json.feature_experimental).toBe(true);
+    expect(result[0][1].json.campo_novo_2025).toBe("valor novo");
+    expect(result[0][1].json.feature_experimental).toBe(true);
     
     console.log('\n✅ Compatibilidade mantida mesmo com campos novos!');
   });

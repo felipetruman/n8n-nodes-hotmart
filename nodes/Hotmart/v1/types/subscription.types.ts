@@ -1,10 +1,10 @@
 /**
  * @fileoverview Tipos TypeScript para operações de assinaturas da API Hotmart
- * 
+ *
  * @description Este arquivo contém todas as definições de tipos para assinaturas,
  * incluindo planos, assinantes, status e estruturas de dados relacionadas.
  * Garante type safety completo para todas as operações de subscription.
- * 
+ *
  * @since v0.1.0 - Tipos básicos
  * @since v0.5.0 - Tipos AI Ready expandidos
  * @since v0.6.0 - Tipos otimizados para performance
@@ -15,7 +15,7 @@ import { Product, Price } from './common.types';
 
 /**
  * Plano de assinatura da Hotmart
- * 
+ *
  * @interface SubscriptionPlan
  * @description Define a estrutura de um plano de assinatura com configurações
  * de recorrência e ciclos de cobrança.
@@ -33,7 +33,7 @@ export interface SubscriptionPlan {
 
 /**
  * Dados do assinante
- * 
+ *
  * @interface Subscriber
  * @description Informações básicas do assinante de um produto
  */
@@ -117,6 +117,8 @@ export interface SubscriptionQueryParams extends IDataObject {
   transaction_date?: string | number;
   end_transaction_date?: string | number;
   offer_code?: string;
+  // Custom Response - Seleção de campos específicos
+  select?: string;
 }
 
 export interface CancelSubscriptionParams {

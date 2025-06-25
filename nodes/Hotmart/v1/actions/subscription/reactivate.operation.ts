@@ -1,4 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
@@ -20,7 +25,7 @@ export const description: INodeProperties[] = [
   },
   {
     displayName: 'Opções de Reativação',
-      description: 'Configurações para reativação e cobrança imediata da assinatura',
+    description: 'Configurações para reativação e cobrança imediata da assinatura',
     name: 'options',
     type: 'collection',
     placeholder: 'Adicionar Opção',

@@ -1,4 +1,10 @@
-import type { IExecuteFunctions, IHookFunctions, IWebhookFunctions, ILoadOptionsFunctions, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  IHookFunctions,
+  IWebhookFunctions,
+  ILoadOptionsFunctions,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from './request';
 
 /**

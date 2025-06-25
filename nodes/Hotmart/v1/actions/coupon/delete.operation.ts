@@ -1,9 +1,14 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // 1. PRODUTO - 3 níveis
   {
     displayName: 'Filtrar por Produto',
@@ -72,11 +77,11 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: "^[0-9]+$",
-      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Formato inválido. Use apenas números (ex: 1234567)',
     },
   },
-  
+
   // 2. CUPOM - 3 níveis
   {
     displayName: 'Filtrar por Cupom',
@@ -161,16 +166,16 @@ export const execute = async function (
     try {
       // Processar campos com padrão 3 níveis
       const productFilterMode = this.getNodeParameter('productFilterMode', i) as string;
-      
+
       if (productFilterMode === 'list') {
         this.getNodeParameter('product_id', i);
       } else {
         this.getNodeParameter('product_idManual', i);
       }
-      
+
       const couponFilterMode = this.getNodeParameter('couponFilterMode', i) as string;
       let couponId: string;
-      
+
       if (couponFilterMode === 'list') {
         couponId = this.getNodeParameter('coupon_id', i) as string;
       } else {

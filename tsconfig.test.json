@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "types": ["node", "jest", "jest-extended"],
+    "noEmit": true
+  },
+  "include": ["credentials/**/*", "nodes/**/*", "__tests__/**/*", "jest.setup.js", "scripts/**/*"],
+  "exclude": ["node_modules", "dist", "coverage"]
+}

@@ -30,7 +30,7 @@ enum WebhookEventType {
 
 interface EventConfig {
   displayName: string;
-  smartIndex: number;  // Índice para modo smart
+  smartIndex: number; // Índice para modo smart
   category: 'purchase' | 'subscription' | 'club';
 }
 
@@ -134,15 +134,15 @@ function getEventOptions() {
 
 // Mapeamento de índices para o modo super-smart
 const SUPER_SMART_INDICES = {
-  PURCHASE_APPROVED_SINGLE: 0,     // Compra Única
+  PURCHASE_APPROVED_SINGLE: 0, // Compra Única
   PURCHASE_APPROVED_SUBSCRIPTION: 1, // Assinatura Nova
-  PURCHASE_APPROVED_RENEWAL: 2,    // Renovação
+  PURCHASE_APPROVED_RENEWAL: 2, // Renovação
   PURCHASE_COMPLETE: 3,
   PURCHASE_CANCELED: 4,
   PURCHASE_REFUNDED: 5,
   PURCHASE_CHARGEBACK: 6,
-  PURCHASE_BILLET_PRINTED: 7,       // Boleto
-  PURCHASE_PIX_PRINTED: 8,          // PIX
+  PURCHASE_BILLET_PRINTED: 7, // Boleto
+  PURCHASE_PIX_PRINTED: 8, // PIX
   PURCHASE_PROTEST: 9,
   PURCHASE_EXPIRED: 10,
   PURCHASE_DELAYED: 11,
@@ -465,8 +465,7 @@ export class HotmartTrigger implements INodeType {
       name: 'Hotmart Trigger',
     },
     inputs: [],
-    outputs:
-      `={{$parameter["triggerMode"] === "standard" ? ['main'] : (${configureOutputNames})($parameter)}}`,
+    outputs: `={{$parameter["triggerMode"] === "standard" ? ['main'] : (${configureOutputNames})($parameter)}}`,
     webhooks: [
       {
         name: 'default',
@@ -591,7 +590,7 @@ export class HotmartTrigger implements INodeType {
               },
               {
                 name: 'Quando Último Nó Terminar',
-                value: 'lastNode', 
+                value: 'lastNode',
                 description: 'Aguarda workflow terminar (útil para debug)',
               },
               {
@@ -1120,7 +1119,9 @@ export class HotmartTrigger implements INodeType {
 
         if (triggerMode === 'standard') {
           webhookData.webhookEvent = this.getNodeParameter('event', '*') as string;
-          this.logger.debug(`[${nodeName}] Selecione o evento:`, { event: webhookData.webhookEvent });
+          this.logger.debug(`[${nodeName}] Selecione o evento:`, {
+            event: webhookData.webhookEvent,
+          });
         } else {
           this.logger.debug(`[${nodeName}] Selecione os eventos de interesse`);
         }
@@ -1129,9 +1130,9 @@ export class HotmartTrigger implements INodeType {
 
         // Salvar o token de verificação se a verificação estiver ativada
         const options = this.getNodeParameter('options', {}) as IDataObject;
-        const useHotTokToken = options.useHotTokToken as boolean || false;
+        const useHotTokToken = (options.useHotTokToken as boolean) || false;
         if (useHotTokToken) {
-          const hotTokToken = options.hotTokToken as string || '';
+          const hotTokToken = (options.hotTokToken as string) || '';
           if (hotTokToken) {
             webhookData.hotTokToken = hotTokToken;
           }
@@ -1167,23 +1168,23 @@ export class HotmartTrigger implements INodeType {
 
   /**
    * Processa eventos de webhook da Hotmart com suporte a três modos de operação.
-   * 
+   *
    * @description Esta função é o ponto de entrada principal para processar webhooks da Hotmart.
    * Suporta três modos: Standard (1 saída), Smart (15 saídas) e Super Smart (18 saídas).
    * Implementa validação de token, detecção de eventos e roteamento inteligente.
-   * 
+   *
    * @returns Promise<IWebhookResponseData> Resposta do webhook com dados roteados
-   * 
+   *
    * @example
    * // Modo Standard: Processa evento específico ou todos
-   * // Modo Smart: Separa automaticamente por tipo de evento  
+   * // Modo Smart: Separa automaticamente por tipo de evento
    * // Modo Super Smart: Diferencia compras únicas, assinaturas e renovações
-   * 
-   * @performance 
+   *
+   * @performance
    * - Standard: ~1.26M ops/sec
-   * - Smart: ~1.44M ops/sec  
+   * - Smart: ~1.44M ops/sec
    * - Super Smart: ~803K ops/sec
-   * 
+   *
    * @security Token HOTTOK validado quando configurado
    * @since v0.3.0 - Suporte a múltiplos modos
    * @since v0.6.6 - Performance otimizada (+11% Smart, +8% Super Smart)
@@ -1201,17 +1202,21 @@ export class HotmartTrigger implements INodeType {
     };
 
     // Inicialização do contexto do webhook
-    const { bodyData, headerData, webhookData, res, triggerMode, nodeName } = initializeWebhookContext();
+    const { bodyData, headerData, webhookData, res, triggerMode, nodeName } =
+      initializeWebhookContext();
 
     // Extrair token do cabeçalho HTTP
-    const hottok = headerData && headerData['x-hotmart-hottok']
-      ? (headerData['x-hotmart-hottok'] as string)
-      : undefined;
+    const hottok =
+      headerData && headerData['x-hotmart-hottok']
+        ? (headerData['x-hotmart-hottok'] as string)
+        : undefined;
 
     // Função helper para validação de token - Performance: ~2M ops/sec
     const validateToken = () => {
       if (hottok && webhookData.hotTokToken && hottok !== webhookData.hotTokToken) {
-        this.logger.debug(`[${nodeName}] Erro: Token de verificação não corresponde ao configurado`);
+        this.logger.debug(
+          `[${nodeName}] Erro: Token de verificação não corresponde ao configurado`
+        );
         res.status(401).send('Token inválido');
         return { isValid: false };
       }
@@ -1226,11 +1231,13 @@ export class HotmartTrigger implements INodeType {
 
     // Extrair nome do evento
     const eventName = (bodyData as IDataObject).event as string;
-    
+
     // Função helper para validação de evento - Performance: ~3M ops/sec
     const validateEvent = () => {
       if (!eventName || !isValidEvent(eventName)) {
-        this.logger.debug(`[${nodeName}] Evento desconhecido:`, { event: eventName || 'undefined' });
+        this.logger.debug(`[${nodeName}] Evento desconhecido:`, {
+          event: eventName || 'undefined',
+        });
         res.status(400).send('Evento desconhecido');
         return { isValid: false };
       }
@@ -1270,14 +1277,18 @@ export class HotmartTrigger implements INodeType {
 
         // Obter configuração do evento
         const eventConfig = getEventConfig(eventName);
-        
+
         // Logar informações para depuração
         this.logger.debug(`[${nodeName}] ============ DEBUG ============`);
-        this.logger.debug(`[${nodeName}] Evento recebido:`, { event: eventConfig?.displayName || eventName });
-        this.logger.debug(`[${nodeName}] É assinatura:`, { isSubscription: isSubscription ? 'Sim' : 'Não' });
-        this.logger.debug(`[${nodeName}] Token de verificação recebido:`, { 
-        token: hottok ? `${hottok.substring(0, 4)}***` : 'undefined' 
-      });
+        this.logger.debug(`[${nodeName}] Evento recebido:`, {
+          event: eventConfig?.displayName || eventName,
+        });
+        this.logger.debug(`[${nodeName}] É assinatura:`, {
+          isSubscription: isSubscription ? 'Sim' : 'Não',
+        });
+        this.logger.debug(`[${nodeName}] Token de verificação recebido:`, {
+          token: hottok ? `${hottok.substring(0, 4)}***` : 'undefined',
+        });
         this.logger.debug(`[${nodeName}] ================================`);
 
         // Adicionar informações úteis aos dados retornados com metadados melhorados
@@ -1313,7 +1324,7 @@ export class HotmartTrigger implements INodeType {
     const processSmartMode = () => {
       // Usar EVENT_CONFIG para determinar a saída
       const eventConfig = getEventConfig(eventName);
-      
+
       // Este check é teoricamente impossível devido ao isValidEvent anterior,
       // mas mantemos por segurança caso a validação mude no futuro
       /* istanbul ignore if */
@@ -1324,14 +1335,14 @@ export class HotmartTrigger implements INodeType {
           noWebhookResponse: true,
         };
       }
-      
+
       // Criar arrays vazios para cada saída possível
       const smartOutputData: INodeExecutionData[][] = Array(15)
         .fill(0)
         .map(() => []);
-      
+
       const smartOutputIndex = eventConfig.smartIndex;
-      
+
       // Adicionar metadados do evento
       const smartData = {
         ...(bodyData as IDataObject),
@@ -1344,7 +1355,7 @@ export class HotmartTrigger implements INodeType {
           headers: headerData,
         },
       };
-      
+
       // Adicionar os dados apenas na saída correspondente ao evento
       if (smartOutputIndex >= 0) {
         const jsonData = this.helpers.returnJsonArray(smartData);
@@ -1353,7 +1364,7 @@ export class HotmartTrigger implements INodeType {
           workflowData: smartOutputData,
         };
       }
-      
+
       return { noWebhookResponse: true };
     };
 
@@ -1365,13 +1376,19 @@ export class HotmartTrigger implements INodeType {
     // Função helper para roteamento de PURCHASE_APPROVED - Performance: ~2.5M ops/sec
     const routePurchaseApproved = (isSubscription: boolean, isRenewal: boolean) => {
       if (isSubscription) {
-        return isRenewal ? SUPER_SMART_INDICES.PURCHASE_APPROVED_RENEWAL : SUPER_SMART_INDICES.PURCHASE_APPROVED_SUBSCRIPTION;
+        return isRenewal
+          ? SUPER_SMART_INDICES.PURCHASE_APPROVED_RENEWAL
+          : SUPER_SMART_INDICES.PURCHASE_APPROVED_SUBSCRIPTION;
       }
       return SUPER_SMART_INDICES.PURCHASE_APPROVED_SINGLE;
     };
 
     // Função helper para roteamento de BILLET_PRINTED - Performance: ~2M ops/sec
-    const routeBilletPrinted = (dataObj: IDataObject, superSmartData: IDataObject, nodeName: string) => {
+    const routeBilletPrinted = (
+      dataObj: IDataObject,
+      superSmartData: IDataObject,
+      nodeName: string
+    ) => {
       // Verificar se o método de pagamento é PIX
       const paymentData = dataObj.purchase
         ? ((dataObj.purchase as IDataObject)?.payment as IDataObject)
@@ -1407,14 +1424,16 @@ export class HotmartTrigger implements INodeType {
         [WebhookEventType.PURCHASE_PROTEST]: SUPER_SMART_INDICES.PURCHASE_PROTEST,
         [WebhookEventType.PURCHASE_EXPIRED]: SUPER_SMART_INDICES.PURCHASE_EXPIRED,
         [WebhookEventType.PURCHASE_DELAYED]: SUPER_SMART_INDICES.PURCHASE_DELAYED,
-        [WebhookEventType.PURCHASE_OUT_OF_SHOPPING_CART]: SUPER_SMART_INDICES.PURCHASE_OUT_OF_SHOPPING_CART,
+        [WebhookEventType.PURCHASE_OUT_OF_SHOPPING_CART]:
+          SUPER_SMART_INDICES.PURCHASE_OUT_OF_SHOPPING_CART,
         [WebhookEventType.SUBSCRIPTION_CANCELLATION]: SUPER_SMART_INDICES.SUBSCRIPTION_CANCELLATION,
         [WebhookEventType.SWITCH_PLAN]: SUPER_SMART_INDICES.SWITCH_PLAN,
-        [WebhookEventType.UPDATE_SUBSCRIPTION_CHARGE_DATE]: SUPER_SMART_INDICES.UPDATE_SUBSCRIPTION_CHARGE_DATE,
+        [WebhookEventType.UPDATE_SUBSCRIPTION_CHARGE_DATE]:
+          SUPER_SMART_INDICES.UPDATE_SUBSCRIPTION_CHARGE_DATE,
         [WebhookEventType.CLUB_FIRST_ACCESS]: SUPER_SMART_INDICES.CLUB_FIRST_ACCESS,
         [WebhookEventType.CLUB_MODULE_COMPLETED]: SUPER_SMART_INDICES.CLUB_MODULE_COMPLETED,
       };
-      
+
       return eventMapping[eventName] ?? -1;
     };
 
@@ -1423,7 +1442,7 @@ export class HotmartTrigger implements INodeType {
     const processSuperSmartMode = () => {
       // Verificar se o evento é válido
       const eventConfig = getEventConfig(eventName);
-      
+
       // Este check é teoricamente impossível devido ao isValidEvent anterior,
       // mas mantemos por segurança caso a validação mude no futuro
       /* istanbul ignore if */
@@ -1432,9 +1451,11 @@ export class HotmartTrigger implements INodeType {
         res.status(400).send('Evento desconhecido');
         return { error: true };
       }
-      
+
       // Criar arrays vazios para cada saída possível (18 saídas, incluindo a nova saída para PIX)
-      const smartOutputData: INodeExecutionData[][] = Array(18).fill(0).map(() => []);
+      const smartOutputData: INodeExecutionData[][] = Array(18)
+        .fill(0)
+        .map(() => []);
 
       // Verificar dados para classificação de assinatura
       const dataObj = ((bodyData as IDataObject).data as IDataObject) || {};
@@ -1448,7 +1469,9 @@ export class HotmartTrigger implements INodeType {
         (dataObj.subscription &&
           ((dataObj.subscription as IDataObject)?.subscriber as IDataObject)?.code) ||
           (dataObj.purchase && (dataObj.purchase as IDataObject)?.is_subscription) ||
-          ['SUBSCRIPTION_CANCELLATION', 'SWITCH_PLAN', 'UPDATE_SUBSCRIPTION_CHARGE_DATE'].includes(eventName)
+          ['SUBSCRIPTION_CANCELLATION', 'SWITCH_PLAN', 'UPDATE_SUBSCRIPTION_CHARGE_DATE'].includes(
+            eventName
+          )
       );
 
       // Determinar se é renovação ou nova assinatura
@@ -1478,11 +1501,11 @@ export class HotmartTrigger implements INodeType {
         case WebhookEventType.PURCHASE_APPROVED:
           smartOutputIndex = routePurchaseApproved(isSubscription, isRenewal);
           break;
-          
+
         case WebhookEventType.PURCHASE_BILLET_PRINTED:
           smartOutputIndex = routeBilletPrinted(dataObj, superSmartData, nodeName);
           break;
-          
+
         default:
           // Rotear todos os outros eventos usando o mapeamento direto
           smartOutputIndex = routeOtherEvents(eventName);
@@ -1493,7 +1516,9 @@ export class HotmartTrigger implements INodeType {
       this.logger.debug(`[${nodeName}] Evento:`, { event: eventConfig.displayName });
       this.logger.debug(`[${nodeName}] Tipo:`, { eventType: eventName });
       this.logger.debug(`[${nodeName}] Categoria:`, { category: eventConfig.category });
-      this.logger.debug(`[${nodeName}] É assinatura:`, { isSubscription: isSubscription ? 'Sim' : 'Não' });
+      this.logger.debug(`[${nodeName}] É assinatura:`, {
+        isSubscription: isSubscription ? 'Sim' : 'Não',
+      });
       this.logger.debug(`[${nodeName}] Número da recorrência:`, { recurrenceNumber });
       this.logger.debug(`[${nodeName}] É renovação:`, { isRenewal: isRenewal ? 'Sim' : 'Não' });
       this.logger.debug(`[${nodeName}] Saída selecionada:`, { outputIndex: smartOutputIndex });
@@ -1512,11 +1537,11 @@ export class HotmartTrigger implements INodeType {
     // Modo Super Smart - separa compras normais, assinaturas novas e renovações
     if (triggerMode === 'super-smart') {
       const superSmartResult = processSuperSmartMode();
-      
+
       if (superSmartResult.error) {
         return { noWebhookResponse: true };
       }
-      
+
       if (superSmartResult.success) {
         return { workflowData: superSmartResult.outputData };
       }

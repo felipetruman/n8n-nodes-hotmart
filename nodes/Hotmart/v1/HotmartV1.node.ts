@@ -7,10 +7,10 @@ import type {
 
 import { router } from './actions/router';
 import { versionDescription } from './actions/versionDescription';
-import { 
+import {
   getProducts,
   getSubscriptionProducts,
-  getEventProducts, 
+  getEventProducts,
   getCouponsByProduct,
   getSubscriptionStatuses,
   getTimeRangePresets,
@@ -23,7 +23,7 @@ import {
   getBillingTypes,
   getRecurrencyStatuses,
   getPurchaseStatuses,
-  getPaymentTypes
+  getPaymentTypes,
 } from './methods/loadOptions';
 
 /**

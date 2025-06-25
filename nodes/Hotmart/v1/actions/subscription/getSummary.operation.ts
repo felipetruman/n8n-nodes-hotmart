@@ -1,13 +1,15 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequest } from '../../transport/request';
 import {
-  returnAllOption, limitOption, maxResultsOption,
-  createQuickPeriodOption
+  returnAllOption,
+  limitOption,
+  maxResultsOption,
+  createQuickPeriodOption,
+  customResponseField,
 } from '../common.descriptions';
-import { getAllItems } from '../../helpers/pagination'; // Importar helper
-import { buildQueryParams } from '../../helpers/queryBuilder';
+import { handlePagination } from '../../helpers/paginationHandler';
+import { buildQueryParams, addCustomResponseToQuery } from '../../helpers/queryBuilder';
 import { calculatePeriodDates } from '../../helpers/dateUtils';
-import type { SubscriptionQueryParams, SubscriptionSummary, ApiResponse } from '../../types';
+import type { SubscriptionQueryParams, SubscriptionSummary } from '../../types';
 
 export const description: INodeProperties[] = [
   {
@@ -96,7 +98,8 @@ export const description: INodeProperties[] = [
     default: '',
     required: false,
     noDataExpression: false,
-    description: 'Selecione o produto para filtrar o sumário. IMPORTANTE: O valor enviado será o ID numérico do produto.',
+    description:
+      'Selecione o produto para filtrar o sumário. IMPORTANTE: O valor enviado será o ID numérico do produto.',
     placeholder: 'Digite para buscar...',
     displayOptions: {
       show: {
@@ -125,7 +128,8 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[0-9]+$',
-      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
+      validationMessage:
+        'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
     },
   },
   {
@@ -185,6 +189,7 @@ export const description: INodeProperties[] = [
         description: 'Filtrar por data da próxima cobrança',
         hint: 'Útil para identificar cobranças futuras',
       },
+      customResponseField,
     ],
   },
 ];
@@ -201,26 +206,27 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      
+
       // Processar filtro de produto com padrão 3 níveis
       const productMode = this.getNodeParameter('productMode', i, 'all') as string;
       let productId: string | undefined;
-      
+
       if (productMode === 'list') {
         productId = this.getNodeParameter('productId', i) as string;
       } else if (productMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
       }
       // Se productMode === 'all', productId fica undefined
-      
+
       // Get quickPeriod from top level
       const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
-      
+
       const filters = this.getNodeParameter('filters', i, {}) as {
         subscriberCode?: string;
         accessionDate?: string;
         endAccessionDate?: string;
         dateNextCharge?: string;
+        customResponse?: string;
       };
 
       // Processar período rápido usando helper function
@@ -228,7 +234,9 @@ export const execute = async function (
         // IMPORTANTE: Para 'last30Days', NÃO enviar datas - deixar API usar comportamento padrão
         if (quickPeriod === 'last30Days') {
           // NÃO definir datas - comportamento padrão da API
-          this.logger?.debug('Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)');
+          this.logger?.debug(
+            'Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)'
+          );
         } else if (quickPeriod === 'renewalPeriod' || quickPeriod === 'renewal30Days') {
           // Para períodos de renovação, usamos accession_date com período padrão
           // pois a API não suporta bem o filtro por date_next_charge com datas futuras
@@ -249,12 +257,12 @@ export const execute = async function (
         } else {
           // Outros períodos usam data de criação (accession_date)
           const dateRange = calculatePeriodDates(quickPeriod);
-          
+
           if (dateRange) {
             // Sobrescrever os campos de data com as datas calculadas
             filters.accessionDate = dateRange.startDate.toISOString();
             filters.endAccessionDate = dateRange.endDate.toISOString();
-            
+
             // Log para debug
             this.logger?.debug('Período rápido calculado:', {
               quickPeriod: quickPeriod,
@@ -274,45 +282,39 @@ export const execute = async function (
       };
 
       const dateFields = ['accessionDate', 'endAccessionDate', 'dateNextCharge'];
-      
-      const qs = buildQueryParams(filters, mapping, dateFields) as SubscriptionQueryParams;
-      
+
+      // Extrair customResponse e remover dos filtros antes de processar
+      const { customResponse, ...filterWithoutCustomResponse } = filters;
+
+      const qs = buildQueryParams(
+        filterWithoutCustomResponse,
+        mapping,
+        dateFields
+      ) as SubscriptionQueryParams;
+
       // Adicionar productId se foi definido
       if (productId) {
         qs.product_id = parseInt(productId, 10);
       }
 
-      let responseData;
+      // Adicionar Custom Response se especificado
+      addCustomResponseToQuery(qs, customResponse, this.logger);
 
-      if (returnAll) {
-        // Usar o helper de paginação para buscar TODAS as páginas
-        const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
-        const allItems = await getAllItems.call(this, {
-          maxResults,
-          resource: 'subscription',
-          operation: 'getSummary', // O helper usa isso para encontrar o endpoint
-          query: qs,
-          // endpoint: '/payments/api/v1/subscriptions/summary', // Removido - O helper determina isso
-        });
-        responseData = { items: allItems }; // Helper retorna array direto
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        qs.max_results = limit;
-        responseData = await hotmartApiRequest.call(
-          this,
-          'GET',
-          '/payments/api/v1/subscriptions/summary',
-          {},
-          qs
-        );
-      }
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-      const executionData = this.helpers.constructExecutionMetaData(
-        this.helpers.returnJsonArray((responseData as ApiResponse<SubscriptionSummary>).items || []),
-        { itemData: { item: i } }
-      );
+      const executionData = await handlePagination<SubscriptionSummary>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/payments/api/v1/subscriptions/summary',
+        queryParams: qs,
+        returnAll,
+        limit,
+        maxResults,
+      });
 
-      allReturnData.push(...executionData); // Renomeado
+      allReturnData.push(...executionData);
     } catch (error) {
       if (this.continueOnFail()) {
         allReturnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } }); // Renomeado

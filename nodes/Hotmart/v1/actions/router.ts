@@ -94,20 +94,18 @@ export async function router(this: IExecuteFunctions): Promise<INodeExecutionDat
   try {
     // Buscar handlers do recurso
     const resourceHandlers = RESOURCE_HANDLERS[resource as keyof typeof RESOURCE_HANDLERS];
-    
+
     if (!resourceHandlers) {
-      throw new NodeOperationError(
-        this.getNode(),
-        ERROR_MESSAGES.RESOURCE.NOT_SUPPORTED,
-        {
-          description: `Recurso "${resource}" não encontrado. Recursos disponíveis: subscription, sales, product, coupon, club, tickets, negotiate`,
-        }
-      );
+      throw new NodeOperationError(this.getNode(), ERROR_MESSAGES.RESOURCE.NOT_SUPPORTED, {
+        description: `Recurso "${resource}" não encontrado. Recursos disponíveis: subscription, sales, product, coupon, club, tickets, negotiate`,
+      });
     }
 
     // Buscar operação específica
-    const operationHandler = resourceHandlers[operation as keyof typeof resourceHandlers] as IHotmartOperation;
-    
+    const operationHandler = resourceHandlers[
+      operation as keyof typeof resourceHandlers
+    ] as IHotmartOperation;
+
     if (!operationHandler || typeof operationHandler.execute !== 'function') {
       throw new NodeOperationError(
         this.getNode(),

@@ -2,14 +2,14 @@ import type { ILoadOptionsFunctions, INodePropertyOptions } from 'n8n-workflow';
 
 // Mapeamento de status para português
 const statusMap: Record<string, string> = {
-  'ACTIVE': 'Ativo',
-  'CHANGES_PENDING_ON_PRODUCT': 'Alterações Pendentes',
-  'DELETED': 'Excluído',
-  'DRAFT': 'Rascunho',
-  'IN_REVIEW': 'Em Análise',
-  'NOT_APPROVED': 'Não Aprovado',
-  'PAUSED': 'Pausado',
-  'PUBLISHED': 'Publicado'
+  ACTIVE: 'Ativo',
+  CHANGES_PENDING_ON_PRODUCT: 'Alterações Pendentes',
+  DELETED: 'Excluído',
+  DRAFT: 'Rascunho',
+  IN_REVIEW: 'Em Análise',
+  NOT_APPROVED: 'Não Aprovado',
+  PAUSED: 'Pausado',
+  PUBLISHED: 'Publicado',
 };
 
 // Importar as novas funções do loadOptionsEnhanced
@@ -25,7 +25,7 @@ export {
   getBillingTypes,
   getRecurrencyStatuses,
   getPurchaseStatuses,
-  getPaymentTypes
+  getPaymentTypes,
 } from './loadOptionsEnhanced';
 
 export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
@@ -37,7 +37,7 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
     if (this.logger) {
       this.logger.info('LoadOptions: Buscando produtos', { endpoint });
     }
-    
+
     // Usar o método httpRequestWithAuthentication diretamente
     const response = await this.helpers.httpRequestWithAuthentication.call(
       this,
@@ -60,18 +60,22 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
     }
   } catch (error: unknown) {
     // Log mais detalhado do erro
-    const apiError = error as { response?: { data?: { message?: string }; status?: number }; message?: string };
-    const errorMessage = apiError.response?.data?.message || apiError.message || 'Erro desconhecido';
+    const apiError = error as {
+      response?: { data?: { message?: string }; status?: number };
+      message?: string;
+    };
+    const errorMessage =
+      apiError.response?.data?.message || apiError.message || 'Erro desconhecido';
     const statusCode = apiError.response?.status || 'N/A';
-    
+
     if (this.logger) {
-      this.logger.error('Erro ao buscar produtos Hotmart', { 
+      this.logger.error('Erro ao buscar produtos Hotmart', {
         error: errorMessage,
         statusCode,
-        endpoint 
+        endpoint,
       });
     }
-    
+
     // Retorna uma opção mais detalhada para depuração
     returnData.push({
       name: `[ERRO ${statusCode}] ${errorMessage}`,
@@ -90,7 +94,9 @@ export async function getProducts(this: ILoadOptionsFunctions): Promise<INodePro
   return returnData;
 }
 
-export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+export async function getSubscriptionProducts(
+  this: ILoadOptionsFunctions
+): Promise<INodePropertyOptions[]> {
   const returnData: INodePropertyOptions[] = [];
   const endpoint = 'https://developers.hotmart.com/products/api/v1/products';
 
@@ -99,7 +105,7 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
     if (this.logger) {
       this.logger.info('LoadOptions: Buscando produtos de assinatura', { endpoint });
     }
-    
+
     // Usar o método httpRequestWithAuthentication diretamente
     const response = await this.helpers.httpRequestWithAuthentication.call(
       this,
@@ -123,7 +129,7 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
         }
       }
     }
-    
+
     // Se não houver produtos de assinatura, adicionar mensagem informativa
     if (returnData.length === 0) {
       returnData.push({
@@ -133,18 +139,22 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
     }
   } catch (error: unknown) {
     // Log mais detalhado do erro
-    const apiError = error as { response?: { data?: { message?: string }; status?: number }; message?: string };
-    const errorMessage = apiError.response?.data?.message || apiError.message || 'Erro desconhecido';
+    const apiError = error as {
+      response?: { data?: { message?: string }; status?: number };
+      message?: string;
+    };
+    const errorMessage =
+      apiError.response?.data?.message || apiError.message || 'Erro desconhecido';
     const statusCode = apiError.response?.status || 'N/A';
-    
+
     if (this.logger) {
-      this.logger.error('Erro ao buscar produtos de assinatura Hotmart', { 
+      this.logger.error('Erro ao buscar produtos de assinatura Hotmart', {
         error: errorMessage,
         statusCode,
-        endpoint 
+        endpoint,
       });
     }
-    
+
     // Retorna uma opção mais detalhada para depuração
     returnData.push({
       name: `[ERRO ${statusCode}] ${errorMessage}`,
@@ -153,33 +163,6 @@ export async function getSubscriptionProducts(this: ILoadOptionsFunctions): Prom
   }
 
   return returnData;
-}
-
-export async function getClubSubdomains(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
-  // Por enquanto, retornar opções estáticas comuns
-  // Em uma implementação futura, isso poderia buscar da API Hotmart
-  return [
-    {
-      name: 'Área Principal',
-      value: 'area-principal',
-      description: 'Sua área de membros principal',
-    },
-    {
-      name: 'Área Premium',
-      value: 'area-premium',
-      description: 'Área de membros premium/VIP',
-    },
-    {
-      name: 'Área de Testes',
-      value: 'area-testes',
-      description: 'Área de membros para testes',
-    },
-    {
-      name: 'Digite Manualmente',
-      value: 'manual',
-      description: 'Use a opção "Inserir Subdomínio" para digitar um subdomínio customizado',
-    },
-  ];
 }
 
 // Método específico para buscar apenas produtos do tipo ETICKET (eventos)

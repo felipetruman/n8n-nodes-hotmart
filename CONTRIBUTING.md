@@ -29,6 +29,7 @@ Enhancement suggestions are tracked as GitHub issues. Before suggesting:
 2. Search existing issues for similar suggestions
 
 Include in your suggestion:
+
 1. **Use case**: Why is this needed?
 2. **Current workaround** (if any)
 3. **Proposed solution**
@@ -66,23 +67,27 @@ pnpm build
 ## Coding Standards
 
 ### TypeScript
+
 - Use strict mode
 - Avoid `any` types
 - Document complex functions
 - Use meaningful variable names
 
 ### Testing
+
 - Write tests for new features
 - Maintain > 80% coverage
 - Test edge cases
 - Use descriptive test names
 
 ### Commits
+
 - Use conventional commits
 - Keep commits atomic
 - Write clear commit messages
 
 Examples:
+
 ```
 feat: add cancel subscription endpoint
 fix: webhook validation for event type 0
@@ -130,16 +135,19 @@ pnpm test:watch
 ### What we look for:
 
 1. **Code quality**
+
    - Clean, readable code
    - Proper error handling
    - No over-engineering
 
 2. **Tests**
+
    - Good coverage
    - Edge cases handled
    - Tests pass
 
 3. **Documentation**
+
    - Clear descriptions
    - Examples included
    - API documented
@@ -160,6 +168,7 @@ pnpm test:watch
 ## Questions?
 
 Feel free to open an issue for:
+
 - Questions about the codebase
 - Clarification on requirements
 - Help with development setup
@@ -167,6 +176,7 @@ Feel free to open an issue for:
 ## Recognition
 
 Contributors will be recognized in:
+
 - CHANGELOG.md
 - README.md contributors section
 - GitHub contributors page

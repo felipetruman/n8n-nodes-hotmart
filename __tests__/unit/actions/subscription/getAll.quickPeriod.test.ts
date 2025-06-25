@@ -265,6 +265,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
           const params: Record<string, any> = {
             returnAll: false,
             limit: 10,
+            maxResults: 100,
             productMode: 'all',
             statusMode: 'all',
             quickPeriod: 'last30Days',
@@ -273,7 +274,7 @@ describe('Subscription - GetAll - Quick Period Selector', () => {
           return params[param] ?? defaultValue;
         });
 
-      const mockResponse = { items: [{id: 1}, {id: 2}], page_info: { next_page_token: 'page2' } };
+      const mockResponse = { items: [{id: 1}, {id: 2}], page_info: { total_results: 2 } };
       mockHotmartApiRequest.mockResolvedValueOnce(mockResponse);
 
       await execute.call(mockThis, testItems);

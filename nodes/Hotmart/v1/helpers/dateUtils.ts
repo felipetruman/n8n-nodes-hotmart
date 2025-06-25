@@ -22,44 +22,46 @@
  * @example
  * // Pass through existing timestamp
  * convertToTimestamp(1704067200000) // Returns: 1704067200000
- * 
+ *
  * @example
  * // Convert Date object
  * convertToTimestamp(new Date('2024-01-01')) // Returns: 1704067200000
  */
-export function convertToTimestamp(date: string | number | Date | undefined | null): number | undefined {
+export function convertToTimestamp(
+  date: string | number | Date | undefined | null
+): number | undefined {
   if (date === null || date === undefined || date === '') return undefined;
-  
+
   // Se já é número, retorna direto (incluindo 0 que é um timestamp válido)
   if (typeof date === 'number') return date;
-  
+
   // Se é Date object, converte para milliseconds
   if (date instanceof Date) return date.getTime();
-  
+
   // Se é string, faz parsing inteligente
   if (typeof date === 'string') {
     // Verifica se tem indicador de timezone
     const hasTimezone = /[zZ]|[+-]\d{2}:\d{2}$/.test(date);
-    
+
     // Se não tem timezone e parece uma data ISO, adiciona Z para forçar UTC
     if (!hasTimezone && /\d{4}-\d{2}-\d{2}/.test(date)) {
       const dateWithTz = date.replace(' ', 'T') + 'Z';
       const timestamp = Date.parse(dateWithTz);
       if (!isNaN(timestamp)) return timestamp;
     }
-    
+
     // Tenta converter diretamente
     let timestamp = Date.parse(date);
-    
+
     // Se ainda falhou, tenta formatos brasileiros
     if (isNaN(timestamp) && /^\d{2}\/\d{2}\/\d{4}/.test(date)) {
       const [day, month, year] = date.split('/');
       timestamp = Date.parse(`${year}-${month}-${day}T00:00:00Z`);
     }
-    
+
     return isNaN(timestamp) ? undefined : timestamp;
   }
-  
+
   return undefined;
 }
 
@@ -69,18 +71,23 @@ export function convertToTimestamp(date: string | number | Date | undefined | nu
  */
 const DATE_FIELDS_REQUIRE_MILLISECONDS = [
   // Sales - TODOS os campos EXIGEM milliseconds
-  'start_date', 'end_date',
-  
+  'start_date',
+  'end_date',
+
   // Subscriptions - Campos que funcionam APENAS com milliseconds
-  'accession_date', 'end_accession_date',
-  'cancelation_date', 'end_cancelation_date', 
-  'transaction_date', 'end_transaction_date',
-  
+  'accession_date',
+  'end_accession_date',
+  'cancelation_date',
+  'end_cancelation_date',
+  'transaction_date',
+  'end_transaction_date',
+
   // Coupons
-  'activation_date', 'expiration_date',
-  
+  'activation_date',
+  'expiration_date',
+
   // Outros campos gerais
-  'last_update'
+  'last_update',
 ];
 
 /**
@@ -89,22 +96,23 @@ const DATE_FIELDS_REQUIRE_MILLISECONDS = [
  */
 const DATE_FIELDS_BROKEN = [
   // Subscriptions - Campos que NÃO aceitam NENHUM formato
-  'date_created', 'date_modified',
-  'accession_date_begin', 'accession_date_end',
-  
+  'date_created',
+  'date_modified',
+  'accession_date_begin',
+  'accession_date_end',
+
   // Club - TODOS os campos de data estão quebrados
-  'date_created_begin', 'date_created_end',
-  'date_updated_begin', 'date_updated_end'
+  'date_created_begin',
+  'date_created_end',
+  'date_updated_begin',
+  'date_updated_end',
 ];
 
 /**
  * Endpoints que aceitam QUALQUER formato de data
  * Não precisam de conversão
  */
-const FLEXIBLE_DATE_ENDPOINTS = [
-  'tickets',
-  'events'
-];
+const FLEXIBLE_DATE_ENDPOINTS = ['tickets', 'events'];
 
 /**
  * Processa parâmetros de query convertendo campos de data para timestamps
@@ -113,44 +121,47 @@ const FLEXIBLE_DATE_ENDPOINTS = [
  * @returns {Record<string, any>} Parâmetros com datas convertidas
  * @description Identifica automaticamente campos de data pelos nomes e converte para milliseconds
  * quando necessário. Remove campos quebrados e pula conversão para endpoints flexíveis.
- * 
+ *
  * @example
  * // Para endpoints de Sales (sempre converte)
  * processDateParameters({ start_date: '2024-01-01' }, 'sales')
  * // Returns: { start_date: 1704067200000 }
- * 
+ *
  * @example
  * // Para endpoints de Tickets (mantém formato original)
  * processDateParameters({ start_date: '2024-01-01' }, 'tickets')
  * // Returns: { start_date: '2024-01-01' }
- * 
+ *
  * @example
  * // Remove campos quebrados
  * processDateParameters({ date_created: '2024-01-01', name: 'Test' })
  * // Returns: { name: 'Test' } (date_created removido)
  */
-export function processDateParameters(params: Record<string, unknown>, endpoint?: string): Record<string, unknown> {
+export function processDateParameters(
+  params: Record<string, unknown>,
+  endpoint?: string
+): Record<string, unknown> {
   const processed = { ...params };
-  
+
   // 1. Remover campos quebrados que sempre causam erro
-  DATE_FIELDS_BROKEN.forEach(field => {
+  DATE_FIELDS_BROKEN.forEach((field) => {
     if (field in processed) {
       // Campo removido - API Hotmart não aceita este campo de data
       delete processed[field];
     }
   });
-  
+
   // 2. Se é endpoint flexível (Tickets/Events), não converter datas
-  if (endpoint && FLEXIBLE_DATE_ENDPOINTS.some(flex => endpoint.includes(flex))) {
+  if (endpoint && FLEXIBLE_DATE_ENDPOINTS.some((flex) => endpoint.includes(flex))) {
     // Endpoint aceita qualquer formato de data - conversão ignorada
     return processed;
   }
-  
+
   // 3. Converter campos que EXIGEM milliseconds
-  DATE_FIELDS_REQUIRE_MILLISECONDS.forEach(field => {
+  DATE_FIELDS_REQUIRE_MILLISECONDS.forEach((field) => {
     if (field in processed && processed[field]) {
       const converted = convertToTimestamp(processed[field] as string | number | Date);
-      
+
       if (converted !== undefined) {
         processed[field] = converted;
         // Campo convertido com sucesso
@@ -160,7 +171,7 @@ export function processDateParameters(params: Record<string, unknown>, endpoint?
       }
     }
   });
-  
+
   return processed;
 }
 
@@ -170,17 +181,17 @@ export function processDateParameters(params: Record<string, unknown>, endpoint?
  * @returns {{ startDate: Date, endDate: Date } | null} Objeto com datas calculadas ou null se período inválido
  * @description Calcula automaticamente as datas baseado no período selecionado.
  * Suporta períodos relativos, comerciais, filtros inteligentes e comparações.
- * 
+ *
  * @example
  * // Período relativo
  * calculatePeriodDates('last30Days')
  * // Returns: { startDate: Date(30 dias atrás), endDate: Date(agora) }
- * 
+ *
  * @example
  * // Período comercial
  * calculatePeriodDates('currentQuarter')
  * // Returns: { startDate: Date(início do trimestre), endDate: Date(agora) }
- * 
+ *
  * @example
  * // Filtro inteligente
  * calculatePeriodDates('renewalPeriod')
@@ -197,42 +208,42 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       startDate = new Date(now);
       startDate.setHours(startDate.getHours() - 24);
       break;
-    
+
     case 'last48Hours':
       startDate = new Date(now);
       startDate.setHours(startDate.getHours() - 48);
       break;
-    
+
     case 'last7Days':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 7);
       break;
-    
+
     case 'last2Weeks':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 14);
       break;
-    
+
     case 'last30Days':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 30);
       break;
-    
+
     case 'last60Days':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 60);
       break;
-    
+
     case 'last90Days':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 90);
       break;
-    
+
     case 'last180Days':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 180);
       break;
-    
+
     case 'last365Days':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 365);
@@ -242,7 +253,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
     case 'currentMonth':
       startDate = new Date(now.getFullYear(), now.getMonth(), 1);
       break;
-    
+
     case 'lastMonth':
       startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       endDate = new Date(now.getFullYear(), now.getMonth(), 0); // Último dia do mês anterior
@@ -253,7 +264,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       const currentQuarter = Math.floor(now.getMonth() / 3);
       startDate = new Date(now.getFullYear(), currentQuarter * 3, 1);
       break;
-    
+
     case 'lastQuarter':
       const lastQuarter = Math.floor(now.getMonth() / 3) - 1;
       if (lastQuarter < 0) {
@@ -265,12 +276,12 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         endDate = new Date(now.getFullYear(), (lastQuarter + 1) * 3, 0); // Último dia do trimestre
       }
       break;
-    
+
     case 'currentSemester':
       const currentSemester = Math.floor(now.getMonth() / 6);
       startDate = new Date(now.getFullYear(), currentSemester * 6, 1);
       break;
-    
+
     case 'lastSemester':
       const lastSemester = Math.floor(now.getMonth() / 6) - 1;
       if (lastSemester < 0) {
@@ -282,11 +293,11 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         endDate = new Date(now.getFullYear(), (lastSemester + 1) * 6, 0);
       }
       break;
-    
+
     case 'currentYear':
       startDate = new Date(now.getFullYear(), 0, 1);
       break;
-    
+
     case 'lastYearComplete':
       startDate = new Date(now.getFullYear() - 1, 0, 1);
       endDate = new Date(now.getFullYear() - 1, 11, 31);
@@ -299,40 +310,40 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       endDate = new Date(now);
       endDate.setDate(endDate.getDate() + 7);
       break;
-    
+
     case 'renewal30Days':
       // Próximas renovações em 30 dias (futuro)
       startDate = new Date(now);
       endDate = new Date(now);
       endDate.setDate(endDate.getDate() + 30);
       break;
-    
+
     case 'churnRisk':
       // Assinaturas vencendo em 30 dias (futuro)
       startDate = new Date(now);
       endDate = new Date(now);
       endDate.setDate(endDate.getDate() + 30);
       break;
-    
+
     case 'trialPeriod':
       // Últimos 30 dias (período comum de trial)
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 30);
       break;
-    
+
     case 'recentCancellations':
       // Cancelamentos dos últimos 7 dias
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 7);
       break;
-    
+
     case 'newToday':
       // Novas assinaturas criadas hoje
       startDate = new Date(now);
       startDate.setHours(0, 0, 0, 0);
       endDate = new Date(now);
       break;
-    
+
     case 'activeSubscriptions':
     case 'delayedSubscriptions':
       // Para filtros por status, usar período total
@@ -348,7 +359,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       startDate.setDate(startDate.getDate() - 30);
       endDate = yearAgo;
       break;
-    
+
     case 'previousPeriod':
       // Período anterior (últimos 30 dias antes dos últimos 30 dias)
       startDate = new Date(now);
@@ -362,14 +373,14 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       // Unix epoch - 1 de janeiro de 1970
       startDate = new Date('1970-01-01T00:00:00Z');
       break;
-    
+
     case 'thisWeek':
       // Início da semana (domingo)
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - startDate.getDay());
       startDate.setHours(0, 0, 0, 0);
       break;
-    
+
     case 'lastWeek':
       // Semana passada completa
       startDate = new Date(now);
@@ -379,7 +390,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       endDate.setDate(endDate.getDate() + 6);
       endDate.setHours(23, 59, 59, 999);
       break;
-    
+
     case 'yesterday':
       startDate = new Date(now);
       startDate.setDate(startDate.getDate() - 1);
@@ -387,7 +398,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       endDate = new Date(startDate);
       endDate.setHours(23, 59, 59, 999);
       break;
-    
+
     case 'today':
       startDate = new Date(now);
       startDate.setHours(0, 0, 0, 0);
@@ -401,16 +412,17 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       const november = new Date(year, 10, 1); // Novembro = mês 10
       let fridays = 0;
       let blackFriday = new Date(november);
-      
+
       // Encontrar a 4ª sexta-feira de novembro
       while (fridays < 4) {
-        if (blackFriday.getDay() === 5) { // 5 = sexta-feira
+        if (blackFriday.getDay() === 5) {
+          // 5 = sexta-feira
           fridays++;
           if (fridays === 4) break;
         }
         blackFriday.setDate(blackFriday.getDate() + 1);
       }
-      
+
       // Período: quinta até domingo (4 dias)
       startDate = new Date(blackFriday);
       startDate.setDate(startDate.getDate() - 1); // Quinta
@@ -424,7 +436,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       const novemberCyber = new Date(yearCyber, 10, 1);
       let fridaysCyber = 0;
       let blackFridayCyber = new Date(novemberCyber);
-      
+
       while (fridaysCyber < 4) {
         if (blackFridayCyber.getDay() === 5) {
           fridaysCyber++;
@@ -432,7 +444,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         }
         blackFridayCyber.setDate(blackFridayCyber.getDate() + 1);
       }
-      
+
       // Cyber Monday = Black Friday + 3 dias
       startDate = new Date(blackFridayCyber);
       startDate.setDate(startDate.getDate() + 3);
@@ -457,7 +469,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       const currentMonthValentine = now.getMonth();
       const currentDay = now.getDate();
       let yearValentine;
-      
+
       if (currentMonthValentine < 5) {
         // Janeiro a maio: pega ano anterior
         yearValentine = now.getFullYear() - 1;
@@ -468,7 +480,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         // Após 12 de junho: pega o ano atual
         yearValentine = now.getFullYear();
       }
-      
+
       startDate = new Date(yearValentine, 5, 5); // 5 de junho
       endDate = new Date(yearValentine, 5, 12); // 12 de junho
       break;
@@ -477,12 +489,12 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       // Dia das Mães: 2º domingo de maio (semana antes até o dia)
       // Se já passou maio, pega o ano atual. Se não, pega o ano anterior
       let yearMothers;
-      
+
       // Calcular o 2º domingo de maio do ano atual primeiro
       const mayCurrentYear = new Date(now.getFullYear(), 4, 1);
       let sundaysCount = 0;
       let mothersDayThisYear = new Date(mayCurrentYear);
-      
+
       while (sundaysCount < 2) {
         if (mothersDayThisYear.getDay() === 0) {
           sundaysCount++;
@@ -490,19 +502,19 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         }
         mothersDayThisYear.setDate(mothersDayThisYear.getDate() + 1);
       }
-      
+
       // Verificar se já passou
       if (now > mothersDayThisYear) {
         yearMothers = now.getFullYear();
       } else {
         yearMothers = now.getFullYear() - 1;
       }
-      
+
       // Recalcular para o ano correto
       const mayFirst = new Date(yearMothers, 4, 1);
       let sundays = 0;
       let mothersDay = new Date(mayFirst);
-      
+
       while (sundays < 2) {
         if (mothersDay.getDay() === 0) {
           sundays++;
@@ -510,7 +522,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         }
         mothersDay.setDate(mothersDay.getDate() + 1);
       }
-      
+
       startDate = new Date(mothersDay);
       startDate.setDate(startDate.getDate() - 7);
       endDate = new Date(mothersDay);
@@ -520,12 +532,12 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       // Dia dos Pais: 2º domingo de agosto (semana antes até o dia)
       // Similar ao Dia das Mães, verifica se já passou
       let yearFathers;
-      
+
       // Calcular o 2º domingo de agosto do ano atual
       const augustCurrentYear = new Date(now.getFullYear(), 7, 1);
       let sundaysFathersCount = 0;
       let fathersDayThisYear = new Date(augustCurrentYear);
-      
+
       while (sundaysFathersCount < 2) {
         if (fathersDayThisYear.getDay() === 0) {
           sundaysFathersCount++;
@@ -533,19 +545,19 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         }
         fathersDayThisYear.setDate(fathersDayThisYear.getDate() + 1);
       }
-      
+
       // Verificar se já passou
       if (now > fathersDayThisYear) {
         yearFathers = now.getFullYear();
       } else {
         yearFathers = now.getFullYear() - 1;
       }
-      
+
       // Recalcular para o ano correto
       const augustFirst = new Date(yearFathers, 7, 1);
       let sundaysFathers = 0;
       let fathersDay = new Date(augustFirst);
-      
+
       while (sundaysFathers < 2) {
         if (fathersDay.getDay() === 0) {
           sundaysFathers++;
@@ -553,7 +565,7 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
         }
         fathersDay.setDate(fathersDay.getDate() + 1);
       }
-      
+
       startDate = new Date(fathersDay);
       startDate.setDate(startDate.getDate() - 7);
       endDate = new Date(fathersDay);
@@ -618,7 +630,6 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       startDate.setDate(startDate.getDate() - 30);
       endDate = new Date(now);
       break;
-
 
     default:
       return null; // Período não reconhecido

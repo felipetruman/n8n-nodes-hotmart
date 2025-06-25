@@ -53,6 +53,7 @@ describe('subscription/getAll API Contract Tests', () => {
         if (param === 'statusManual') return 'ACTIVE';
         if (param === 'returnAll') return false;
         if (param === 'limit') return 50;
+        if (param === 'maxResults') return 100;
         if (param === 'filters') return { subscriberEmail: 'test@example.com' };
         return undefined;
       });
@@ -126,8 +127,8 @@ describe('subscription/getAll API Contract Tests', () => {
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(2);
-      expect(result[0][0].json).toEqual(mockResponse.items[0]);
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata
+      expect(result[0][1].json).toEqual(mockResponse.items[0]);
     });
 
     it('should handle pagination correctly', async () => {

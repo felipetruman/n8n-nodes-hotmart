@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# Debug Mode - APENAS Requisições HTTP
+echo "🔍 Debug Mode: APENAS REQUISIÇÕES HTTP EXTERNAS"
+echo "============================================="
+echo ""
+
+# Configurar variáveis de ambiente para debug HTTP
+export N8N_LOG_LEVEL=debug
+export DEBUG=axios,http*,request*
+export NODE_ENV=development
+
+# Iniciar n8n com filtro específico para requisições HTTP
+n8n start 2>&1 | grep -E "(Request|Response|HTTP|GET|POST|PUT|DELETE|PATCH|https://|http://|\[Hotmart API)" | grep -v -E "(Execution|Workflow|Worker|Main|Initializing|Loading|Started|Stopping)"

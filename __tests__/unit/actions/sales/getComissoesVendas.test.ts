@@ -22,6 +22,7 @@ describe('Sales - getComissoesVendas', () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
@@ -58,8 +59,13 @@ describe('Sales - getComissoesVendas', () => {
       })
     );
 
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json).toMatchObject({
+    // Primeiro item é metadados
+    expect(result[0]).toHaveLength(2);
+    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0][0].json.metadata.pagination.items_returned).toBe(1);
+    
+    // Segundo item é o resultado
+    expect(result[0][1].json).toMatchObject({
       transaction_id: 'HP123456789',
       commission_value: 50.00,
       affiliate_code: 'AFF001'
@@ -70,6 +76,7 @@ describe('Sales - getComissoesVendas', () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
@@ -103,6 +110,7 @@ describe('Sales - getComissoesVendas', () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'list';
       if (param === 'transactionStatus') return 'APPROVED';
       if (param === 'productFilterMode') return 'all';
@@ -130,6 +138,7 @@ describe('Sales - getComissoesVendas', () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'list';
       if (param === 'productId') return 'prod_123';
@@ -157,6 +166,7 @@ describe('Sales - getComissoesVendas', () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
@@ -176,6 +186,7 @@ describe('Sales - getComissoesVendas', () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
@@ -196,6 +207,7 @@ describe('Sales - getComissoesVendas', () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
@@ -208,13 +220,17 @@ describe('Sales - getComissoesVendas', () => {
     const result = await execute.call(mockThis, []);
 
     expect(mockHotmartApiRequest).toHaveBeenCalled();
-    expect(result[0]).toHaveLength(0);
+    // Deve retornar apenas metadados quando não há itens
+    expect(result[0]).toHaveLength(1);
+    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
   });
 
   it('deve aplicar filtro commissionAs', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'list';
@@ -242,40 +258,50 @@ describe('Sales - getComissoesVendas', () => {
   });
 
   it('deve buscar todos os resultados quando returnAll é true', async () => {
-    const mockGetAllItems = jest.fn().mockResolvedValue([
-      { commission_value: 10 },
-      { commission_value: 20 },
-      { commission_value: 30 }
-    ]);
-    
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return true;
       if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
+      if (param === 'quickPeriod') return '_divider_custom';
       if (param === 'filters') return {};
       return defaultValue;
     });
 
-    jest.spyOn(require('../../../../nodes/Hotmart/v1/helpers/pagination'), 'getAllItems').mockImplementation(mockGetAllItems);
+    // Simular múltiplas páginas
+    const page1 = {
+      items: [
+        { commission_value: 10 },
+        { commission_value: 20 }
+      ],
+      page_info: { next_page_token: 'token123' }
+    };
+    const page2 = {
+      items: [
+        { commission_value: 30 }
+      ]
+    };
+
+    mockHotmartApiRequest
+      .mockResolvedValueOnce(page1)
+      .mockResolvedValueOnce(page2);
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(mockGetAllItems).toHaveBeenCalledWith({
-      maxResults: 100,
-      resource: 'sales',
-      operation: 'getComissoesVendas',
-      query: expect.any(Object)
-    });
+    expect(mockHotmartApiRequest).toHaveBeenCalledTimes(2);
     
-    expect(result[0]).toHaveLength(3);
+    // 1 metadata + 3 comissões
+    expect(result[0]).toHaveLength(4);
+    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0][0].json.metadata.pagination.items_returned).toBe(3);
   });
 
   it('should handle response without items field', async () => {
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return false;
       if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
       if (param === 'transactionStatusMode') return 'all';
       if (param === 'productFilterMode') return 'all';
       if (param === 'commissionAsMode') return 'all';
@@ -292,6 +318,9 @@ describe('Sales - getComissoesVendas', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(0); // Deve retornar array vazio
+    // Deve retornar apenas metadados quando não há itens
+    expect(result[0]).toHaveLength(1);
+    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
   });
 });

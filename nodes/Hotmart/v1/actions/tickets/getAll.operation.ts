@@ -1,10 +1,8 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequestTyped } from '../../transport/requestTyped';
-import { returnAllOption, limitOption } from '../common.descriptions';
+import { returnAllOption, limitOption, maxResultsOption } from '../common.descriptions';
 import type { TicketQueryParams, TicketParticipant } from '../../types';
 import { buildQueryParams } from '../../helpers/queryBuilder';
-
-type TicketListResponse = { items: TicketParticipant[]; page_info?: { next_page_token?: string } };
+import { handlePagination } from '../../helpers/paginationHandler';
 
 export const description: INodeProperties[] = [
   {
@@ -26,9 +24,26 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  
+  {
+    ...maxResultsOption,
+    default: 50,
+    description:
+      'Configure o número máximo de participantes a retornar por página ao paginar. Valor máximo: 500',
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
+    displayOptions: {
+      show: {
+        resource: ['tickets'],
+        operation: ['getAll'],
+        returnAll: [false],
+      },
+    },
+  },
+
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // 1. EVENTO/PRODUTO - 3 níveis
   {
     displayName: 'Filtrar por Evento',
@@ -98,10 +113,11 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[0-9]+$',
-      validationMessage: 'Use apenas números. O ID do evento deve conter apenas dígitos (ex: 1234567)',
+      validationMessage:
+        'Use apenas números. O ID do evento deve conter apenas dígitos (ex: 1234567)',
     },
   },
-  
+
   // 2. STATUS DO INGRESSO - 3 níveis
   {
     displayName: 'Filtrar por Status do Ingresso',
@@ -146,7 +162,11 @@ export const description: INodeProperties[] = [
       { name: 'Convite', value: 'INVITE', description: 'Convite enviado' },
       { name: 'Convite Cancelado', value: 'INVITE_CANCELED', description: 'Convite removido' },
       { name: 'Reembolsado', value: 'REFUNDED', description: 'Ingresso reembolsado e inválido' },
-      { name: 'Reservado', value: 'RESERVED', description: 'Pagamento pendente ou convite gratuito' },
+      {
+        name: 'Reservado',
+        value: 'RESERVED',
+        description: 'Pagamento pendente ou convite gratuito',
+      },
       { name: 'Vendido', value: 'SOLD', description: 'Ingresso com pagamento confirmado' },
     ],
     default: '',
@@ -183,7 +203,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: SOLD)',
     },
   },
-  
+
   // 3. TIPO DE INGRESSO - 3 níveis
   {
     displayName: 'Filtrar por Tipo de Ingresso',
@@ -260,7 +280,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas: PAID, FREE ou ALL',
     },
   },
-  
+
   // 4. STATUS DE CHECK-IN - 3 níveis
   {
     displayName: 'Filtrar por Status de Check-in',
@@ -300,7 +320,11 @@ export const description: INodeProperties[] = [
     type: 'options',
     options: [
       { name: 'Concluído', value: 'CONCLUDED', description: 'Check-in realizado' },
-      { name: 'Parcial', value: 'PARTIAL', description: 'Check-in parcial (eventos múltiplos dias)' },
+      {
+        name: 'Parcial',
+        value: 'PARTIAL',
+        description: 'Check-in parcial (eventos múltiplos dias)',
+      },
       { name: 'Pendente', value: 'PENDING', description: 'Ainda não fez check-in' },
       { name: 'Todos', value: 'ALL', description: 'Qualquer status de check-in' },
     ],
@@ -424,13 +448,13 @@ export const execute = async function (
       // Processar evento com padrão 2 níveis (não tem opção "todos" para tickets)
       const eventMode = this.getNodeParameter('eventMode', i) as string;
       let eventId: string;
-      
+
       if (eventMode === 'list') {
         eventId = this.getNodeParameter('event_id', i) as string;
       } else {
         eventId = this.getNodeParameter('eventIdManual', i) as string;
       }
-      
+
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       // Processar campos com padrão 3 níveis
       const ticketStatusMode = this.getNodeParameter('ticketStatusMode', i, 'all') as string;
@@ -440,7 +464,7 @@ export const execute = async function (
       } else if (ticketStatusMode === 'manual') {
         ticketStatus = this.getNodeParameter('ticketStatusManual', i) as string;
       }
-      
+
       const ticketTypeMode = this.getNodeParameter('ticketTypeMode', i, 'all') as string;
       let ticketType: string | undefined;
       if (ticketTypeMode === 'list') {
@@ -448,7 +472,7 @@ export const execute = async function (
       } else if (ticketTypeMode === 'manual') {
         ticketType = this.getNodeParameter('ticketTypeManual', i) as string;
       }
-      
+
       const checkinStatusMode = this.getNodeParameter('checkinStatusMode', i, 'all') as string;
       let checkinStatus: string | undefined;
       if (checkinStatusMode === 'list') {
@@ -456,7 +480,7 @@ export const execute = async function (
       } else if (checkinStatusMode === 'manual') {
         checkinStatus = this.getNodeParameter('checkinStatusManual', i) as string;
       }
-      
+
       const filters = this.getNodeParameter('filters', i, {}) as {
         buyer_email?: string;
         participant_email?: string;
@@ -468,7 +492,7 @@ export const execute = async function (
 
       // Usar a utility - campos já estão com nomes corretos (snake_case)
       const qs = buildQueryParams(filters) as TicketQueryParams;
-      
+
       // Adicionar campos processados do padrão 3 níveis
       if (ticketStatus) {
         qs.ticket_status = ticketStatus;
@@ -480,63 +504,19 @@ export const execute = async function (
         qs.checkin_status = checkinStatus;
       }
 
-      let responseData;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 50) as number | string;
 
-      if (returnAll) {
-        // Implementação manual de paginação para tickets, já que precisa do eventId no path
-        const allItems: TicketParticipant[] = [];
-        let nextPageToken: string | undefined;
-        const maxResults = 50; // Número padrão por página
-
-        do {
-          const queryParams = {
-            ...qs,
-            max_results: maxResults,
-            ...(nextPageToken && { page_token: nextPageToken }),
-          };
-
-          const response = await hotmartApiRequestTyped<TicketListResponse>(
-            this,
-            'GET',
-            `/events/api/v1/${eventId}/participants`,
-            {},
-            queryParams
-          );
-
-          if (response.items && Array.isArray(response.items)) {
-            allItems.push(...response.items);
-          }
-
-          nextPageToken = response.page_info ? response.page_info.next_page_token : undefined;
-
-          // Para evitar atingir rate limits, adicionar um pequeno atraso
-          if (nextPageToken) {
-            await new Promise((resolve) => {
-              Promise.resolve().then(resolve);
-            });
-          }
-        } while (nextPageToken);
-
-        responseData = allItems;
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        qs.max_results = limit;
-
-        const response = await hotmartApiRequestTyped<TicketListResponse>(
-          this,
-          'GET',
-          `/events/api/v1/${eventId}/participants`,
-          {},
-          qs
-        );
-
-        responseData = response.items || [];
-      }
-
-      const executionData = this.helpers.constructExecutionMetaData(
-        this.helpers.returnJsonArray(responseData),
-        { itemData: { item: i } }
-      );
+      const executionData = await handlePagination<TicketParticipant>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: `/events/api/v1/${eventId}/participants`,
+        queryParams: qs,
+        returnAll,
+        limit,
+        maxResults,
+      });
 
       returnData.push(...executionData);
     } catch (error) {

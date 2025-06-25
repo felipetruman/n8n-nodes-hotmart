@@ -1,11 +1,16 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 import { convertToTimestamp } from '../../helpers/dateUtils';
 import type { CreateCouponBody } from '../../types';
 
 export const description: INodeProperties[] = [
   // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // PRODUTO - 3 níveis (obrigatório - cupom precisa de produto específico)
   {
     displayName: 'Produto',
@@ -75,7 +80,8 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[0-9]+$',
-      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
+      validationMessage:
+        'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
     },
   },
   {
@@ -85,7 +91,8 @@ export const description: INodeProperties[] = [
     required: true,
     default: '',
     placeholder: 'Ex: PROMO2024, DESCONTO20, BLACKFRIDAY',
-    description: 'Código único que seus clientes usarão para aplicar o desconto. Máximo de 25 caracteres',
+    description:
+      'Código único que seus clientes usarão para aplicar o desconto. Máximo de 25 caracteres',
     hint: 'Use códigos fáceis de lembrar e digitar. Evite caracteres especiais. Este código aparecerá no checkout',
     displayOptions: {
       show: {
@@ -101,7 +108,8 @@ export const description: INodeProperties[] = [
     required: true,
     default: 10,
     placeholder: 'Ex: 10, 20, 50',
-    description: 'Percentual de desconto que será aplicado ao valor do produto. Digite apenas o número (sem o símbolo %)',
+    description:
+      'Percentual de desconto que será aplicado ao valor do produto. Digite apenas o número (sem o símbolo %)',
     hint: 'Digite o valor do desconto entre 1 e 99. Por exemplo: 20 para 20% de desconto',
     typeOptions: {
       minValue: 1,
@@ -152,7 +160,8 @@ export const description: INodeProperties[] = [
         type: 'string',
         default: '',
         placeholder: 'ABC123DEF456',
-        description: 'ID do afiliado que terá exclusividade no uso deste cupom. Apenas vendas deste afiliado aceitarão o cupom',
+        description:
+          'ID do afiliado que terá exclusividade no uso deste cupom. Apenas vendas deste afiliado aceitarão o cupom',
         hint: 'Use para criar cupons exclusivos para parceiros específicos. Deixe vazio para cupom disponível a todos',
       },
       {
@@ -161,7 +170,8 @@ export const description: INodeProperties[] = [
         type: 'string',
         default: '',
         placeholder: 'offer_123, offer_456, offer_789',
-        description: 'IDs específicos das ofertas onde o cupom será válido. Separe múltiplos IDs por vírgula',
+        description:
+          'IDs específicos das ofertas onde o cupom será válido. Separe múltiplos IDs por vírgula',
         hint: 'Deixe vazio para aplicar a TODAS as ofertas do produto. Use para restringir cupom a ofertas específicas como plano anual',
       },
     ],
@@ -182,17 +192,19 @@ export const execute = async function (
       // Processar campo com padrão 3 níveis
       const productFilterMode = this.getNodeParameter('productFilterMode', i) as string;
       let productId: string;
-      
+
       if (productFilterMode === 'list') {
         productId = this.getNodeParameter('product_id', i) as string;
       } else {
         productId = this.getNodeParameter('product_idManual', i) as string;
         if (!productId || !/^[0-9]+$/.test(productId)) {
-          throw new Error(`ID do produto inválido: "${productId}". Use apenas números (ex: 1234567)`);
+          throw new Error(
+            `ID do produto inválido: "${productId}". Use apenas números (ex: 1234567)`
+          );
         }
       }
       const code = this.getNodeParameter('code', i) as string;
-      
+
       // Validar código do cupom
       if (!code || code.trim() === '') {
         throw new Error('Código do cupom é obrigatório');
@@ -201,22 +213,28 @@ export const execute = async function (
         throw new Error(`Código do cupom muito longo: "${code}". Máximo 25 caracteres`);
       }
       if (!/^[A-Za-z0-9_-]+$/.test(code)) {
-        throw new Error(`Código do cupom inválido: "${code}". Use apenas letras, números, hífen e underscore`);
+        throw new Error(
+          `Código do cupom inválido: "${code}". Use apenas letras, números, hífen e underscore`
+        );
       }
       let discountPercentage = this.getNodeParameter('discount', i) as number;
-      
+
       // Validar e ajustar automaticamente o desconto
       if (discountPercentage < 1) {
         discountPercentage = 1;
-        this.logger?.warn(`Desconto ajustado de ${this.getNodeParameter('discount', i)} para 1% (valor mínimo)`);
+        this.logger?.warn(
+          `Desconto ajustado de ${this.getNodeParameter('discount', i)} para 1% (valor mínimo)`
+        );
       } else if (discountPercentage > 99) {
         discountPercentage = 99;
-        this.logger?.warn(`Desconto ajustado de ${this.getNodeParameter('discount', i)} para 99% (valor máximo)`);
+        this.logger?.warn(
+          `Desconto ajustado de ${this.getNodeParameter('discount', i)} para 99% (valor máximo)`
+        );
       } else if (discountPercentage === 100) {
         discountPercentage = 99;
         this.logger?.warn('Desconto de 100% não é permitido pela API Hotmart. Ajustado para 99%');
       }
-      
+
       const discount = discountPercentage / 100; // Converter percentual para decimal
       const options = this.getNodeParameter('options', i, {}) as {
         start_date?: string;
@@ -249,14 +267,14 @@ export const execute = async function (
       } else {
         body.offer_ids = [];
       }
-      
+
       // Log para debug
       this.logger?.debug('Criando cupom', {
         productId,
         code,
         discountPercentage: `${discountPercentage}%`,
         discount: discount.toFixed(2),
-        body
+        body,
       });
 
       const response = await hotmartApiRequest.call(
@@ -274,15 +292,15 @@ export const execute = async function (
       returnData.push(...executionData);
     } catch (error) {
       const errorMessage = (error as Error).message || 'Erro desconhecido';
-      
+
       // Tratar erros específicos da API Hotmart
       if (errorMessage.includes('Bad request')) {
         const customError = new Error(
           `Erro ao criar cupom: ${errorMessage}. ` +
-          `Verifique se: ` +
-          `1) O código do cupom já não existe, ` +
-          `2) O produto existe e está ativo, ` +
-          `3) O desconto está entre 1% e 99%`
+            `Verifique se: ` +
+            `1) O código do cupom já não existe, ` +
+            `2) O produto existe e está ativo, ` +
+            `3) O desconto está entre 1% e 99%`
         );
         if (this.continueOnFail()) {
           returnData.push({ json: { error: customError.message }, pairedItem: { item: i } });
@@ -290,7 +308,7 @@ export const execute = async function (
         }
         throw customError;
       }
-      
+
       if (this.continueOnFail()) {
         returnData.push({ json: { error: errorMessage }, pairedItem: { item: i } });
         continue;

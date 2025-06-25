@@ -1,16 +1,16 @@
 // Hotmart - Transações de Assinatura
 
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import type { SubscriptionTransaction, SubscriptionQueryParams } from '../../types';
 import { calculatePeriodDates } from '../../helpers/dateUtils';
-
-type TransactionListResponse = { items: SubscriptionTransaction[]; page_info?: { next_page_token?: string } };
+import { handlePagination } from '../../helpers/paginationHandler';
+import { addCustomResponseToQuery } from '../../helpers/queryBuilder';
 import {
   returnAllOption,
   limitOption,
   maxResultsOption,
-  createQuickPeriodOption
+  createQuickPeriodOption,
+  customResponseField,
 } from '../common.descriptions';
 
 export const description: INodeProperties[] = [
@@ -100,7 +100,8 @@ export const description: INodeProperties[] = [
     default: '',
     required: false,
     noDataExpression: false,
-    description: 'Selecione o produto para filtrar as transações. IMPORTANTE: O valor enviado será o ID numérico do produto.',
+    description:
+      'Selecione o produto para filtrar as transações. IMPORTANTE: O valor enviado será o ID numérico do produto.',
     placeholder: 'Digite para buscar...',
     displayOptions: {
       show: {
@@ -129,7 +130,8 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[0-9]+$',
-      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
+      validationMessage:
+        'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
     },
   },
   {
@@ -202,7 +204,8 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[A-Z_]+$',
-      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: ACTIVE, CANCELLED_BY_CUSTOMER)',
+      validationMessage:
+        'Use apenas letras maiúsculas e underscore (ex: ACTIVE, CANCELLED_BY_CUSTOMER)',
     },
   },
   {
@@ -275,7 +278,8 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[A-Z_]+$',
-      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: SUBSCRIPTION, SMART_INSTALLMENT)',
+      validationMessage:
+        'Use apenas letras maiúsculas e underscore (ex: SUBSCRIPTION, SMART_INSTALLMENT)',
     },
   },
   {
@@ -635,6 +639,7 @@ export const description: INodeProperties[] = [
         description: 'Código único do assinante',
         hint: 'Busca todas as transações de um assinante específico',
       },
+      customResponseField,
     ],
   },
 ];
@@ -651,24 +656,24 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      
+
       // Get quickPeriod from top level
       const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
-      
+
       // Processar filtro de produto com padrão 3 níveis
       const productMode = this.getNodeParameter('productMode', i, 'all') as string;
       let productId: string | undefined;
-      
+
       if (productMode === 'list') {
         productId = this.getNodeParameter('productId', i) as string;
       } else if (productMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
       }
-      
+
       // Processar filtro de status com padrão 3 níveis
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       let status: string | undefined;
-      
+
       if (statusMode === 'list') {
         const statusArray = this.getNodeParameter('status', i, []) as string[];
         if (statusArray.length > 0) {
@@ -677,7 +682,7 @@ export const execute = async function (
       } else if (statusMode === 'manual') {
         status = this.getNodeParameter('statusManual', i) as string;
       }
-      
+
       // Processar filtros com padrão 3 níveis (agora no primeiro nível)
       let billingType: string | undefined;
       const billingTypeMode = this.getNodeParameter('billingTypeMode', i, 'all') as string;
@@ -688,13 +693,16 @@ export const execute = async function (
       }
 
       let recurrencyStatus: string | undefined;
-      const recurrencyStatusMode = this.getNodeParameter('recurrencyStatusMode', i, 'all') as string;
+      const recurrencyStatusMode = this.getNodeParameter(
+        'recurrencyStatusMode',
+        i,
+        'all'
+      ) as string;
       if (recurrencyStatusMode === 'list') {
         recurrencyStatus = this.getNodeParameter('recurrency_status', i) as string;
       } else if (recurrencyStatusMode === 'manual') {
         recurrencyStatus = this.getNodeParameter('recurrencyStatusManual', i) as string;
       }
-
 
       let purchaseStatus: string | undefined;
       const purchaseStatusMode = this.getNodeParameter('purchaseStatusMode', i, 'all') as string;
@@ -724,6 +732,7 @@ export const execute = async function (
         end_transaction_date?: string;
         offer_code?: string;
         subscriber_code?: string;
+        customResponse?: string;
       };
 
       // Processar período rápido usando helper function
@@ -732,7 +741,9 @@ export const execute = async function (
         if (quickPeriod === 'last30Days') {
           // NÃO definir datas - comportamento padrão da API
           if (this.logger) {
-            this.logger.debug('Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)');
+            this.logger.debug(
+              'Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)'
+            );
           }
         } else {
           // Aplicar período de datas para outros períodos
@@ -749,24 +760,24 @@ export const execute = async function (
             // Sobrescrever status para mostrar apenas cobranças aprovadas
             purchaseStatus = 'APPROVED';
             break;
-          
+
           case 'failedCharges7Days':
             // Sobrescrever status para mostrar apenas cobranças com falha
             // NOTA: API não tem status REFUSED, usar CANCELLED
             purchaseStatus = 'CANCELLED';
             break;
-          
+
           case 'pendingPayments':
             // Sobrescrever status para mostrar apenas pagamentos pendentes
             // NOTA: WAITING_PAYMENT é o status correto para pagamentos aguardando
             purchaseStatus = 'WAITING_PAYMENT';
             break;
-          
+
           case 'chargebacks30Days':
             // Sobrescrever status para mostrar apenas chargebacks
             purchaseStatus = 'CHARGEBACK';
             break;
-          
+
           case 'refunds30Days':
             // Sobrescrever status para mostrar apenas reembolsos
             purchaseStatus = 'REFUNDED';
@@ -785,12 +796,12 @@ export const execute = async function (
       }
 
       const queryParams: SubscriptionQueryParams = {};
-      
+
       // Adicionar productId se foi definido
       if (productId) {
         queryParams.product_id = productId;
       }
-      
+
       // Adicionar status se foi definido
       if (status && status.trim()) {
         queryParams.subscription_status = status.trim();
@@ -800,15 +811,15 @@ export const execute = async function (
       if (billingType && billingType.trim()) {
         queryParams.billing_type = billingType.trim();
       }
-      
+
       if (recurrencyStatus && recurrencyStatus.trim()) {
         queryParams.recurrency_status = recurrencyStatus.trim();
       }
-      
+
       if (paymentType && paymentType.trim()) {
         queryParams.purchase_payment_type = paymentType.trim();
       }
-      
+
       if (purchaseStatus && purchaseStatus.trim()) {
         queryParams.purchase_status = purchaseStatus.trim();
       }
@@ -816,6 +827,10 @@ export const execute = async function (
       // Mapear os filtros adicionais para os parâmetros da API
       Object.entries(additionalFilters).forEach(([key, value]) => {
         if (value !== undefined && value !== '') {
+          // Pular customResponse - será tratado separadamente
+          if (key === 'customResponse') {
+            return;
+          }
           // Converter datas para timestamp
           if (key === 'transaction_date' || key === 'end_transaction_date') {
             queryParams[key] = new Date(value).getTime();
@@ -825,87 +840,24 @@ export const execute = async function (
         }
       });
 
-      if (returnAll) {
-        // SOLUÇÃO DIRETA: Implementação manual de paginação
-        // Inicializar com valor máximo permitido pela API (500)
-        queryParams.max_results = 500;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-        // Resultados acumulados
-        const allItems: SubscriptionTransaction[] = [];
-        let hasMorePages = true;
+      // Adicionar Custom Response se especificado
+      addCustomResponseToQuery(queryParams, additionalFilters.customResponse, this.logger);
 
-        // Loop manual de paginação
-        while (hasMorePages) {
-          // Log para depuração
-          this.logger.debug(
-            '\n[Paginação manual] Requisição com parâmetros:',
-            queryParams
-          );
+      const executionData = await handlePagination<SubscriptionTransaction>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/payments/api/v1/subscriptions/transactions',
+        queryParams,
+        returnAll,
+        limit,
+        maxResults,
+      });
 
-          // Fazer requisição
-          const response = await hotmartApiRequestTyped<TransactionListResponse>(
-            this,
-            'GET',
-            '/payments/api/v1/subscriptions/transactions',
-            {},
-            queryParams
-          );
-
-          // Adicionar itens da página atual
-          if (response && response.items && Array.isArray(response.items)) {
-            this.logger.debug(`\n[Paginação manual] Recebidos ${response.items.length} itens`);
-            allItems.push(...response.items);
-          }
-
-          // Verificar se há mais páginas
-          if (response && response.page_info && response.page_info.next_page_token) {
-            // Tem próxima página, atualizar token
-            queryParams.page_token = response.page_info.next_page_token;
-            this.logger.debug(
-              `\n[Paginação manual] Próxima página disponível: ${queryParams.page_token}`
-            );
-
-            // Pequeno delay para evitar problemas de rate limit
-            await new Promise((resolve) => {
-              Promise.resolve().then(resolve);
-            });
-          } else {
-            // Não tem mais páginas
-            hasMorePages = false;
-            this.logger.debug('\n[Paginação manual] Fim da paginação');
-          }
-        }
-
-        this.logger.debug(`\n[Paginação manual] Total de itens: ${allItems.length}`);
-
-        // Correção: Passando o array diretamente, como no getAll.operation.ts que funciona
-        const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(allItems),
-          { itemData: { item: i } }
-        );
-
-        allReturnData.push(...executionData);
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        queryParams.max_results = limit;
-
-        const response = await hotmartApiRequestTyped<TransactionListResponse>(
-          this,
-          'GET',
-          '/payments/api/v1/subscriptions/transactions',
-          {},
-          queryParams
-        );
-
-        // Processar resultados para o caso onde returnAll=false
-        const items = response.items || [];
-        const executionData = this.helpers.constructExecutionMetaData(
-          this.helpers.returnJsonArray(items),
-          { itemData: { item: i } }
-        );
-
-        allReturnData.push(...executionData);
-      }
+      allReturnData.push(...executionData);
     } catch (error) {
       if (this.continueOnFail()) {
         allReturnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });

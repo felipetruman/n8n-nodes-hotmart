@@ -1,5 +1,4 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import type { SalesQueryParams, SalesHistoryItem } from '../../types';
 import {
   returnAllOption,
@@ -8,13 +7,12 @@ import {
   transactionStatusOptions,
   paymentTypeOptions,
   commissionAsOptions,
-  createQuickPeriodOption
+  createQuickPeriodOption,
+  customResponseField,
 } from '../common.descriptions';
-import { formatOutput } from '../../helpers/outputFormatter';
-import { buildQueryParams } from '../../helpers/queryBuilder';
+import { buildQueryParams, addCustomResponseToQuery } from '../../helpers/queryBuilder';
 import { calculatePeriodDates } from '../../helpers/dateUtils';
-
-type SalesHistoryResponse = { items: SalesHistoryItem[]; page_info?: { next_page_token?: string } };
+import { handlePagination } from '../../helpers/paginationHandler';
 
 export const description: INodeProperties[] = [
   {
@@ -26,7 +24,8 @@ export const description: INodeProperties[] = [
       },
     },
     default: false,
-    description: 'Se ativado, retorna todas as vendas. Se desativado, retorna até o limite especificado',
+    description:
+      'Se ativado, retorna todas as vendas. Se desativado, retorna até o limite especificado',
     hint: 'Use com cuidado - históricos grandes podem demorar para processar',
   },
   {
@@ -62,9 +61,9 @@ export const description: INodeProperties[] = [
       minValue: 1,
     },
   },
-  
+
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // 1. PRODUTO - 3 níveis
   {
     displayName: 'Filtrar por Produto',
@@ -107,7 +106,8 @@ export const description: INodeProperties[] = [
     },
     default: '',
     noDataExpression: false,
-    description: 'Selecione o produto para filtrar as vendas. IMPORTANTE: O valor enviado será o ID numérico do produto.',
+    description:
+      'Selecione o produto para filtrar as vendas. IMPORTANTE: O valor enviado será o ID numérico do produto.',
     placeholder: 'Digite para buscar...',
     hint: 'AI AGENTS: Este campo retorna o ID numérico (value) do produto, não o nome (name).',
     displayOptions: {
@@ -136,10 +136,11 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[0-9]+$',
-      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
+      validationMessage:
+        'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
     },
   },
-  
+
   // 2. STATUS DA TRANSAÇÃO - 3 níveis
   {
     displayName: 'Filtrar por Status da Transação',
@@ -212,7 +213,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
     },
   },
-  
+
   // 2. TIPO DE PAGAMENTO - 3 níveis
   {
     displayName: 'Filtrar por Tipo de Pagamento',
@@ -285,7 +286,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD)',
     },
   },
-  
+
   // 3. COMISSIONADO COMO - 3 níveis
   {
     displayName: 'Filtrar por Comissionado Como',
@@ -358,7 +359,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: PRODUCER)',
     },
   },
-  
+
   // PERÍODO DE BUSCA - Campo principal antes dos filtros
   {
     ...createQuickPeriodOption('sales'),
@@ -369,7 +370,7 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  
+
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -409,7 +410,8 @@ export const description: INodeProperties[] = [
         name: 'salesSource',
         type: 'string',
         default: '',
-        description: 'Código de rastreamento da origem da venda (parâmetro src). Exemplo: facebook_ads',
+        description:
+          'Código de rastreamento da origem da venda (parâmetro src). Exemplo: facebook_ads',
         hint: 'Use para rastrear vendas de campanhas específicas',
         placeholder: 'nome_da_campanha',
       },
@@ -458,6 +460,7 @@ export const description: INodeProperties[] = [
         hint: 'Encontre no painel Hotmart > Produto > Ofertas',
         placeholder: 'offer_abc123',
       },
+      customResponseField,
     ],
   },
 ];
@@ -475,17 +478,23 @@ export const execute = async function (
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
       // Processar campos com padrão 3 níveis
-      const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
+      const transactionStatusMode = this.getNodeParameter(
+        'transactionStatusMode',
+        i,
+        'all'
+      ) as string;
       let transactionStatus: string | undefined;
       if (transactionStatusMode === 'list') {
         transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
       } else if (transactionStatusMode === 'manual') {
         transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
         if (transactionStatus && !/^[A-Z_]+$/.test(transactionStatus)) {
-          throw new Error(`Status da transação inválido: "${transactionStatus}". Use apenas letras maiúsculas e underscore`);
+          throw new Error(
+            `Status da transação inválido: "${transactionStatus}". Use apenas letras maiúsculas e underscore`
+          );
         }
       }
-      
+
       const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
       let paymentType: string | undefined;
       if (paymentTypeMode === 'list') {
@@ -493,10 +502,12 @@ export const execute = async function (
       } else if (paymentTypeMode === 'manual') {
         paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
         if (paymentType && !/^[A-Z_]+$/.test(paymentType)) {
-          throw new Error(`Tipo de pagamento inválido: "${paymentType}". Use apenas letras maiúsculas e underscore`);
+          throw new Error(
+            `Tipo de pagamento inválido: "${paymentType}". Use apenas letras maiúsculas e underscore`
+          );
         }
       }
-      
+
       const commissionAsMode = this.getNodeParameter('commissionAsMode', i, 'all') as string;
       let commissionAs: string | undefined;
       if (commissionAsMode === 'list') {
@@ -504,13 +515,15 @@ export const execute = async function (
       } else if (commissionAsMode === 'manual') {
         commissionAs = this.getNodeParameter('commissionAsManual', i) as string;
         if (commissionAs && !/^[A-Z_]+$/.test(commissionAs)) {
-          throw new Error(`Comissionado como inválido: "${commissionAs}". Use apenas letras maiúsculas e underscore`);
+          throw new Error(
+            `Comissionado como inválido: "${commissionAs}". Use apenas letras maiúsculas e underscore`
+          );
         }
       }
-      
+
       // Get quickPeriod do nível principal
       const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
-      
+
       const filters = this.getNodeParameter('filters', i, {}) as {
         dateRange?: string;
         startDate?: string;
@@ -520,8 +533,9 @@ export const execute = async function (
         buyerName?: string;
         buyerEmail?: string;
         offerCode?: string;
+        customResponse?: string;
       };
-      
+
       // Processar período rápido se não for divider
       if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
         // Tratamento especial para last30Days - usar comportamento padrão da API
@@ -529,17 +543,17 @@ export const execute = async function (
           // NÃO enviar parâmetros de data - deixar a API usar seu padrão de 30 dias
           delete filters.startDate;
           delete filters.endDate;
-          
+
           this.logger.debug('Usando comportamento padrão da API para últimos 30 dias');
         } else {
           // Para outros períodos, calcular as datas
           const dateRange = calculatePeriodDates(quickPeriod);
-          
+
           if (dateRange) {
             // Sobrescrever os campos de data com as datas calculadas
             filters.startDate = dateRange.startDate.toISOString();
             filters.endDate = dateRange.endDate.toISOString();
-            
+
             // Log para debug
             this.logger.debug('Período rápido calculado para vendas:', {
               quickPeriod: quickPeriod,
@@ -567,10 +581,10 @@ export const execute = async function (
 
       // Criar objeto de filtros limpo
       const cleanFilters = { ...filters } as Record<string, unknown>;
-      
+
       // IMPORTANTE: Remover dateRange pois deve ser processado separadamente
       delete cleanFilters.dateRange;
-      
+
       // Processar dateRange se existir
       if (filters && filters.dateRange) {
         try {
@@ -586,7 +600,7 @@ export const execute = async function (
           this.logger.warn('Erro ao processar dateRange:', error);
         }
       }
-      
+
       // Adicionar campos de primeiro nível processados
       if (productId) {
         cleanFilters.productId = String(productId).trim();
@@ -617,91 +631,40 @@ export const execute = async function (
 
       const dateFields = ['startDate', 'endDate'];
 
+      // Extrair customResponse antes de processar
+      const { customResponse } = filters;
+      delete cleanFilters.customResponse;
+
       // Usar buildQueryParams para construir os parâmetros
-      const queryParams = buildQueryParams(cleanFilters, fieldMapping, dateFields) as SalesQueryParams;
+      const queryParams = buildQueryParams(
+        cleanFilters,
+        fieldMapping,
+        dateFields
+      ) as SalesQueryParams;
 
       // Campo que não precisa de mapeamento
       if (filters && filters.transaction) {
         queryParams.transaction = filters.transaction;
       }
 
-      if (returnAll) {
-        // SOLUÇÃO DIRETA: Implementação manual de paginação
-        // Inicializar com valor máximo permitido pela API (500)
-        queryParams.max_results = 500;
+      // Adicionar Custom Response se especificado
+      addCustomResponseToQuery(queryParams, customResponse, this.logger);
 
-        // Resultados acumulados
-        const allItems: SalesHistoryItem[] = [];
-        let hasMorePages = true;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-        // Loop manual de paginação
-        while (hasMorePages) {
-          // Log para depuração
-          this.logger.debug(
-            '\n[Paginação manual] Requisição com parâmetros:',
-            queryParams
-          );
+      const executionData = await handlePagination<SalesHistoryItem>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/payments/api/v1/sales/history',
+        queryParams,
+        returnAll,
+        limit,
+        maxResults,
+      });
 
-          // Fazer requisição
-          const response = await hotmartApiRequestTyped<SalesHistoryResponse>(
-            this,
-            'GET',
-            '/payments/api/v1/sales/history',
-            {},
-            queryParams
-          );
-
-          // Adicionar itens da página atual
-          if (response && response.items && Array.isArray(response.items)) {
-            this.logger.debug(`\n[Paginação manual] Recebidos ${response.items.length} itens`);
-            allItems.push(...response.items);
-          }
-
-          // Verificar se há mais páginas
-          if (response && response.page_info && response.page_info.next_page_token) {
-            // Tem próxima página, atualizar token
-            queryParams.page_token = response.page_info.next_page_token;
-            this.logger.debug(
-              `\n[Paginação manual] Próxima página disponível: ${queryParams.page_token}`
-            );
-
-            // Pequeno delay para evitar problemas de rate limit
-            await new Promise((resolve) => {
-              Promise.resolve().then(resolve);
-            });
-          } else {
-            // Não tem mais páginas
-            hasMorePages = false;
-            this.logger.debug('\n[Paginação manual] Fim da paginação');
-          }
-        }
-
-        this.logger.debug(`\n[Paginação manual] Total de itens: ${allItems.length}`);
-
-        // Usar formatação de saída padronizada
-        const executionData = formatOutput.call(this, allItems, i);
-
-        allReturnData.push(...executionData);
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        queryParams.max_results = limit;
-
-        const response = await hotmartApiRequestTyped<SalesHistoryResponse>(
-          this,
-          'GET',
-          '/payments/api/v1/sales/history',
-          {},
-          queryParams
-        );
-
-        // Processar resultados para o caso onde returnAll=false
-        const items = response.items || [];
-
-        // Usar formatação de saída padronizada
-        const executionData = formatOutput.call(this, items, i);
-
-        allReturnData.push(...executionData);
-      }
+      allReturnData.push(...executionData);
     } catch (error) {
       if (this.continueOnFail()) {
         allReturnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });

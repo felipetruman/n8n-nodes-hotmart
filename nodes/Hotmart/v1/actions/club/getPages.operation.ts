@@ -1,4 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import { hotmartApiRequest } from '../../transport/request';
 
 export const description: INodeProperties[] = [
@@ -96,12 +101,13 @@ export const execute = async function (
       const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
 
       // Obter o product_id (obrigatório)
-      const productId = productFilterMode === 'list' 
-        ? this.getNodeParameter('product_id', i) as string
-        : this.getNodeParameter('product_idManual', i) as string;
+      const productId =
+        productFilterMode === 'list'
+          ? (this.getNodeParameter('product_id', i) as string)
+          : (this.getNodeParameter('product_idManual', i) as string);
 
       const qs: { product_id: string } = {
-        product_id: productId
+        product_id: productId,
       };
 
       // Usando a API v2 conforme solicitado

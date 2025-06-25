@@ -1,5 +1,9 @@
-import type { IExecuteFunctions, INodeExecutionData, INodeProperties, IDataObject } from 'n8n-workflow';
-import { hotmartApiRequest } from '../../transport/request';
+import type {
+  IExecuteFunctions,
+  INodeExecutionData,
+  INodeProperties,
+  IDataObject,
+} from 'n8n-workflow';
 import type { SalesQueryParams } from '../../types';
 import {
   returnAllOption,
@@ -7,9 +11,11 @@ import {
   maxResultsOption,
   transactionStatusOptions,
   paymentTypeOptions,
-  createQuickPeriodOption
+  createQuickPeriodOption,
+  customResponseField,
 } from '../common.descriptions';
-import { getAllItems } from '../../helpers/pagination';
+import { handlePagination } from '../../helpers/paginationHandler';
+import { addCustomResponseToQuery } from '../../helpers/queryBuilder';
 import { convertToTimestamp, calculatePeriodDates } from '../../helpers/dateUtils';
 
 export const description: INodeProperties[] = [
@@ -22,7 +28,8 @@ export const description: INodeProperties[] = [
       },
     },
     default: false,
-    description: 'Se ativado, retorna todos os detalhamentos. Se desativado, retorna até o limite especificado',
+    description:
+      'Se ativado, retorna todos os detalhamentos. Se desativado, retorna até o limite especificado',
     hint: 'Ideal para análises completas de custos e taxas',
   },
   {
@@ -57,9 +64,9 @@ export const description: INodeProperties[] = [
       minValue: 1,
     },
   },
-  
+
   // === CAMPOS COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
-  
+
   // 1. PRODUTO - 3 níveis
   {
     displayName: 'Filtrar por Produto',
@@ -130,11 +137,11 @@ export const description: INodeProperties[] = [
       },
     },
     typeOptions: {
-      validationRegex: "^[0-9]+$",
-      validationMessage: "Formato inválido. Use apenas números (ex: 1234567)",
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Formato inválido. Use apenas números (ex: 1234567)',
     },
   },
-  
+
   // 2. STATUS DA TRANSAÇÃO - 3 níveis
   {
     displayName: 'Filtrar por Status da Transação',
@@ -207,7 +214,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: APPROVED)',
     },
   },
-  
+
   // 3. TIPO DE PAGAMENTO - 3 níveis
   {
     displayName: 'Filtrar por Tipo de Pagamento',
@@ -280,7 +287,7 @@ export const description: INodeProperties[] = [
       validationMessage: 'Use apenas letras maiúsculas e underscore (ex: CREDIT_CARD)',
     },
   },
-  
+
   // PERÍODO DE BUSCA - Campo principal antes dos filtros
   {
     ...createQuickPeriodOption('sales'),
@@ -291,7 +298,7 @@ export const description: INodeProperties[] = [
       },
     },
   },
-  
+
   {
     displayName: 'Filtros',
     name: 'filters',
@@ -335,6 +342,7 @@ export const description: INodeProperties[] = [
         hint: 'Veja exatamente quanto você recebeu líquido',
         placeholder: 'HP12345678901234',
       },
+      customResponseField,
     ],
   },
 ];
@@ -351,8 +359,7 @@ export const execute = async function (
   for (let i = 0; i < itemsToProcess.length; i++) {
     try {
       const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
-      const maxResults = this.getNodeParameter('maxResults', i, 50) as number;
-      
+
       // Processar campos com padrão 3 níveis
       const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
       let productId: string | undefined;
@@ -361,15 +368,19 @@ export const execute = async function (
       } else if (productFilterMode === 'manual') {
         productId = this.getNodeParameter('productIdManual', i) as string;
       }
-      
-      const transactionStatusMode = this.getNodeParameter('transactionStatusMode', i, 'all') as string;
+
+      const transactionStatusMode = this.getNodeParameter(
+        'transactionStatusMode',
+        i,
+        'all'
+      ) as string;
       let transactionStatus: string | undefined;
       if (transactionStatusMode === 'list') {
         transactionStatus = this.getNodeParameter('transactionStatus', i) as string;
       } else if (transactionStatusMode === 'manual') {
         transactionStatus = this.getNodeParameter('transactionStatusManual', i) as string;
       }
-      
+
       const paymentTypeMode = this.getNodeParameter('paymentTypeMode', i, 'all') as string;
       let paymentType: string | undefined;
       if (paymentTypeMode === 'list') {
@@ -377,16 +388,17 @@ export const execute = async function (
       } else if (paymentTypeMode === 'manual') {
         paymentType = this.getNodeParameter('paymentTypeManual', i) as string;
       }
-      
+
       // Get quickPeriod do nível principal
       const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
-      
+
       const filters = this.getNodeParameter('filters', i, {}) as {
         startDate?: string;
         endDate?: string;
         transaction?: string;
+        customResponse?: string;
       };
-      
+
       // Processar período rápido se não for divider
       if (quickPeriod && !quickPeriod.startsWith('_divider_')) {
         // Tratamento especial para last30Days - usar comportamento padrão da API
@@ -394,17 +406,17 @@ export const execute = async function (
           // NÃO enviar parâmetros de data - deixar a API usar seu padrão de 30 dias
           delete filters.startDate;
           delete filters.endDate;
-          
+
           this.logger.debug('Usando comportamento padrão da API para últimos 30 dias');
         } else {
           // Para outros períodos, calcular as datas
           const dateRange = calculatePeriodDates(quickPeriod);
-          
+
           if (dateRange) {
             // Sobrescrever os campos de data com as datas calculadas
             filters.startDate = dateRange.startDate.toISOString();
             filters.endDate = dateRange.endDate.toISOString();
-            
+
             // Log para debug
             this.logger.debug('Período rápido calculado para vendas:', {
               quickPeriod: quickPeriod,
@@ -439,33 +451,22 @@ export const execute = async function (
         queryParams.transaction = filters.transaction;
       }
 
-      let responseData;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResultsParam = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-      if (returnAll) {
-        // Usar o helper de paginação para buscar TODAS as páginas
-        const items = await getAllItems.call(this, {
-          maxResults,
-          resource: 'sales',
-          operation: 'getDetalhamentoPrecos',
-          query: queryParams,
-        });
-        responseData = { items };
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number;
-        queryParams.max_results = limit;
-        responseData = await hotmartApiRequest.call(
-          this,
-          'GET',
-          '/payments/api/v1/sales/price/details',
-          {},
-          queryParams
-        );
-      }
+      // Adicionar Custom Response se especificado
+      addCustomResponseToQuery(queryParams, filters?.customResponse, this.logger);
 
-      const executionData = this.helpers.constructExecutionMetaData(
-        this.helpers.returnJsonArray((responseData as IDataObject & { items?: IDataObject[] }).items || []),
-        { itemData: { item: i } }
-      );
+      const executionData = await handlePagination<IDataObject>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/payments/api/v1/sales/price/details',
+        queryParams,
+        returnAll,
+        limit,
+        maxResults: maxResultsParam,
+      });
 
       allReturnData.push(...executionData);
     } catch (error) {

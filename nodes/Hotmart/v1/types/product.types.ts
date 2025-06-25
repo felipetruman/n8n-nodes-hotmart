@@ -24,4 +24,6 @@ export interface ProductQueryParams extends IDataObject {
   rows?: number;
   max_results?: number;
   next_page_token?: string;
+  // Custom Response - Seleção de campos específicos
+  select?: string;
 }

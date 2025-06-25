@@ -5,18 +5,16 @@
  */
 
 import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
-import { hotmartApiRequestTyped } from '../../transport/requestTyped';
 import type { SubscriptionQueryParams, SubscriptionItem } from '../../types';
 import {
   returnAllOption,
   limitOption,
   maxResultsOption,
+  customResponseField,
 } from '../common.descriptions';
-import { formatOutput } from '../../helpers/outputFormatter';
-import { buildQueryParams } from '../../helpers/queryBuilder';
+import { buildQueryParams, addCustomResponseToQuery } from '../../helpers/queryBuilder';
 import { calculatePeriodDates } from '../../helpers/dateUtils';
-
-type SubscriptionListResponse = { items: SubscriptionItem[]; page_info?: { next_page_token?: string } };
+import { handlePagination } from '../../helpers/paginationHandler';
 
 /**
  * Operation description for the UI
@@ -27,7 +25,8 @@ export const description: INodeProperties[] = [
   {
     ...returnAllOption,
     default: false,
-    description: 'Escolha se deve retornar todos os resultados ou apenas um conjunto limitado. Para grandes volumes de dados, recomenda-se usar paginação (returnAll: false)',
+    description:
+      'Escolha se deve retornar todos os resultados ou apenas um conjunto limitado. Para grandes volumes de dados, recomenda-se usar paginação (returnAll: false)',
     hint: 'Atenção: Retornar todos os resultados pode demorar em bases com muitas assinaturas. Use filtros para reduzir o volume',
     displayOptions: {
       show: {
@@ -57,7 +56,8 @@ export const description: INodeProperties[] = [
   {
     ...maxResultsOption,
     default: 100,
-    description: 'Configure o número máximo de itens a retornar por página ao paginar. Valor máximo: 500',
+    description:
+      'Configure o número máximo de itens a retornar por página ao paginar. Valor máximo: 500',
     typeOptions: {
       minValue: 1,
       maxValue: 500,
@@ -114,7 +114,8 @@ export const description: INodeProperties[] = [
     default: '',
     required: false,
     noDataExpression: false,
-    description: 'Selecione o produto para filtrar as assinaturas. IMPORTANTE: O valor enviado será o ID numérico do produto (ex: 1234567), não o nome.',
+    description:
+      'Selecione o produto para filtrar as assinaturas. IMPORTANTE: O valor enviado será o ID numérico do produto (ex: 1234567), não o nome.',
     placeholder: 'Digite para buscar...',
     displayOptions: {
       show: {
@@ -144,7 +145,8 @@ export const description: INodeProperties[] = [
     },
     typeOptions: {
       validationRegex: '^[0-9]+$',
-      validationMessage: 'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
+      validationMessage:
+        'Use apenas números. O ID do produto deve conter apenas dígitos (ex: 1234567)',
     },
     // AI will provide numeric string value directly - MUST be digits only
   },
@@ -253,7 +255,7 @@ export const description: INodeProperties[] = [
         value: 'currentYear',
         description: 'Do início do ano até hoje',
       },
-      
+
       // 📊 PERÍODOS RELATIVOS
       {
         name: '━━━ 📊 Períodos Relativos ━━━',
@@ -315,7 +317,7 @@ export const description: INodeProperties[] = [
         value: 'last365Days',
         description: '365 dias atrás até hoje',
       },
-      
+
       // 💼 PERÍODOS COMERCIAIS
       {
         name: '━━━ 💼 Períodos Comerciais ━━━',
@@ -347,7 +349,7 @@ export const description: INodeProperties[] = [
         value: 'lastYearComplete',
         description: 'Todo o ano anterior (1º jan a 31 dez)',
       },
-      
+
       // 🔄 GESTÃO DE ASSINATURAS
       {
         name: '━━━ 🔄 Gestão de Assinaturas ━━━',
@@ -389,7 +391,7 @@ export const description: INodeProperties[] = [
         value: 'delayedSubscriptions',
         description: 'Assinaturas com pagamento em atraso (DELAYED)',
       },
-      
+
       // 📈 ANÁLISES COMPARATIVAS
       {
         name: '━━━ 📈 Análises Comparativas ━━━',
@@ -406,7 +408,7 @@ export const description: INodeProperties[] = [
         value: 'previousPeriod',
         description: 'Período anterior ao atual (para comparação)',
       },
-      
+
       // 🌟 PERÍODO ESPECIAL
       {
         name: '━━━ 🌟 Período Especial ━━━',
@@ -416,12 +418,14 @@ export const description: INodeProperties[] = [
       {
         name: 'Período Total',
         value: 'allTime',
-        description: 'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados. Todos os resultados serão retornados automaticamente.',
+        description:
+          'Desde a primeira venda até hoje - ATENÇÃO: Pode demorar vários minutos dependendo do volume de dados. Todos os resultados serão retornados automaticamente.',
       },
     ],
     default: 'last30Days',
     noDataExpression: false,
-    description: 'Selecione um período pré-definido para filtrar assinaturas criadas. "Automático" usa o comportamento padrão da API',
+    description:
+      'Selecione um período pré-definido para filtrar assinaturas criadas. "Automático" usa o comportamento padrão da API',
     hint: 'IMPORTANTE: Este período sobrescreve as datas específicas dos Filtros Adicionais. Use "Automático" para que datas específicas funcionem',
     displayOptions: {
       show: {
@@ -436,7 +440,8 @@ export const description: INodeProperties[] = [
     type: 'collection',
     placeholder: 'Adicionar Filtro',
     default: {},
-    description: 'Filtros adicionais para refinar a busca de assinaturas. Combine múltiplos filtros para resultados mais precisos',
+    description:
+      'Filtros adicionais para refinar a busca de assinaturas. Combine múltiplos filtros para resultados mais precisos',
     hint: 'IMPORTANTE: Para usar filtros de data específicas, deixe "Período de Busca" em "Automático (~30 dias)"',
     displayOptions: {
       show: {
@@ -451,7 +456,8 @@ export const description: INodeProperties[] = [
         type: 'string',
         default: '',
         placeholder: 'Plano Premium, Plano Básico',
-        description: 'Nome do plano de assinatura. Para múltiplos planos, separe com vírgulas. Exemplo: "Premium,Gold,Silver"',
+        description:
+          'Nome do plano de assinatura. Para múltiplos planos, separe com vírgulas. Exemplo: "Premium,Gold,Silver"',
         hint: 'O nome deve corresponder exatamente ao cadastrado no Hotmart. Aceita múltiplos valores separados por vírgula',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
@@ -489,16 +495,16 @@ export const description: INodeProperties[] = [
         hint: 'Encontre o ID do plano no painel do Hotmart, seção Produtos > Planos',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // extractionPatterns: [
-          // //bplan_[a-zA-Z0-9_]+\b/,
-          //             /plano\s+id\s*[:\s]\s*([a-zA-Z0-9_]+)/i,
-          //           ],
-          // examples: [
-          // { input: 'plano plan_mensal_199', value: 'plan_mensal_199' },
-          // { input: 'ID do plano: plan_anual', value: 'plan_anual' },
-          //           ],
-          // commonMistakes: ['mensal', 'plano123', '123456'],
-          // validationHelp: 'O ID sempre começa com "plan_" seguido de letras, números ou underscore',
+        // extractionPatterns: [
+        // //bplan_[a-zA-Z0-9_]+\b/,
+        //             /plano\s+id\s*[:\s]\s*([a-zA-Z0-9_]+)/i,
+        //           ],
+        // examples: [
+        // { input: 'plano plan_mensal_199', value: 'plan_mensal_199' },
+        // { input: 'ID do plano: plan_anual', value: 'plan_anual' },
+        //           ],
+        // commonMistakes: ['mensal', 'plano123', '123456'],
+        // validationHelp: 'O ID sempre começa com "plan_" seguido de letras, números ou underscore',
         // },
       },
       {
@@ -510,44 +516,44 @@ export const description: INodeProperties[] = [
         hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // naturalLanguageMap: {
-          //             'hoje': () => new Date().toISOString().split('T')[0],
-          //             'ontem': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() - 1);
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //             'esta semana': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() - d.getDay());
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //             'este mês': () => {
-          //               const d = new Date();
-          //               return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
-          //             },
-          //             'mês passado': () => {
-          //               const d = new Date();
-          //               return new Date(d.getFullYear(), d.getMonth() - 1, 1).toISOString().split('T')[0];
-          //             },
-          //             'últimos 30 dias': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() - 30);
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //             'últimos 7 dias': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() - 7);
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //           },
-          // dateFormats: ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM-DD-YYYY', 'DD-MM-YYYY'],
-          // extractionHint: 'Converta datas relativas (hoje, ontem, este mês) para formato YYYY-MM-DD',
-          // examples: [
-          // { input: 'criadas este mês', value: '2025-05-01' },
-          // { input: 'a partir de 30/05/2025', value: '2025-05-30' },
-          // { input: 'últimos 30 dias', value: '2025-04-30' },
-          //           ],
+        // naturalLanguageMap: {
+        //             'hoje': () => new Date().toISOString().split('T')[0],
+        //             'ontem': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() - 1);
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //             'esta semana': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() - d.getDay());
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //             'este mês': () => {
+        //               const d = new Date();
+        //               return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+        //             },
+        //             'mês passado': () => {
+        //               const d = new Date();
+        //               return new Date(d.getFullYear(), d.getMonth() - 1, 1).toISOString().split('T')[0];
+        //             },
+        //             'últimos 30 dias': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() - 30);
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //             'últimos 7 dias': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() - 7);
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //           },
+        // dateFormats: ['YYYY-MM-DD', 'DD/MM/YYYY', 'MM-DD-YYYY', 'DD-MM-YYYY'],
+        // extractionHint: 'Converta datas relativas (hoje, ontem, este mês) para formato YYYY-MM-DD',
+        // examples: [
+        // { input: 'criadas este mês', value: '2025-05-01' },
+        // { input: 'a partir de 30/05/2025', value: '2025-05-30' },
+        // { input: 'últimos 30 dias', value: '2025-04-30' },
+        //           ],
         // },
       },
       {
@@ -559,27 +565,27 @@ export const description: INodeProperties[] = [
         hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // naturalLanguageMap: {
-          //             'hoje': () => new Date().toISOString().split('T')[0],
-          //             'ontem': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() - 1);
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //             'fim do mês': () => {
-          //               const d = new Date();
-          //               return new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().split('T')[0];
-          //             },
-          //             'fim do mês passado': () => {
-          //               const d = new Date();
-          //               return new Date(d.getFullYear(), d.getMonth(), 0).toISOString().split('T')[0];
-          //             },
-          //           },
-          // extractionHint: 'Use em conjunto com accessionDate para definir períodos',
-          // examples: [
-          // { input: 'até hoje', value: '2025-05-30' },
-          // { input: 'até fim do mês', value: '2025-05-31' },
-          //           ],
+        // naturalLanguageMap: {
+        //             'hoje': () => new Date().toISOString().split('T')[0],
+        //             'ontem': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() - 1);
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //             'fim do mês': () => {
+        //               const d = new Date();
+        //               return new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().split('T')[0];
+        //             },
+        //             'fim do mês passado': () => {
+        //               const d = new Date();
+        //               return new Date(d.getFullYear(), d.getMonth(), 0).toISOString().split('T')[0];
+        //             },
+        //           },
+        // extractionHint: 'Use em conjunto com accessionDate para definir períodos',
+        // examples: [
+        // { input: 'até hoje', value: '2025-05-30' },
+        // { input: 'até fim do mês', value: '2025-05-31' },
+        //           ],
         // },
       },
       {
@@ -592,17 +598,17 @@ export const description: INodeProperties[] = [
         hint: 'Use este campo para buscar uma assinatura específica por seu código único',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // extractionPatterns: [
-          // //bsub_[a-zA-Z0-9]+\b/,
-          //             /assinante\s+["']?([a-zA-Z0-9_]+)["']?/i,
-          //             /código\s+["']?sub_([a-zA-Z0-9]+)["']?/i,
-          //           ],
-          // examples: [
-          // { input: 'assinante sub_abc123', value: 'sub_abc123' },
-          // { input: 'código sub_xyz789def', value: 'sub_xyz789def' },
-          //           ],
-          // commonMistakes: ['123456', 'abc123', 'assinante123'],
-          // validationHelp: 'O código sempre começa com "sub_" seguido de caracteres alfanuméricos',
+        // extractionPatterns: [
+        // //bsub_[a-zA-Z0-9]+\b/,
+        //             /assinante\s+["']?([a-zA-Z0-9_]+)["']?/i,
+        //             /código\s+["']?sub_([a-zA-Z0-9]+)["']?/i,
+        //           ],
+        // examples: [
+        // { input: 'assinante sub_abc123', value: 'sub_abc123' },
+        // { input: 'código sub_xyz789def', value: 'sub_xyz789def' },
+        //           ],
+        // commonMistakes: ['123456', 'abc123', 'assinante123'],
+        // validationHelp: 'O código sempre começa com "sub_" seguido de caracteres alfanuméricos',
         // },
       },
       {
@@ -619,15 +625,15 @@ export const description: INodeProperties[] = [
         },
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // extractionPatterns: [
-          // //b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/,
-          //             /e-?mail\s*[:\s]\s*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i,
-          //           ],
-          // examples: [
-          // { input: 'cliente joao@gmail.com', value: 'joao@gmail.com' },
-          // { input: 'email: maria.silva@empresa.com.br', value: 'maria.silva@empresa.com.br' },
-          //           ],
-          // validationHelp: 'Aceita apenas emails válidos no formato usuario@dominio.com',
+        // extractionPatterns: [
+        // //b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/,
+        //             /e-?mail\s*[:\s]\s*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/i,
+        //           ],
+        // examples: [
+        // { input: 'cliente joao@gmail.com', value: 'joao@gmail.com' },
+        // { input: 'email: maria.silva@empresa.com.br', value: 'maria.silva@empresa.com.br' },
+        //           ],
+        // validationHelp: 'Aceita apenas emails válidos no formato usuario@dominio.com',
         // },
       },
       {
@@ -640,17 +646,17 @@ export const description: INodeProperties[] = [
         hint: 'Encontre o código da transação no email de confirmação ou no painel do Hotmart',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // extractionPatterns: [
-          // //bHP\d{10,}\b/,
-          //             /transação\s+["']?(HP\d+)["']?/i,
-          //             /código\s+["']?(HP\d+)["']?/i,
-          //           ],
-          // examples: [
-          // { input: 'transação HP12345678901234', value: 'HP12345678901234' },
-          // { input: 'código HP98765432109876', value: 'HP98765432109876' },
-          //           ],
-          // commonMistakes: ['12345678901234', 'HP-123456', 'transacao123'],
-          // validationHelp: 'O código sempre começa com "HP" seguido de números (geralmente 14 dígitos)',
+        // extractionPatterns: [
+        // //bHP\d{10,}\b/,
+        //             /transação\s+["']?(HP\d+)["']?/i,
+        //             /código\s+["']?(HP\d+)["']?/i,
+        //           ],
+        // examples: [
+        // { input: 'transação HP12345678901234', value: 'HP12345678901234' },
+        // { input: 'código HP98765432109876', value: 'HP98765432109876' },
+        //           ],
+        // commonMistakes: ['12345678901234', 'HP-123456', 'transacao123'],
+        // validationHelp: 'O código sempre começa com "HP" seguido de números (geralmente 14 dígitos)',
         // },
       },
       {
@@ -662,22 +668,22 @@ export const description: INodeProperties[] = [
         hint: 'true: Apenas trials | false: Todas as assinaturas',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // naturalLanguageMap: {
-          //             'em teste': true,
-          //             'período de teste': true,
-          //             'trial': true,
-          //             'trials': true,
-          //             'gratuito': true,
-          //             'sem trial': false,
-          //             'pagas': false,
-          //           },
-          // examples: [
-          // { input: 'assinaturas em período de teste', value: true },
-          // { input: 'apenas trials', value: true },
-          // { input: 'assinaturas pagas', value: false },
-          //           ],
-          // defaultChoice: false,
-          // decisionHint: 'Use true apenas se houver menção explícita a trial, teste ou gratuito',
+        // naturalLanguageMap: {
+        //             'em teste': true,
+        //             'período de teste': true,
+        //             'trial': true,
+        //             'trials': true,
+        //             'gratuito': true,
+        //             'sem trial': false,
+        //             'pagas': false,
+        //           },
+        // examples: [
+        // { input: 'assinaturas em período de teste', value: true },
+        // { input: 'apenas trials', value: true },
+        // { input: 'assinaturas pagas', value: false },
+        //           ],
+        // defaultChoice: false,
+        // decisionHint: 'Use true apenas se houver menção explícita a trial, teste ou gratuito',
         // },
       },
       {
@@ -689,23 +695,23 @@ export const description: INodeProperties[] = [
         hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // naturalLanguageMap: {
-          //             'canceladas hoje': () => new Date().toISOString().split('T')[0],
-          //             'canceladas este mês': () => {
-          //               const d = new Date();
-          //               return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
-          //             },
-          //             'canceladas ontem': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() - 1);
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //           },
-          // extractionHint: 'Use apenas quando buscar especificamente assinaturas canceladas',
-          // examples: [
-          // { input: 'canceladas este mês', value: '2025-05-01' },
-          // { input: 'cancelamentos a partir de maio', value: '2025-05-01' },
-          //           ],
+        // naturalLanguageMap: {
+        //             'canceladas hoje': () => new Date().toISOString().split('T')[0],
+        //             'canceladas este mês': () => {
+        //               const d = new Date();
+        //               return new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+        //             },
+        //             'canceladas ontem': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() - 1);
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //           },
+        // extractionHint: 'Use apenas quando buscar especificamente assinaturas canceladas',
+        // examples: [
+        // { input: 'canceladas este mês', value: '2025-05-01' },
+        // { input: 'cancelamentos a partir de maio', value: '2025-05-01' },
+        //           ],
         // },
       },
       {
@@ -717,11 +723,11 @@ export const description: INodeProperties[] = [
         hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // extractionHint: 'Use em conjunto com cancelationDate para definir períodos de cancelamento',
-          // examples: [
-          // { input: 'canceladas até hoje', value: '2025-05-30' },
-          // { input: 'até fim de maio', value: '2025-05-31' },
-          //           ],
+        // extractionHint: 'Use em conjunto com cancelationDate para definir períodos de cancelamento',
+        // examples: [
+        // { input: 'canceladas até hoje', value: '2025-05-30' },
+        // { input: 'até fim de maio', value: '2025-05-31' },
+        //           ],
         // },
       },
       {
@@ -733,27 +739,27 @@ export const description: INodeProperties[] = [
         hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // naturalLanguageMap: {
-          //             'cobranças amanhã': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() + 1);
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //             'cobranças próxima semana': () => {
-          //               const d = new Date();
-          //               d.setDate(d.getDate() + 7);
-          //               return d.toISOString().split('T')[0];
-          //             },
-          //             'cobranças próximo mês': () => {
-          //               const d = new Date();
-          //               return new Date(d.getFullYear(), d.getMonth() + 1, 1).toISOString().split('T')[0];
-          //             },
-          //           },
-          // extractionHint: 'Use para identificar assinaturas que serão cobradas em breve',
-          // examples: [
-          // { input: 'cobranças próxima semana', value: '2025-06-06' },
-          // { input: 'renovações em junho', value: '2025-06-01' },
-          //           ],
+        // naturalLanguageMap: {
+        //             'cobranças amanhã': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() + 1);
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //             'cobranças próxima semana': () => {
+        //               const d = new Date();
+        //               d.setDate(d.getDate() + 7);
+        //               return d.toISOString().split('T')[0];
+        //             },
+        //             'cobranças próximo mês': () => {
+        //               const d = new Date();
+        //               return new Date(d.getFullYear(), d.getMonth() + 1, 1).toISOString().split('T')[0];
+        //             },
+        //           },
+        // extractionHint: 'Use para identificar assinaturas que serão cobradas em breve',
+        // examples: [
+        // { input: 'cobranças próxima semana', value: '2025-06-06' },
+        // { input: 'renovações em junho', value: '2025-06-01' },
+        //           ],
         // },
       },
       {
@@ -765,13 +771,14 @@ export const description: INodeProperties[] = [
         hint: 'ATENÇÃO: Só funciona se "Período de Busca" estiver em "Automático". Outros períodos ignoram esta data',
         // TODO: aiContext será adicionado quando o n8n suportar oficialmente em collections
         // aiContext: {
-          // extractionHint: 'Use em conjunto com dateNextCharge para definir período de cobranças',
-          // examples: [
-          // { input: 'cobranças até fim do mês', value: '2025-05-31' },
-          // { input: 'até 15 de junho', value: '2025-06-15' },
-          //           ],
+        // extractionHint: 'Use em conjunto com dateNextCharge para definir período de cobranças',
+        // examples: [
+        // { input: 'cobranças até fim do mês', value: '2025-05-31' },
+        // { input: 'até 15 de junho', value: '2025-06-15' },
+        //           ],
         // },
       },
+      customResponseField,
     ],
   },
 ];
@@ -800,7 +807,7 @@ export const execute = async function (
   items: INodeExecutionData[]
 ): Promise<INodeExecutionData[][]> {
   const allReturnData: INodeExecutionData[] = [];
-  
+
   // Se não houver itens de entrada (comum quando usado via AI/MCP), cria um item vazio
   const itemsToProcess = items.length === 0 ? [{ json: {} }] : items;
 
@@ -808,40 +815,42 @@ export const execute = async function (
     try {
       // Get quickPeriod to check if we should override returnAll
       const quickPeriodCheck = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
-      
+
       // Se período total está selecionado, forçar returnAll para true
       const returnAllParam = this.getNodeParameter('returnAll', i, false) as boolean;
       const returnAll = quickPeriodCheck === 'allTime' ? true : returnAllParam;
-      
+
       // Log quando override acontece
       if (quickPeriodCheck === 'allTime' && !returnAllParam) {
-        this.logger?.info('Período Total selecionado: ativando automaticamente "Retornar Todos os Resultados"');
+        this.logger?.info(
+          'Período Total selecionado: ativando automaticamente "Retornar Todos os Resultados"'
+        );
       }
-      
+
       // Get productMode from top level
       const productMode = this.getNodeParameter('productMode', i, 'all') as string;
-      
+
       // Get product values from top level fields
       const productId = this.getNodeParameter('productId', i, '') as string;
       const productIdManual = this.getNodeParameter('productIdManual', i, '') as string;
-      
+
       // Debug log para rastrear valores recebidos do AI Agent
       if (productId || productIdManual) {
         this.logger.info('Product ID parameters received', {
           productMode,
           productId,
           productIdManual,
-          source: 'subscription.getAll'
+          source: 'subscription.getAll',
         });
       }
-      
+
       // Get status values from top level fields
       const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
       const status = this.getNodeParameter('status', i, []) as string | string[];
-      
+
       // Get quickPeriod from top level
       const quickPeriod = this.getNodeParameter('quickPeriod', i, 'last30Days') as string;
-      
+
       const filters = this.getNodeParameter('filters', i, {}) as {
         plan?: string;
         planId?: string;
@@ -855,6 +864,7 @@ export const execute = async function (
         endCancelationDate?: string;
         dateNextCharge?: string;
         endDateNextCharge?: string;
+        customResponse?: string;
       };
 
       // Processar período rápido usando helper function
@@ -862,15 +872,20 @@ export const execute = async function (
         // IMPORTANTE: Para 'last30Days', NÃO enviar datas - deixar API usar comportamento padrão
         if (quickPeriod === 'last30Days') {
           // NÃO definir datas - comportamento padrão da API
-          this.logger?.debug('Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)');
-        } else if (quickPeriod === 'activeSubscriptions' || quickPeriod === 'delayedSubscriptions') {
+          this.logger?.debug(
+            'Usando comportamento padrão da API para últimos 30 dias (sem parâmetros de data)'
+          );
+        } else if (
+          quickPeriod === 'activeSubscriptions' ||
+          quickPeriod === 'delayedSubscriptions'
+        ) {
           // Estes filtros precisam de tratamento especial no status
           const dateRange = calculatePeriodDates(quickPeriod);
           if (dateRange) {
             filters.accessionDate = dateRange.startDate.toISOString();
             filters.endAccessionDate = dateRange.endDate.toISOString();
           }
-          
+
           // Forçar status específico se não foi selecionado manualmente
           if (statusMode === 'all') {
             if (quickPeriod === 'activeSubscriptions') {
@@ -879,7 +894,11 @@ export const execute = async function (
               // Será processado depois para adicionar status DELAYED
             }
           }
-        } else if (quickPeriod === 'renewalPeriod' || quickPeriod === 'renewal30Days' || quickPeriod === 'churnRisk') {
+        } else if (
+          quickPeriod === 'renewalPeriod' ||
+          quickPeriod === 'renewal30Days' ||
+          quickPeriod === 'churnRisk'
+        ) {
           // Estes períodos usam data da próxima cobrança (futuro)
           const dateRange = calculatePeriodDates(quickPeriod);
           if (dateRange) {
@@ -896,12 +915,12 @@ export const execute = async function (
         } else {
           // Outros períodos usam data de criação (accession_date)
           const dateRange = calculatePeriodDates(quickPeriod);
-          
+
           if (dateRange) {
             // Sobrescrever os campos de data com as datas calculadas
             filters.accessionDate = dateRange.startDate.toISOString();
             filters.endAccessionDate = dateRange.endDate.toISOString();
-            
+
             // Log para debug
             this.logger.debug('Período rápido calculado:', {
               quickPeriod: quickPeriod,
@@ -937,27 +956,32 @@ export const execute = async function (
         'endDateNextCharge',
       ];
 
+      // Extrair customResponse e remover dos filtros antes de processar
+      const { customResponse, ...filterWithoutCustomResponse } = filters;
+
       // Usar buildQueryParams para campos simples
-      const queryParams = buildQueryParams(filters, fieldMapping, dateFields) as SubscriptionQueryParams;
+      const queryParams = buildQueryParams(
+        filterWithoutCustomResponse,
+        fieldMapping,
+        dateFields
+      ) as SubscriptionQueryParams;
 
       // Processar produto baseado no modo selecionado
       if (productMode === 'list' && productId) {
         // Log para debug
         this.logger.debug('Product ID from list:', { productId, type: typeof productId });
-        
+
         // Garantir que é string e não contém texto
         const productIdStr = String(productId).trim();
-        
-        
+
         queryParams.product_id = productIdStr;
       } else if (productMode === 'manual' && productIdManual) {
         // Log para debug
         this.logger.debug('Product ID manual:', { productIdManual, type: typeof productIdManual });
-        
+
         // Garantir que é string e não contém texto
         const productIdStr = String(productIdManual).trim();
-        
-        
+
         queryParams.product_id = productIdStr;
       }
 
@@ -965,27 +989,27 @@ export const execute = async function (
       if (statusMode === 'specific' && status) {
         // Log para debug do status recebido
         this.logger.debug('Status recebido:', { status, type: typeof status });
-        
+
         // Status pode vir como string (do MCP) ou array (do n8n UI)
         if (typeof status === 'string') {
           // Se vier como string com vírgulas, converter para array
-          const statusArray = status.includes(',') 
-            ? status.split(',').map(s => s.trim())
+          const statusArray = status.includes(',')
+            ? status.split(',').map((s) => s.trim())
             : [status.trim()];
           queryParams.status = statusArray;
         } else if (Array.isArray(status) && status.length > 0) {
           // Usar status diretamente como veio da AI/loadOptions
           queryParams.status = status;
         }
-        
+
         // Log para debug do status processado
         this.logger.debug('Status processado:', { status: queryParams.status });
       } else if (statusMode === 'manual') {
         const statusManual = this.getNodeParameter('statusManual', i) as string;
         if (statusManual) {
           // Converter string com vírgulas para array
-          const statusArray = statusManual.includes(',') 
-            ? statusManual.split(',').map(s => s.trim())
+          const statusArray = statusManual.includes(',')
+            ? statusManual.split(',').map((s) => s.trim())
             : [statusManual.trim()];
           queryParams.status = statusArray;
           this.logger.debug('Status manual processado:', { status: queryParams.status });
@@ -1019,108 +1043,24 @@ export const execute = async function (
 
       this.logger.debug('Query params finais:', queryParams);
 
-      if (returnAll) {
-        // SOLUÇÃO DIRETA: Implementação manual de paginação
-        // Inicializar com valor máximo permitido pela API (500)
-        queryParams.max_results = 500;
+      // Adicionar Custom Response se especificado
+      addCustomResponseToQuery(queryParams, customResponse, this.logger);
 
-        // Resultados acumulados
-        const allItems: SubscriptionItem[] = [];
-        let hasMorePages = true;
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 100) as number | string;
 
-        // Loop manual de paginação
-        while (hasMorePages) {
-          // Log para depuração
-          this.logger.debug(
-            '\n[Paginação manual] Requisição com parâmetros:',
-            queryParams
-          );
+      const executionData = await handlePagination<SubscriptionItem>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/payments/api/v1/subscriptions',
+        queryParams,
+        returnAll,
+        limit,
+        maxResults,
+      });
 
-          // Fazer requisição
-          const response = await hotmartApiRequestTyped<SubscriptionListResponse>(
-            this,
-            'GET',
-            '/payments/api/v1/subscriptions',
-            {},
-            queryParams
-          );
-
-          // Adicionar itens da página atual
-          if (response && response.items && Array.isArray(response.items)) {
-            this.logger.debug(`\n[Paginação manual] Recebidos ${response.items.length} itens`);
-            allItems.push(...response.items);
-          }
-
-          // Verificar se há mais páginas
-          if (response && response.page_info && response.page_info.next_page_token) {
-            // Tem próxima página, atualizar token
-            queryParams.page_token = response.page_info.next_page_token;
-            this.logger.debug(
-              `\n[Paginação manual] Próxima página disponível: ${queryParams.page_token}`
-            );
-
-            // Pequeno delay para evitar problemas de rate limit
-            await new Promise((resolve) => {
-              Promise.resolve().then(resolve);
-            });
-          } else {
-            // Não tem mais páginas
-            hasMorePages = false;
-            this.logger.debug('\n[Paginação manual] Fim da paginação');
-          }
-        }
-
-        this.logger.debug(`\n[Paginação manual] Total de itens: ${allItems.length}`);
-
-        // Usar formatação de saída padronizada
-        const executionData = formatOutput.call(this, allItems, i);
-
-        allReturnData.push(...executionData);
-      } else {
-        const limit = this.getNodeParameter('limit', i, 50) as number | string;
-        
-        // Mapeamento de números em português
-        const numberMapping: Record<string, number> = {
-          'dez': 10,
-          'vinte': 20,
-          'trinta': 30,
-          'quarenta': 40,
-          'cinquenta': 50,
-          'cem': 100,
-          'duzentos': 200,
-          'quinhentos': 500,
-          'máximo': 500,
-          'max': 500,
-        };
-        
-        // Converter limite se vier em português
-        let limitNumber: number;
-        if (typeof limit === 'string') {
-          const normalized = limit.trim().toLowerCase();
-          limitNumber = numberMapping[normalized] || parseInt(limit) || 50;
-        } else {
-          limitNumber = limit;
-        }
-        
-        queryParams.max_results = limitNumber;
-        this.logger.debug('Query params finais:', queryParams);
-
-        const response = await hotmartApiRequestTyped<SubscriptionListResponse>(
-          this,
-          'GET',
-          '/payments/api/v1/subscriptions',
-          {},
-          queryParams
-        );
-
-        // Processar resultados para o caso onde returnAll=false
-        const items = response.items || [];
-
-        // Usar formatação de saída padronizada
-        const executionData = formatOutput.call(this, items, i);
-
-        allReturnData.push(...executionData);
-      }
+      allReturnData.push(...executionData);
     } catch (error) {
       if (this.continueOnFail()) {
         allReturnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });

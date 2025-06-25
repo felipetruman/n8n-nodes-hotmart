@@ -1,7 +1,16 @@
 // Types for sales
 
 import { IDataObject } from 'n8n-workflow';
-import { Product, Price, Buyer, Producer, Payment, Tracking, Offer, HotmartFee } from './common.types';
+import {
+  Product,
+  Price,
+  Buyer,
+  Producer,
+  Payment,
+  Tracking,
+  Offer,
+  HotmartFee,
+} from './common.types';
 
 export interface Purchase {
   transaction: string;
@@ -92,6 +101,8 @@ export interface SalesQueryParams extends IDataObject {
   rows?: number;
   max_results?: number;
   next_page_token?: string;
+  // Custom Response - Seleção de campos específicos
+  select?: string;
 }
 
 export interface CommissionItem {

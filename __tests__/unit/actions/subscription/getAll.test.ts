@@ -34,8 +34,12 @@ describe('Subscription - Get All Operation', () => {
       
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'returnAll') return false;
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'quickPeriod') return undefined;
         if (param === 'filters') return {};
         if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -50,7 +54,8 @@ describe('Subscription - Get All Operation', () => {
 
       const result = await execute.call(mockThis, emptyItems);
 
-      expect(result[0]).toHaveLength(2);
+      expect(result[0]).toHaveLength(3); // metadata + 2 items
+      expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         mockThis,
         'GET',
@@ -68,8 +73,10 @@ describe('Subscription - Get All Operation', () => {
         if (param === 'productIdManual') return '1234567';
         if (param === 'statusMode') return 'specific';
         if (param === 'status') return ['ACTIVE'];
+        if (param === 'quickPeriod') return undefined;
         if (param === 'filters') return {};
         if (param === 'limit') return 5;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -99,6 +106,9 @@ describe('Subscription - Get All Operation', () => {
     it('should handle returnAll option', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'returnAll') return true;
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'quickPeriod') return undefined;
         if (param === 'filters') return {};
         return defaultValue;
       });
@@ -131,19 +141,24 @@ describe('Subscription - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result[0]).toHaveLength(120);
+      expect(result[0]).toHaveLength(121); // metadata + 120 items
+      expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(3);
     });
 
     it('should handle filters with plan, transaction and trial', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'returnAll') return false;
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'quickPeriod') return undefined;
         if (param === 'filters') return {
           plan: 'PLAN123',
           transaction: 'TRX456',
           trial: true
         };
         if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -173,8 +188,12 @@ describe('Subscription - Get All Operation', () => {
       mockThis.continueOnFail = jest.fn().mockReturnValue(true);
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'returnAll') return false;
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'quickPeriod') return undefined;
         if (param === 'filters') return {};
         if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -192,8 +211,12 @@ describe('Subscription - Get All Operation', () => {
       mockThis.continueOnFail = jest.fn().mockReturnValue(false);
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'returnAll') return false;
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'quickPeriod') return undefined;
         if (param === 'filters') return {};
         if (param === 'limit') return 10;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -207,8 +230,12 @@ describe('Subscription - Get All Operation', () => {
     it('should handle response without items field when returnAll=false', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
         if (param === 'returnAll') return false;
+        if (param === 'productMode') return 'all';
+        if (param === 'statusMode') return 'all';
+        if (param === 'quickPeriod') return undefined;
         if (param === 'filters') return {};
         if (param === 'limit') return 50;
+        if (param === 'maxResults') return 100;
         return defaultValue;
       });
 
@@ -221,7 +248,8 @@ describe('Subscription - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result[0]).toHaveLength(0); // Deve retornar array vazio
+      expect(result[0]).toHaveLength(1); // Apenas metadata quando não há items
+      expect(result[0][0].json).toHaveProperty('metadata');
     });
   });
 });

@@ -19,7 +19,19 @@
   ],
   "properties": [],
   "codex": {
-    "alias": ["Hotmart", "Marketing", "Sales", "Digital Products", "Subscriptions", "E-learning", "Online Courses", "Affiliates", "Commissions", "Payments", "Refunds"],
+    "alias": [
+      "Hotmart",
+      "Marketing",
+      "Sales",
+      "Digital Products",
+      "Subscriptions",
+      "E-learning",
+      "Online Courses",
+      "Affiliates",
+      "Commissions",
+      "Payments",
+      "Refunds"
+    ],
     "categories": ["Marketing", "Sales"],
     "subcategories": {
       "Marketing": ["Marketing Automation"],
