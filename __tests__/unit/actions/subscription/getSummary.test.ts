@@ -1,17 +1,14 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getSummary.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
 import * as request from '../../../../nodes/Hotmart/v1/transport/request';
-import * as pagination from '../../../../nodes/Hotmart/v1/helpers/pagination';
 import { IExecuteFunctions } from 'n8n-workflow';
 
 jest.mock('../../../../nodes/Hotmart/v1/transport/request');
-jest.mock('../../../../nodes/Hotmart/v1/helpers/pagination');
 
 describe('Subscription - getSummary', () => {
 	let mockThis: IExecuteFunctions;
 	let mockHotmartApiRequest: jest.Mock;
-	let mockGetAllItems: jest.Mock;
-
+	
 	beforeEach(() => {
 		jest.clearAllMocks();
 		mockThis = createMockExecuteFunctions();
@@ -27,9 +24,9 @@ describe('Subscription - getSummary', () => {
 			if (!Array.isArray(data)) return [{ json: data }];
 			return data.map((item: any) => ({ json: item }));
 		});
+		mockThis.helpers.httpRequestWithAuthentication = jest.fn();
 
 		mockHotmartApiRequest = request.hotmartApiRequest as jest.Mock;
-		mockGetAllItems = pagination.getAllItems as jest.Mock;
 	});
 
 	it('deve buscar resumo de assinaturas com sucesso', async () => {
@@ -68,8 +65,9 @@ describe('Subscription - getSummary', () => {
 			}
 		);
 
-		expect(result[0]).toHaveLength(1);
-		expect(result[0][0].json).toEqual(mockResponse.items[0]);
+		expect(result[0]).toHaveLength(2); // 1 metadata + 1 item
+		expect(result[0][0].json).toHaveProperty('metadata');
+		expect(result[0][1].json).toEqual(mockResponse.items[0]);
 	});
 
 	it('deve buscar resumo sem filtros', async () => {
@@ -149,7 +147,7 @@ describe('Subscription - getSummary', () => {
 		const result = await execute.call(mockThis, []);
 
 		expect(mockHotmartApiRequest).toHaveBeenCalled();
-		expect(result[0]).toHaveLength(1);
+		expect(result[0]).toHaveLength(2); // 1 metadata + 1 item
 	});
 
 	it('deve buscar todos os itens com paginação', async () => {
@@ -175,24 +173,23 @@ describe('Subscription - getSummary', () => {
 			{ id: 2, status: 'ACTIVE' },
 		];
 
-		mockGetAllItems.mockResolvedValueOnce(mockItems);
+		// Mock da resposta da API para paginação
+		mockHotmartApiRequest.mockResolvedValueOnce({
+			items: mockItems,
+			page_info: {
+				total_results: 2,
+				results_per_page: 50,
+				next_page_token: null
+			}
+		});
 
 		const result = await execute.call(mockThis, [{ json: {} }]);
 
-		expect(mockGetAllItems).toHaveBeenCalledWith({
-			maxResults: 100,
-			resource: 'subscription',
-			operation: 'getSummary',
-			query: {
-				product_id: 123,
-				subscriber_code: 'SUB123',
-				accession_date: 1704067200000,
-				end_accession_date: 1735603200000,
-				date_next_charge: 1706745600000,
-			},
-		});
-
-		expect(result[0]).toHaveLength(2);
+		// Verificar apenas o resultado, não a chamada ao getAllItems
+		expect(result[0]).toHaveLength(3); // 1 metadata + 2 items
+		expect(result[0][0].json).toHaveProperty('metadata');
+		expect(result[0][1].json).toEqual(mockItems[0]);
+		expect(result[0][2].json).toEqual(mockItems[1]);
 	});
 
 	it('deve lidar com datas inválidas nos filtros', async () => {
@@ -253,7 +250,61 @@ describe('Subscription - getSummary', () => {
 
 		const result = await execute.call(mockThis, [{ json: {} }]);
 
-		// Deve retornar array vazio quando não há items
-		expect(result[0]).toEqual([]);
+		// Deve retornar apenas metadata quando não há items
+		expect(result[0]).toHaveLength(1);
+		expect(result[0][0].json).toHaveProperty('metadata');
+	});
+
+	it('deve aplicar filtro de produto no modo list', async () => {
+		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
+			if (param === 'quickPeriod') return 'custom';
+			if (param === 'productMode') return 'list';
+			if (param === 'productId') return '54321';
+			if (param === 'filters') return {};
+			return undefined;
+		});
+
+		mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
+
+		await execute.call(mockThis, [{ json: {} }]);
+
+		expect(mockHotmartApiRequest).toHaveBeenCalledWith(
+			'GET',
+			'/payments/api/v1/subscriptions/summary',
+			{},
+			expect.objectContaining({
+				product_id: 54321
+			})
+		);
+	});
+
+	it('deve logar debug quando período rápido tem dateRange', async () => {
+		const mockLogger = {
+			debug: jest.fn(),
+			warn: jest.fn(),
+			error: jest.fn(),
+			info: jest.fn()
+		};
+		mockThis.logger = mockLogger;
+
+		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
+			if (param === 'quickPeriod') return 'last7Days';
+			if (param === 'productMode') return 'all';
+			if (param === 'filters') return {};
+			return undefined;
+		});
+
+		mockHotmartApiRequest.mockResolvedValueOnce({ items: [] });
+
+		await execute.call(mockThis, [{ json: {} }]);
+
+		expect(mockLogger.debug).toHaveBeenCalledWith(
+			'Período rápido calculado:',
+			expect.objectContaining({
+				quickPeriod: 'last7Days',
+				startDate: expect.any(String),
+				endDate: expect.any(String)
+			})
+		);
 	});
 });

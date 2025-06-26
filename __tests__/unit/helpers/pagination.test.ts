@@ -213,40 +213,6 @@ describe('Pagination Helper', () => {
       expect(result).toEqual([]); // Should return empty array when items is not found
     });
 
-    it.skip('should implement rate limit delay between pages', async () => {
-      const mockPage1 = {
-        items: [{ id: 1 }],
-        page_info: { next_page_token: 'token123' }
-      };
-      const mockPage2 = {
-        items: [{ id: 2 }],
-        page_info: { next_page_token: null }
-      };
-
-      // Mock setTimeout to capture delay
-      let capturedDelay = 0;
-      jest.spyOn(global, 'setTimeout').mockImplementation((callback: any, delay?: number) => {
-        capturedDelay = delay || 0;
-        callback();
-        return {} as any;
-      });
-      
-      mockHotmartApiRequest
-        .mockResolvedValueOnce(mockPage1)
-        .mockResolvedValueOnce(mockPage2);
-
-      await getAllItems.call(mockThis, {
-        maxResults: 100,
-        resource: 'subscription',
-        operation: 'getAll'
-      });
-
-      // Verify delay was set to 100ms
-      expect(capturedDelay).toBe(100);
-      
-      // Restore original setTimeout
-      jest.restoreAllMocks();
-    });
 
     it('should handle response without page_info', async () => {
       const mockResponse = {

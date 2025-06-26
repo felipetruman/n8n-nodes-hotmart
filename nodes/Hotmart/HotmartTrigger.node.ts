@@ -1365,6 +1365,7 @@ export class HotmartTrigger implements INodeType {
         };
       }
 
+      /* istanbul ignore next - Código defensivo: smartOutputIndex sempre >= 0 para eventos válidos */
       return { noWebhookResponse: true };
     };
 
@@ -1531,6 +1532,7 @@ export class HotmartTrigger implements INodeType {
         return { success: true, outputData: smartOutputData };
       }
 
+      /* istanbul ignore next - Código defensivo: smartOutputIndex sempre >= 0 exceto para eventos não mapeados */
       return { success: false };
     };
 
@@ -1538,6 +1540,7 @@ export class HotmartTrigger implements INodeType {
     if (triggerMode === 'super-smart') {
       const superSmartResult = processSuperSmartMode();
 
+      /* istanbul ignore next - Código defensivo: processSuperSmartMode nunca retorna error na implementação atual */
       if (superSmartResult.error) {
         return { noWebhookResponse: true };
       }

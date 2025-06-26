@@ -81,7 +81,7 @@ exports[`sales/getDetalhamentoPrecos Structure Tests Field Structure Validation 
     "type": "options",
   },
   {
-    "hasOptions": 3,
+    "hasOptions": 4,
     "name": "filters",
     "required": false,
     "type": "collection",

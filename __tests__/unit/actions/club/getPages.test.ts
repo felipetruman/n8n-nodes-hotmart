@@ -62,7 +62,7 @@ describe('Club - getPages', () => {
       {}
     );
 
-    expect(result[0]).toHaveLength(3);
+    expect(result[0]).toHaveLength(3); // 3 items (sem metadata)
     expect(result[0][0].json).toEqual(mockResponse[0]);
     expect(result[0][1].json).toEqual(mockResponse[1]);
     expect(result[0][2].json).toEqual(mockResponse[2]);
@@ -86,7 +86,7 @@ describe('Club - getPages', () => {
       {}
     );
 
-    expect(result[0]).toHaveLength(0);
+    expect(result[0]).toHaveLength(0); // Sem items
   });
 
   it('deve processar múltiplos itens', async () => {
@@ -121,7 +121,9 @@ describe('Club - getPages', () => {
       {}
     );
 
-    expect(result[0]).toHaveLength(2);
+    expect(result[0]).toHaveLength(2); // 1 item de cada input
+    expect(result[0][0].json).toEqual(mockResponse1[0]);
+    expect(result[0][1].json).toEqual(mockResponse2[0]);
   });
 
   it('deve tratar erro de módulo não encontrado', async () => {
@@ -167,7 +169,8 @@ describe('Club - getPages', () => {
     const result = await execute.call(mockThis, []);
 
     expect(mockHotmartApiRequest).toHaveBeenCalled();
-    expect(result[0]).toHaveLength(1);
+    expect(result[0]).toHaveLength(1); // 1 item (sem metadata)
+    expect(result[0][0].json).toEqual({ page_id: 'page_001' })
   });
 
   it('deve lidar com resposta null', async () => {
@@ -181,7 +184,7 @@ describe('Club - getPages', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(0);
+    expect(result[0]).toHaveLength(0); // Sem items
   });
 
   it('deve buscar páginas de diferentes tipos', async () => {
@@ -222,7 +225,7 @@ describe('Club - getPages', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(4);
+    expect(result[0]).toHaveLength(4); // 4 items (sem metadata)
     expect(result[0].map((item: any) => item.json.type)).toEqual(['video', 'pdf', 'text', 'quiz']);
   });
 
@@ -245,7 +248,7 @@ describe('Club - getPages', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(50);
+    expect(result[0]).toHaveLength(50); // 50 items (sem metadata)
     expect(result[0][0].json.page_id).toBe('page_001');
     expect(result[0][49].json.page_id).toBe('page_050');
   });

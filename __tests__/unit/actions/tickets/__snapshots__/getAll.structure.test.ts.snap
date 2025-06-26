@@ -16,6 +16,12 @@ exports[`tickets/getAll Structure Tests Field Structure Validation should match 
   },
   {
     "hasOptions": undefined,
+    "name": "maxResults",
+    "required": false,
+    "type": "number",
+  },
+  {
+    "hasOptions": undefined,
     "name": "eventMode",
     "required": true,
     "type": "options",

@@ -81,7 +81,7 @@ exports[`sales/getResumoVendas Structure Tests Field Structure Validation should
     "type": "options",
   },
   {
-    "hasOptions": 6,
+    "hasOptions": 7,
     "name": "filters",
     "required": false,
     "type": "collection",

@@ -1,4 +1,4 @@
-import { getProducts, getEventProducts, getCouponsByProduct } from '../../../nodes/Hotmart/v1/methods/loadOptions';
+import { getProducts, getEventProducts, getCouponsByProduct, getSubscriptionProducts } from '../../../nodes/Hotmart/v1/methods/loadOptions';
 import { ILoadOptionsFunctions } from 'n8n-workflow';
 
 describe('LoadOptions Methods', () => {
@@ -314,6 +314,74 @@ describe('LoadOptions Methods', () => {
         value: 'coupon2',
         description: 'ID: coupon2',
       });
+    });
+
+    it('deve processar produtos de assinatura com status desconhecido', async () => {
+      mockThis.getNodeParameter = jest.fn().mockReturnValue('');
+      
+      const mockResponse = {
+        items: [
+          {
+            id: 'prod123',
+            name: 'Produto Teste',
+            is_subscription: true,
+            status: 'WEIRD_STATUS' // Status não mapeado
+          },
+          {
+            id: 'prod456',
+            name: 'Outro Produto',
+            is_subscription: true,
+            // Sem status
+          }
+        ]
+      };
+
+      (mockThis.helpers.httpRequestWithAuthentication.call as jest.Mock).mockResolvedValue(mockResponse);
+
+      const result = await getSubscriptionProducts.call(mockThis);
+
+      expect(result).toContainEqual({
+        name: 'prod123 - Produto Teste (WEIRD_STATUS)',
+        value: 'prod123'
+      });
+      expect(result).toContainEqual({
+        name: 'prod456 - Outro Produto (Status Desconhecido)',
+        value: 'prod456'
+      });
+    });
+
+    it('deve logar erro ao buscar produtos', async () => {
+      mockThis.getNodeParameter = jest.fn().mockReturnValue('');
+      mockThis.logger = {
+        error: jest.fn(),
+        debug: jest.fn(),
+        warn: jest.fn(),
+        info: jest.fn()
+      };
+      
+      const error = new Error('API Error');
+      (error as any).response = {
+        status: 500,
+        data: { message: 'Internal Server Error' }
+      };
+      
+      (mockThis.helpers.httpRequestWithAuthentication.call as jest.Mock).mockRejectedValue(error);
+
+      const result = await getSubscriptionProducts.call(mockThis);
+      
+      // A função retorna uma mensagem de erro ao invés de lançar
+      expect(result).toEqual([{
+        name: '[ERRO 500] Internal Server Error',
+        value: 'erro'
+      }]);
+      
+      expect(mockThis.logger.error).toHaveBeenCalledWith(
+        'Erro ao buscar produtos de assinatura Hotmart',
+        expect.objectContaining({
+          error: 'Internal Server Error',
+          statusCode: 500
+        })
+      );
     });
   });
 });

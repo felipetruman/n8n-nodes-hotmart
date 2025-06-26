@@ -68,7 +68,7 @@ describe('Club - Get All Operation', () => {
       );
 
       // Com a nova implementação, o primeiro item é metadata
-      expect(result[0]).toHaveLength(3); // metadata + 2 items
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(result[0][1]).toEqual({ json: mockResponse.items[0], pairedItem: { item: 0 } });
       expect(result[0][2]).toEqual({ json: mockResponse.items[1], pairedItem: { item: 0 } });
@@ -131,7 +131,7 @@ describe('Club - Get All Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       // Com resposta vazia, ainda retorna metadata
-      expect(result[0]).toHaveLength(1);
+      expect(result[0]).toHaveLength(1); // Apenas metadata
       expect(result[0][0].json).toHaveProperty('metadata');
     });
 
@@ -188,7 +188,7 @@ describe('Club - Get All Operation', () => {
       expect(secondCall[4]).toHaveProperty('page_token');
 
       // metadata + 3 items
-      expect(result[0]).toHaveLength(4);
+      expect(result[0]).toHaveLength(4); // 3 items + 1 metadata;
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockThis.logger?.debug).toHaveBeenCalled();
     });
@@ -217,7 +217,7 @@ describe('Club - Get All Operation', () => {
 
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
       // metadata + 2 items
-      expect(result[0]).toHaveLength(3);
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata;
       expect(result[0][0].json).toHaveProperty('metadata');
     });
 
@@ -244,7 +244,7 @@ describe('Club - Get All Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       // Com returnAll=true e sem items, ainda retorna metadata
-      expect(result[0]).toHaveLength(1);
+      expect(result[0]).toHaveLength(1); // Apenas metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(result[0][0].json.metadata).toBeDefined();
       expect(result[0][0].json.metadata.pagination).toBeDefined();
@@ -284,7 +284,7 @@ describe('Club - Get All Operation', () => {
         }
       );
       // metadata + 1 item
-      expect(result[0]).toHaveLength(2);
+      expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
       expect(result[0][0].json).toHaveProperty('metadata');
     });
 
@@ -311,7 +311,7 @@ describe('Club - Get All Operation', () => {
       const result = await execute.call(mockThis, emptyItems);
 
       // metadata + 2 items
-      expect(result[0]).toHaveLength(3);
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata;
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         mockThis,
@@ -346,8 +346,23 @@ describe('Club - Get All Operation', () => {
       const result = await execute.call(mockThis, [{ json: {} }]);
 
       // Apenas metadata quando não há items
-      expect(result[0]).toHaveLength(1);
+      expect(result[0]).toHaveLength(1); // Apenas metadata
       expect(result[0][0].json).toHaveProperty('metadata');
+    });
+
+    it('deve lançar erro quando subdomain está vazio', async () => {
+      mockThis.getNodeParameter = jest.fn((param: string, index: number, defaultValue?: any) => {
+        if (param === 'subdomain') return '   '; // String com apenas espaços
+        if (param === 'returnAll') return false;
+        if (param === 'filters') return {};
+        if (param === 'limit') return 10;
+        return defaultValue;
+      });
+
+      // Linha 114: throw new Error quando subdomain está vazio
+      await expect(execute.call(mockThis, testItems)).rejects.toThrow(
+        'Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.'
+      );
     });
   });
 });

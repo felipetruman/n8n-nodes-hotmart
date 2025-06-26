@@ -1,10 +1,12 @@
 import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
 import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as paginationHandler from '../../../../nodes/Hotmart/v1/helpers/paginationHandler';
 import { IExecuteFunctions } from 'n8n-workflow';
 
 // Mock dos módulos
 jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../nodes/Hotmart/v1/helpers/paginationHandler');
 
 describe('Subscription getTransactions - Coverage Tests', () => {
   let mockThis: IExecuteFunctions;
@@ -26,24 +28,43 @@ describe('Subscription getTransactions - Coverage Tests', () => {
     
     mockHotmartApiRequestTyped = requestTyped.hotmartApiRequestTyped as jest.Mock;
     mockThis.getInputData = jest.fn().mockReturnValue([{ json: {} }]);
+    
+    // Mock handlePagination para capturar os parâmetros corretos
+    (paginationHandler.handlePagination as jest.Mock).mockImplementation(async (options) => {
+      // O handlePagination adiciona max_results baseado no maxResults
+      const qs = { ...options.queryParams };
+      if (!options.returnAll) {
+        // Simula o comportamento do handlePagination que adiciona max_results
+        qs.max_results = options.maxResults || 100;
+      }
+      
+      // Chamar hotmartApiRequestTyped com os parâmetros corretos para que o teste possa verificar
+      await mockHotmartApiRequestTyped(
+        options.executeFn,
+        'GET',
+        options.apiUrl,
+        {},
+        qs
+      );
+      return [];
+    });
   });
 
   describe('Manual Filter Modes - 91% coverage', () => {
-    it('should handle manual transaction status', async () => {
+    it('should handle manual purchase status', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'manual',
-            transactionStatusManual: 'COMPLETE',
-            subscriberCodeMode: 'all',
-            productFilterMode: 'all',
+            purchaseStatusMode: 'manual',
+            purchaseStatusManual: 'COMPLETE',
+            productMode: 'all',
             billingTypeMode: 'all',
-            recurrencyNumberMode: 'all',
-            planIdMode: 'all',
-            subscriptionStatusMode: 'all',
+            statusMode: 'all',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
             quickPeriod: '',
-            filters: {},
+            additionalFilters: {},
             limit: 10,
             maxResults: 10
           };
@@ -62,30 +83,30 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
-          transaction_status: 'COMPLETE',
+          purchase_status: 'COMPLETE',
           max_results: 10
         })
       );
     });
 
-    it('should handle manual subscriber code', async () => {
+    it('should handle subscriber code in additional filters', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'all',
-            subscriberCodeMode: 'manual',
-            subscriberCodeManual: 'SUB123456',
-            productFilterMode: 'all',
+            purchaseStatusMode: 'all',
+            productMode: 'all',
             billingTypeMode: 'all',
-            recurrencyNumberMode: 'all',
-            planIdMode: 'all',
-            subscriptionStatusMode: 'all',
+            statusMode: 'all',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
+            additionalFilters: {
+              subscriber_code: 'SUB123456'
+            },
             quickPeriod: '',
-            filters: {},
             limit: 10,
             maxResults: 10
           };
@@ -104,7 +125,7 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
           subscriber_code: 'SUB123456',
@@ -118,16 +139,15 @@ describe('Subscription getTransactions - Coverage Tests', () => {
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'all',
-            subscriberCodeMode: 'all',
-            productFilterMode: 'manual',
+            purchaseStatusMode: 'all',
+            productMode: 'manual',
             productIdManual: '7654321',
             billingTypeMode: 'all',
-            recurrencyNumberMode: 'all',
-            planIdMode: 'all',
-            subscriptionStatusMode: 'all',
+            statusMode: 'all',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
             quickPeriod: '',
-            filters: {},
+            additionalFilters: {},
             limit: 10,
             maxResults: 10
           };
@@ -146,7 +166,7 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
           product_id: '7654321',
@@ -160,16 +180,15 @@ describe('Subscription getTransactions - Coverage Tests', () => {
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'all',
-            subscriberCodeMode: 'all',
-            productFilterMode: 'all',
+            purchaseStatusMode: 'all',
+            productMode: 'all',
             billingTypeMode: 'manual',
             billingTypeManual: 'SMART_RECOVERY',
-            recurrencyNumberMode: 'all',
-            planIdMode: 'all',
-            subscriptionStatusMode: 'all',
+            statusMode: 'all',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
             quickPeriod: '',
-            filters: {},
+            additionalFilters: {},
             limit: 10,
             maxResults: 10
           };
@@ -188,7 +207,7 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
           billing_type: 'SMART_RECOVERY',
@@ -197,21 +216,21 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       );
     });
 
-    it('should handle manual recurrency number', async () => {
+    it('should handle transaction code in additional filters', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'all',
-            subscriberCodeMode: 'all',
-            productFilterMode: 'all',
+            purchaseStatusMode: 'all',
+            productMode: 'all',
             billingTypeMode: 'all',
-            recurrencyNumberMode: 'manual',
-            recurrencyNumberManual: '12',
-            planIdMode: 'all',
-            subscriptionStatusMode: 'all',
+            statusMode: 'all',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
+            additionalFilters: {
+              transaction: 'HP123456789012'
+            },
             quickPeriod: '',
-            filters: {},
             limit: 10,
             maxResults: 10
           };
@@ -219,7 +238,7 @@ describe('Subscription getTransactions - Coverage Tests', () => {
         });
 
       const mockResponse = {
-        items: [{ recurrency: { number: 12 } }],
+        items: [{ transaction: { code: 'HP123456789012' } }],
         page_info: { total_results: 1 }
       };
 
@@ -230,30 +249,30 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
-          recurrency_number: '12',
+          transaction: 'HP123456789012',
           max_results: 10
         })
       );
     });
 
-    it('should handle manual plan ID', async () => {
+    it('should handle offer code in additional filters', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'all',
-            subscriberCodeMode: 'all',
-            productFilterMode: 'all',
+            purchaseStatusMode: 'all',
+            productMode: 'all',
             billingTypeMode: 'all',
-            recurrencyNumberMode: 'all',
-            planIdMode: 'manual',
-            planIdManual: 'PLAN_PREMIUM_2025',
-            subscriptionStatusMode: 'all',
+            statusMode: 'all',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
+            additionalFilters: {
+              offer_code: 'OFFER_PREMIUM_2025'
+            },
             quickPeriod: '',
-            filters: {},
             limit: 10,
             maxResults: 10
           };
@@ -261,7 +280,7 @@ describe('Subscription getTransactions - Coverage Tests', () => {
         });
 
       const mockResponse = {
-        items: [{ plan: { id: 'PLAN_PREMIUM_2025' } }],
+        items: [{ offer: { code: 'OFFER_PREMIUM_2025' } }],
         page_info: { total_results: 1 }
       };
 
@@ -272,30 +291,29 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
-          plan_id: 'PLAN_PREMIUM_2025',
+          offer_code: 'OFFER_PREMIUM_2025',
           max_results: 10
         })
       );
     });
 
-    it('should handle manual subscription status', async () => {
+    it('should handle manual status', async () => {
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'all',
-            subscriberCodeMode: 'all',
-            productFilterMode: 'all',
+            purchaseStatusMode: 'all',
+            productMode: 'all',
             billingTypeMode: 'all',
-            recurrencyNumberMode: 'all',
-            planIdMode: 'all',
-            subscriptionStatusMode: 'manual',
-            subscriptionStatusManual: 'CANCELLED_BY_CUSTOMER',
+            statusMode: 'manual',
+            statusManual: 'CANCELLED_BY_CUSTOMER',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
             quickPeriod: '',
-            filters: {},
+            additionalFilters: {},
             limit: 10,
             maxResults: 10
           };
@@ -314,7 +332,7 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
           subscription_status: 'CANCELLED_BY_CUSTOMER',
@@ -328,15 +346,14 @@ describe('Subscription getTransactions - Coverage Tests', () => {
         .mockImplementation((param: string) => {
           const params: Record<string, any> = {
             returnAll: false,
-            transactionStatusMode: 'all',
-            subscriberCodeMode: 'all',
-            productFilterMode: 'all',
+            purchaseStatusMode: 'all',
+            productMode: 'all',
             billingTypeMode: 'all',
-            recurrencyNumberMode: 'all',
-            planIdMode: 'all',
-            subscriptionStatusMode: 'all',
+            statusMode: 'all',
+            recurrencyStatusMode: 'all',
+            paymentTypeMode: 'all',
             quickPeriod: 'thisWeek',
-            filters: {},
+            additionalFilters: {},
             limit: 10,
             maxResults: 10
           };
@@ -356,11 +373,11 @@ describe('Subscription getTransactions - Coverage Tests', () => {
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         expect.anything(),
         'GET',
-        '/subscriptions/transactions',
+        '/payments/api/v1/subscriptions/transactions',
         {},
         expect.objectContaining({
-          date_min: expect.any(Number),
-          date_max: expect.any(Number),
+          transaction_date: expect.any(Number),
+          end_transaction_date: expect.any(Number),
           max_results: 10
         })
       );

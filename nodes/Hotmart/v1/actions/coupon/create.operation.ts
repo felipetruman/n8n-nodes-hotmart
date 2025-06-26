@@ -230,9 +230,6 @@ export const execute = async function (
         this.logger?.warn(
           `Desconto ajustado de ${this.getNodeParameter('discount', i)} para 99% (valor máximo)`
         );
-      } else if (discountPercentage === 100) {
-        discountPercentage = 99;
-        this.logger?.warn('Desconto de 100% não é permitido pela API Hotmart. Ajustado para 99%');
       }
 
       const discount = discountPercentage / 100; // Converter percentual para decimal

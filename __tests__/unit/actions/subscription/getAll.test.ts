@@ -54,7 +54,7 @@ describe('Subscription - Get All Operation', () => {
 
       const result = await execute.call(mockThis, emptyItems);
 
-      expect(result[0]).toHaveLength(3); // metadata + 2 items
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         mockThis,
@@ -141,7 +141,7 @@ describe('Subscription - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
-      expect(result[0]).toHaveLength(121); // metadata + 120 items
+      expect(result[0]).toHaveLength(121); // 120 items + 1 metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(3);
     });
@@ -202,6 +202,7 @@ describe('Subscription - Get All Operation', () => {
 
       const result = await execute.call(mockThis, testItems);
 
+      // Quando há erro e continueOnFail=true, apenas o erro é retornado, sem metadata
       expect(result[0]).toHaveLength(1);
       expect(result[0][0].json).toEqual({ error: 'API Error' });
       expect(mockThis.continueOnFail).toHaveBeenCalled();
@@ -250,6 +251,69 @@ describe('Subscription - Get All Operation', () => {
 
       expect(result[0]).toHaveLength(1); // Apenas metadata quando não há items
       expect(result[0][0].json).toHaveProperty('metadata');
+    });
+
+    it('deve logar warning para período não reconhecido', async () => {
+      const mockLogger = {
+        debug: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn(),
+        info: jest.fn()
+      };
+      mockThis.logger = mockLogger;
+
+      (mockThis.getNodeParameter as jest.Mock).mockImplementation((parameterName: string, itemIndex: number, defaultValue?: any) => {
+        if (parameterName === 'returnAll') return false;
+        if (parameterName === 'productMode') return 'all';
+        if (parameterName === 'statusMode') return 'all';
+        if (parameterName === 'quickPeriod') return 'periodoInvalido';
+        if (parameterName === 'filters') return {};
+        if (parameterName === 'limit') return 50;
+        if (parameterName === 'maxResults') return 100;
+        return defaultValue;
+      });
+
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+      await execute.call(mockThis, testItems);
+
+      expect(mockLogger.warn).toHaveBeenCalledWith('Período rápido não reconhecido: periodoInvalido');
+    });
+
+    it('deve processar status como string com vírgulas', async () => {
+      mockThis.logger = {
+        debug: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn(),
+        info: jest.fn()
+      };
+
+      (mockThis.getNodeParameter as jest.Mock).mockImplementation((parameterName: string, itemIndex: number, defaultValue?: any) => {
+        if (parameterName === 'returnAll') return false;
+        if (parameterName === 'productMode') return 'all';
+        if (parameterName === 'statusMode') return 'manual';
+        if (parameterName === 'statusManual') return 'ACTIVE,DELAYED,CANCELED';
+        if (parameterName === 'quickPeriod') return 'custom';
+        if (parameterName === 'filters') return {};
+        if (parameterName === 'limit') return 50;
+        if (parameterName === 'maxResults') return 100;
+        return defaultValue;
+      });
+
+      mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+      await execute.call(mockThis, testItems);
+
+      expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+        mockThis,
+        'GET',
+        '/payments/api/v1/subscriptions',
+        {},
+        expect.objectContaining({
+          status: ['ACTIVE', 'DELAYED', 'CANCELED'],
+          max_results: 50
+        })
+      );
     });
   });
 });

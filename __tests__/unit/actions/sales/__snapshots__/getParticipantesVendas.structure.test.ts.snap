@@ -81,7 +81,7 @@ exports[`sales/getParticipantesVendas Structure Tests Field Structure Validation
     "type": "options",
   },
   {
-    "hasOptions": 7,
+    "hasOptions": 8,
     "name": "filters",
     "required": false,
     "type": "collection",

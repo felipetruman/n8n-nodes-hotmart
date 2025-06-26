@@ -56,10 +56,10 @@ describe('Subscription getAll - Limit and MaxResults', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     // Deve retornar apenas 3 itens + metadata (total de 4)
-    expect(result[0]).toHaveLength(4);
+    expect(result[0]).toHaveLength(5); // 4 items + 1 metadata;
     
     // Verificar metadata
-    const metadata = result[0][0].json._metadata;
+    const metadata = result[0][1].json; // Metadata no índice 0, dados começam no índice 1._metadata;
     expect(metadata.pagination.results_per_page).toBe(5); // maxResults
     expect(metadata.pagination.items_returned).toBe(3);  // limit
     expect(metadata.pagination.total_results).toBe(100);
@@ -99,10 +99,10 @@ describe('Subscription getAll - Limit and MaxResults', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     // Deve retornar 5 itens + metadata (total de 6)
-    expect(result[0]).toHaveLength(6);
+    expect(result[0]).toHaveLength(7); // 6 items + 1 metadata;
     
     // Verificar metadata
-    const metadata = result[0][0].json._metadata;
+    const metadata = result[0][1].json; // Metadata no índice 0, dados começam no índice 1._metadata;
     expect(metadata.pagination.results_per_page).toBe(5); // maxResults
     expect(metadata.pagination.items_returned).toBe(5);  // 5 retornados
     expect(metadata.pagination.total_results).toBe(100);
@@ -145,16 +145,16 @@ describe('Subscription getAll - Limit and MaxResults', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     // Deve retornar apenas 1 item + metadata
-    expect(result[0]).toHaveLength(2);
+    expect(result[0]).toHaveLength(3); // 2 items + 1 metadata;
     
     // Verificar metadata
-    const metadata = result[0][0].json._metadata;
+    const metadata = result[0][1].json; // Metadata no índice 0, dados começam no índice 1._metadata;
     expect(metadata.pagination.results_per_page).toBe(100);
     expect(metadata.pagination.items_returned).toBe(1);
     expect(metadata.pagination.total_results).toBe(1283);
     expect(metadata.pagination.warning).toContain('Mostrando apenas 1 de 1283');
     
     // Verificar que retornou apenas o primeiro item
-    expect(result[0][1].json.id).toBe(1);
+    expect(result[0][2].json.id).toBe(1);
   });
 });

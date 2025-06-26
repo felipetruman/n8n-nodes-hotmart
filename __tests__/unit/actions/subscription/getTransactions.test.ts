@@ -71,9 +71,10 @@ describe('Subscription - getTransactions', () => {
 			{ max_results: 50 }
 		);
 
-		expect(result[0]).toHaveLength(2);
-		expect(result[0][0].json.transaction).toBe('HP123456789');
-		expect(result[0][1].json.transaction).toBe('HP234567890');
+		expect(result[0]).toHaveLength(3); // 1 metadata + 2 items
+		expect(result[0][0].json).toHaveProperty('metadata');
+		expect(result[0][1].json.transaction).toBe('HP123456789');
+		expect(result[0][2].json.transaction).toBe('HP234567890');
 	});
 
 	it('deve buscar com filtros', async () => {
@@ -149,7 +150,8 @@ describe('Subscription - getTransactions', () => {
 
 		const result = await execute.call(mockThis, [{ json: {} }]);
 
-		expect(result[0]).toEqual([]);
+		expect(result[0]).toHaveLength(1); // Apenas metadata
+		expect(result[0][0].json).toHaveProperty('metadata');
 	});
 
 	it('deve lidar com erro da API', async () => {
@@ -179,7 +181,9 @@ describe('Subscription - getTransactions', () => {
 		const result = await execute.call(mockThis, []);
 
 		expect(mockHotmartApiRequestTyped).toHaveBeenCalled();
-		expect(result[0]).toHaveLength(1);
+		expect(result[0]).toHaveLength(2); // 1 metadata + 1 item
+		expect(result[0][0].json).toHaveProperty('metadata');
+		expect(result[0][1].json).toEqual({ transaction: 'HP123' });
 	});
 
 	it('deve buscar todas as transações com paginação manual', async () => {
@@ -243,7 +247,7 @@ describe('Subscription - getTransactions', () => {
 		const secondCall = mockHotmartApiRequestTyped.mock.calls[1];
 		expect(secondCall[4]).toHaveProperty('page_token');
 
-		expect(result[0]).toHaveLength(4);
+		expect(result[0]).toHaveLength(5); // 1 metadata + 4 items
 		expect(mockThis.logger.debug).toHaveBeenCalled();
 	});
 
@@ -262,7 +266,9 @@ describe('Subscription - getTransactions', () => {
 		const result = await execute.call(mockThis, [{ json: {} }]);
 
 		expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
-		expect(result[0]).toHaveLength(1);
+		expect(result[0]).toHaveLength(2); // 1 metadata + 1 item
+		expect(result[0][0].json).toHaveProperty('metadata');
+		expect(result[0][1].json).toEqual({ transaction: 'HP1', value: 100 });
 	});
 
 	it('deve continuar em caso de erro quando continueOnFail está ativo', async () => {
@@ -330,6 +336,49 @@ describe('Subscription - getTransactions', () => {
 
 		const result = await execute.call(mockThis, [{ json: {} }]);
 
-		expect(result[0]).toEqual([]);
+		expect(result[0]).toHaveLength(1); // Apenas metadata
+		expect(result[0][0].json).toHaveProperty('metadata');
+	});
+
+	it('deve aplicar filtros no modo list para todos os parâmetros', async () => {
+		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			// Modo list para todos os filtros
+			if (param === 'productMode') return 'list';
+			if (param === 'productId') return 'PROD_123';
+			if (param === 'statusMode') return 'list';
+			if (param === 'status') return ['ACTIVE', 'DELAYED'];
+			if (param === 'billingTypeMode') return 'list';
+			if (param === 'billing_type') return 'CREDIT_CARD';
+			if (param === 'recurrencyStatusMode') return 'list';
+			if (param === 'recurrency_status') return 'ACTIVE';
+			if (param === 'purchaseStatusMode') return 'list';
+			if (param === 'purchase_status') return ['APPROVED'];
+			if (param === 'paymentTypeMode') return 'list';
+			if (param === 'purchase_payment_type') return 'PAYPAL';
+			if (param === 'returnAll') return false;
+			if (param === 'limit') return 50;
+			if (param === 'additionalFilters') return {};
+			if (param === 'quickPeriod') return 'last30Days';
+			return defaultValue;
+		});
+
+		mockHotmartApiRequestTyped.mockResolvedValueOnce({ items: [] });
+
+		await execute.call(mockThis, [{ json: {} }]);
+
+		expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
+			mockThis,
+			'GET',
+			'/payments/api/v1/subscriptions/transactions',
+			{},
+			expect.objectContaining({
+				product_id: 'PROD_123',
+				subscription_status: 'ACTIVE,DELAYED',
+				billing_type: 'CREDIT_CARD',
+				recurrency_status: 'ACTIVE',
+				purchase_status: 'APPROVED',
+				max_results: 50
+			})
+		);
 	});
 });

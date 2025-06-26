@@ -158,7 +158,7 @@ exports[`getTransactions Structure Tests Field Structure Validation should match
   },
   {
     "conditional": true,
-    "hasOptions": 7,
+    "hasOptions": 8,
     "name": "additionalFilters",
     "required": false,
     "type": "collection",

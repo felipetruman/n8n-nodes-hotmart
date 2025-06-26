@@ -63,7 +63,7 @@ exports[`subscription/getAll Structure Tests Field Structure Validation should m
     "type": "options",
   },
   {
-    "hasOptions": 12,
+    "hasOptions": 13,
     "name": "filters",
     "required": false,
     "type": "collection",

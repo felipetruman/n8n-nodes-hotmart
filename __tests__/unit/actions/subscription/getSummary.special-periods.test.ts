@@ -7,17 +7,37 @@ describe('getSummary - Special Periods Coverage', () => {
   beforeEach(() => {
     mockThis = {
       getNodeParameter: jest.fn(),
+      getCredentials: jest.fn().mockResolvedValue({
+        clientId: 'test-client-id',
+        clientSecret: 'test-client-secret'
+      }),
       logger: {
         debug: jest.fn(),
         warn: jest.fn()
       } as any,
       helpers: {
         httpRequestWithAuthentication: jest.fn().mockResolvedValue({
-          items: [{ id: 1, product_name: 'Test' }],
-          page_info: { total_results: 1 }
+          statusCode: 200,
+          body: {
+            items: [{ id: 1, product_name: 'Test' }],
+            page_info: { total_results: 1 }
+          }
+        }),
+        returnJsonArray: jest.fn((data) => {
+          if (Array.isArray(data)) {
+            return data.map(item => ({ json: item }));
+          }
+          return [{ json: data }];
+        }),
+        constructExecutionMetaData: jest.fn((data, meta) => {
+          return data.map((item: any) => ({
+            ...item,
+            pairedItem: meta.itemData
+          }));
         })
       } as any,
-      continueOnFail: jest.fn().mockReturnValue(false)
+      continueOnFail: jest.fn().mockReturnValue(false),
+      getInputData: jest.fn().mockReturnValue([])
     };
   });
 
@@ -37,7 +57,7 @@ describe('getSummary - Special Periods Coverage', () => {
 
       await execute.call(mockThis as any, []);
       
-      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][2];
+      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][1];
       
       // Verifica que usou período de 90 dias
       expect(callArgs.qs.accession_date).toBeDefined();
@@ -66,7 +86,7 @@ describe('getSummary - Special Periods Coverage', () => {
 
       await execute.call(mockThis as any, []);
       
-      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][2];
+      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][1];
       
       // Também deve usar período de 90 dias como alternativa
       expect(callArgs.qs.accession_date).toBeDefined();
@@ -88,7 +108,7 @@ describe('getSummary - Special Periods Coverage', () => {
 
       await execute.call(mockThis as any, []);
       
-      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][2];
+      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][1];
       
       // Deve definir datas de criação como aproximação
       expect(callArgs.qs.accession_date).toBeDefined();
@@ -110,7 +130,7 @@ describe('getSummary - Special Periods Coverage', () => {
 
       await execute.call(mockThis as any, []);
       
-      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][2];
+      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][1];
       
       // Não deve definir datas quando for divider
       expect(callArgs.qs.accession_date).toBeUndefined();
@@ -120,7 +140,6 @@ describe('getSummary - Special Periods Coverage', () => {
 
   describe('Logger opcional', () => {
     it('deve funcionar sem logger', async () => {
-      mockThis.logger = undefined;
       
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
         const params: Record<string, any> = {
@@ -136,8 +155,9 @@ describe('getSummary - Special Periods Coverage', () => {
 
       const result = await execute.call(mockThis as any, []);
       
-      expect(result[0]).toHaveLength(1);
-      expect(result[0][0].json).toHaveProperty('id', 1);
+      expect(result[0]).toHaveLength(2); // 1 metadata + 1 item
+      expect(result[0][0].json).toHaveProperty('metadata');
+      expect(result[0][1].json).toEqual({ id: 1, product_name: 'Test' });
     });
   });
 });

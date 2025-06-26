@@ -58,7 +58,7 @@ describe('Coupon get operation', () => {
     // Com metadata + 1 item
     expect(result[0]).toHaveLength(2);
     expect(result[0][0].json).toHaveProperty('metadata');
-    expect(result[0][1].json.coupon_code).toBe('DESCONTO20');
+    expect(result[0][1].json.coupon_code).toBe('DESCONTO20'); // Metadata no índice 0, dados começam no índice 1
     expect(result[0][1].json.discount_percentage).toBe('20%');
     expect(result[0][1].json.coupon_info).toBe('DESCONTO20 - 20% (ACTIVE)');
     
@@ -144,7 +144,7 @@ describe('Coupon get operation', () => {
 
     expect(result).toHaveLength(1);
     // metadata + 3 itens
-    expect(result[0]).toHaveLength(4);
+    expect(result[0]).toHaveLength(4); // 3 items + 1 metadata
     expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][1].json.coupon_code).toBe('COUPON1');
     expect(result[0][2].json.coupon_code).toBe('COUPON2');
@@ -180,7 +180,7 @@ describe('Coupon get operation', () => {
     const result = await execute.call(mockThis, []);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
     expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][1].json.coupon_code).toBe('EMPTY_TEST');
   });
@@ -210,7 +210,7 @@ describe('Coupon get operation', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
     expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][1].json.coupon_code).toBe('NO_DISCOUNT');
     // Should not have discount_percentage or coupon_info
@@ -243,7 +243,7 @@ describe('Coupon get operation', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
     expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][1].json.coupon_code).toBe('NO_STATUS');
     expect(result[0][1].json.discount_percentage).toBe('25%');
@@ -271,7 +271,7 @@ describe('Coupon get operation', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
     expect(result[0][0].json).toHaveProperty('metadata');
     expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(1);
   });
@@ -298,7 +298,7 @@ describe('Coupon get operation', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(1); // Apenas metadata quando não há items
+    expect(result[0]).toHaveLength(1); // Apenas metadata
     expect(result[0][0].json).toHaveProperty('metadata');
   });
 });

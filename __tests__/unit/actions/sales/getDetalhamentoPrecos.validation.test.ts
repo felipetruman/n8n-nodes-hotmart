@@ -103,7 +103,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
   });
 
   describe('Cenários com returnAll = true', () => {
-    it('deve usar getAllItems quando returnAll é true', async () => {
+    it('deve processar múltiplas páginas quando returnAll é true', async () => {
       const mockParams = {
         returnAll: true,
         maxResults: 100,
@@ -114,11 +114,25 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { getAllItems } = require('../../../../nodes/Hotmart/v1/helpers/pagination');
-      getAllItems.mockResolvedValue([
-        { id: 1, price: 100.50 },
-        { id: 2, price: 200.75 }
-      ]);
+      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      
+      // Simula primeira página
+      hotmartApiRequest.mockResolvedValueOnce({
+        items: [{ id: 1, price: 100.50 }],
+        page_info: {
+          total_results: 2,
+          next_page_token: 'token123'
+        }
+      });
+      
+      // Simula segunda página
+      hotmartApiRequest.mockResolvedValueOnce({
+        items: [{ id: 2, price: 200.75 }],
+        page_info: {
+          total_results: 2,
+          next_page_token: null
+        }
+      });
 
       mockContext.getNodeParameter = jest.fn().mockImplementation((param: string) => {
         return mockParams[param as keyof typeof mockParams] || {};
@@ -126,12 +140,8 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
 
       const result = await execute.call(mockContext, [{ json: {} }]);
       expect(result).toBeDefined();
-      expect(getAllItems).toHaveBeenCalledWith({
-        maxResults: 100,
-        resource: 'sales',
-        operation: 'getDetalhamentoPrecos',
-        query: {}
-      });
+      expect(result[0]).toHaveLength(3); // 1 metadata + 2 items
+      expect(hotmartApiRequest).toHaveBeenCalledTimes(2);
     });
   });
 

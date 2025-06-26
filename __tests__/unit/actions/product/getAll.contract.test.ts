@@ -131,10 +131,11 @@ describe('product/getAll API Contract Tests', () => {
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(2);
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata
       // O produto agora adiciona informações extras como name formatado
-      expect(result[0][0].json.id).toEqual(mockResponse.items[0].id);
-      expect(result[0][0].json.status).toEqual(mockResponse.items[0].status);
+      // Metadata está no índice 0, dados começam no índice 1
+      expect(result[0][1].json.id).toEqual(mockResponse.items[0].id);
+      expect(result[0][1].json.status).toEqual(mockResponse.items[0].status);
     });
 
     it('should handle pagination correctly', async () => {
@@ -147,6 +148,8 @@ describe('product/getAll API Contract Tests', () => {
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
+      // Quando há erro e continueOnFail=true, apenas o erro é retornado, sem metadata
+      expect(result[0]).toHaveLength(1);
       expect(result[0][0].json).toHaveProperty('error');
       expect(result[0][0].json.error).toContain('401 Unauthorized');
     });

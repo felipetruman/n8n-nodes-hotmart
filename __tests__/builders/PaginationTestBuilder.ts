@@ -129,7 +129,7 @@ export class PaginationTestBuilder {
           totalResults: 0,
           resultsPerPage: 50
         }),
-        expectedStatus: 'DADOS_PARCIAIS',
+        expectedStatus: 'DADOS_COMPLETOS',
         expectedWarning: undefined
       },
       {
@@ -140,7 +140,7 @@ export class PaginationTestBuilder {
           resultsPerPage: 50
         }),
         expectedStatus: 'TOTAL_ESTIMADO',
-        expectedWarning: 'API não retornou total_results. Mostrando 0 registros desta página.'
+        expectedWarning: 'API não retornou total_results. Mostrando 0 registros.'
       },
       {
         name: 'Single item equals total',
@@ -150,7 +150,7 @@ export class PaginationTestBuilder {
           totalResults: 1,
           resultsPerPage: 50
         }),
-        expectedStatus: 'DADOS_PARCIAIS',
+        expectedStatus: 'DADOS_COMPLETOS',
         expectedWarning: undefined
       },
       {
@@ -176,7 +176,7 @@ export class PaginationTestBuilder {
           nextPageToken: 'next_page'
         }),
         expectedStatus: 'TOTAL_ESTIMADO',
-        expectedWarning: 'API não retornou total_results. Mostrando 50 registros desta página.'
+        expectedWarning: 'API não retornou total_results. Mostrando 50 registros.'
       },
       {
         name: 'Missing page_info',
@@ -185,7 +185,7 @@ export class PaginationTestBuilder {
           items: Array(10).fill(null).map((_, i) => ({ id: i }))
         },
         expectedStatus: 'TOTAL_ESTIMADO',
-        expectedWarning: 'API não retornou total_results. Mostrando 10 registros desta página.'
+        expectedWarning: 'API não retornou total_results. Mostrando 10 registros.'
       },
       {
         name: 'Total at root level',
@@ -208,7 +208,7 @@ export class PaginationTestBuilder {
             results_per_page: 50
           }
         },
-        expectedStatus: 'DADOS_PARCIAIS',
+        expectedStatus: 'DADOS_COMPLETOS',
         expectedWarning: undefined
       },
       {

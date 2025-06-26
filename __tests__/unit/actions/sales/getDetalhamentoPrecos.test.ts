@@ -50,7 +50,7 @@ describe('Sales - getDetalhamentoPrecos', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(2); // metadata + 1 item
+    expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
     
     // Primeiro item é metadata
     expect(result[0][0].json).toMatchObject({
@@ -236,7 +236,7 @@ describe('Sales - getDetalhamentoPrecos', () => {
       })
     );
     
-    expect(result[0]).toHaveLength(4); // metadata + 3 items
+    expect(result[0]).toHaveLength(4); // 3 items + 1 metadata
     
     // Primeiro item é metadata
     expect(result[0][0].json).toMatchObject({
@@ -286,9 +286,9 @@ describe('Sales - getDetalhamentoPrecos', () => {
     
     // Com múltiplos inputs, cada input gera seu próprio metadata + items
     // Input 1: 1 metadata + 2 items = 3
-    // Input 2: 1 metadata + 2 items = 3
+    // Input 2: 1 metadata + 2 items = 3  
     // Total: 6 items
-    expect(result[0]).toHaveLength(6);
+    expect(result[0]).toHaveLength(6); // 2 metadata + 4 items
   });
 
   it('deve continuar em caso de erro quando continueOnFail é true', async () => {

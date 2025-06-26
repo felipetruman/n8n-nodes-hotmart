@@ -45,7 +45,7 @@ exports[`subscription/getSummary Structure Tests Field Structure Validation shou
     "type": "options",
   },
   {
-    "hasOptions": 4,
+    "hasOptions": 5,
     "name": "filters",
     "required": false,
     "type": "collection",

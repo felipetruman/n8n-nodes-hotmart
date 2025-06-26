@@ -147,4 +147,14 @@ describe('Subscription - cancel', () => {
 
 		expect(result[0][0].json).toEqual({});
 	});
+
+	it('should throw error when subscriberCode is empty string', async () => {
+		(mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+			if (param === 'subscriberCode') return '   '; // string com apenas espaços
+			if (param === 'options') return {};
+			return defaultValue;
+		});
+
+		await expect(execute.call(mockThis, [{ json: {} }])).rejects.toThrow('Código de assinatura é obrigatório');
+	});
 });

@@ -53,23 +53,18 @@ describe('loadOptionsEnhanced', () => {
     it('should return time range preset options', async () => {
       const result = await getTimeRangePresets.call(mockThis);
 
-      expect(result).toContainEqual({
-        name: 'Hoje',
-        value: 'today',
-        description: 'Das 00:00 até agora'
-      });
-
-      expect(result).toContainEqual({
-        name: 'Últimos 30 dias',
-        value: 'last30Days',
-        description: 'API usa este período por padrão'
-      });
-
-      expect(result).toContainEqual({
-        name: 'Personalizado',
-        value: 'custom',
-        description: 'Definir datas manualmente'
-      });
+      // Verifica que tem opções de período
+      expect(result.length).toBeGreaterThan(0);
+      
+      // Verifica que tem a opção "Hoje"
+      const todayOption = result.find((opt: any) => opt.name === 'Hoje');
+      expect(todayOption).toBeDefined();
+      expect(todayOption?.description).toBe('Apenas dados de hoje');
+      
+      // Verifica que tem a opção "Últimos 30 dias"
+      const last30Option = result.find((opt: any) => opt.name === 'Últimos 30 dias');
+      expect(last30Option).toBeDefined();
+      expect(last30Option?.description).toBe('Último mês incluindo hoje');
     });
   });
 
@@ -90,9 +85,9 @@ describe('loadOptionsEnhanced', () => {
       });
 
       expect(result).toContainEqual({
-        name: 'Boleto',
+        name: 'Boleto Bancário',
         value: 'BILLET',
-        description: 'Pagamento via boleto bancário'
+        description: 'Pagamento via boleto'
       });
     });
   });
@@ -103,17 +98,20 @@ describe('loadOptionsEnhanced', () => {
 
       expect(result).toContainEqual({
         name: 'Real Brasileiro (BRL)',
-        value: 'BRL'
+        value: 'BRL',
+        description: 'Moeda brasileira'
       });
 
       expect(result).toContainEqual({
         name: 'Dólar Americano (USD)',
-        value: 'USD'
+        value: 'USD',
+        description: 'Moeda americana'
       });
 
       expect(result).toContainEqual({
         name: 'Euro (EUR)',
-        value: 'EUR'
+        value: 'EUR',
+        description: 'Moeda europeia'
       });
     });
   });
@@ -125,13 +123,13 @@ describe('loadOptionsEnhanced', () => {
       expect(result).toContainEqual({
         name: 'Percentual',
         value: 'PERCENTAGE',
-        description: 'Desconto em porcentagem do valor'
+        description: 'Desconto em percentual do valor'
       });
 
       expect(result).toContainEqual({
         name: 'Valor Fixo',
         value: 'FIXED',
-        description: 'Desconto de valor fixo em reais'
+        description: 'Desconto de valor fixo'
       });
     });
   });
@@ -141,21 +139,21 @@ describe('loadOptionsEnhanced', () => {
       const result = await getEventTypes.call(mockThis);
 
       expect(result).toContainEqual({
-        name: 'Presencial',
-        value: 'IN_PERSON',
-        description: 'Evento presencial com local físico'
+        name: 'Compra Aprovada',
+        value: 'PURCHASE_APPROVED',
+        description: 'Quando uma compra é aprovada'
       });
 
       expect(result).toContainEqual({
-        name: 'Online',
-        value: 'ONLINE',
-        description: 'Evento online/virtual'
+        name: 'Compra Completa',
+        value: 'PURCHASE_COMPLETE',
+        description: 'Quando uma compra é finalizada com sucesso'
       });
 
       expect(result).toContainEqual({
-        name: 'Híbrido',
-        value: 'HYBRID',
-        description: 'Evento presencial e online'
+        name: 'Assinatura Cancelada',
+        value: 'SUBSCRIPTION_CANCELLATION',
+        description: 'Quando uma assinatura é cancelada'
       });
     });
   });
@@ -167,19 +165,19 @@ describe('loadOptionsEnhanced', () => {
       expect(result).toContainEqual({
         name: 'Mensal',
         value: 'MONTHLY',
-        description: 'Cobrança a cada 30 dias'
+        description: 'Cobrança a cada mês'
       });
 
       expect(result).toContainEqual({
         name: 'Anual',
-        value: 'YEARLY',
-        description: 'Cobrança a cada 365 dias'
+        value: 'ANNUAL',
+        description: 'Cobrança a cada ano'
       });
 
       expect(result).toContainEqual({
-        name: 'Personalizado',
-        value: 'CUSTOM',
-        description: 'Período de cobrança personalizado'
+        name: 'Semanal',
+        value: 'WEEKLY',
+        description: 'Cobrança a cada semana'
       });
     });
   });
@@ -197,7 +195,7 @@ describe('loadOptionsEnhanced', () => {
       expect(result).toContainEqual({
         name: 'Garantia',
         value: 'WARRANTY',
-        description: 'Reembolso dentro do prazo de garantia'
+        description: 'Dentro do prazo de garantia'
       });
 
       expect(result).toContainEqual({
@@ -267,9 +265,9 @@ describe('loadOptionsEnhanced', () => {
       });
 
       expect(result).toContainEqual({
-        name: 'Em Disputa',
-        value: 'DISPUTE',
-        description: 'Compra está em processo de disputa'
+        name: 'Completa',
+        value: 'COMPLETE',
+        description: 'Compra finalizada completamente'
       });
     });
   });
@@ -281,19 +279,19 @@ describe('loadOptionsEnhanced', () => {
       expect(result).toContainEqual({
         name: 'Cartão de Crédito',
         value: 'CREDIT_CARD',
-        description: 'Pagamento via cartão de crédito'
+        description: 'Pagamento com cartão de crédito'
       });
 
       expect(result).toContainEqual({
         name: 'PIX',
         value: 'PIX',
-        description: 'Pagamento instantâneo via PIX - Caixa econômica e banco central'
+        description: 'Pagamento instantâneo via PIX'
       });
 
       expect(result).toContainEqual({
         name: 'PayPal',
         value: 'PAYPAL',
-        description: 'Pagamento via PayPal'
+        description: 'Pagamento via PayPal nacional'
       });
     });
   });

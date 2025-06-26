@@ -22,14 +22,20 @@ describe('Subscription GetAll - Com Resposta REAL da API', () => {
     console.log('\n🎯 TESTE COM DADOS REAIS DA API HOTMART\n');
     
     // Configura parâmetros
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false)  // returnAll
-      .mockReturnValueOnce({})     // filters
-      .mockReturnValueOnce(10);     // limit
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'filters') return {};
+      if (param === 'limit') return 10;
+      if (param === 'maxResults') return 100;
+      if (param === 'quickPeriod') return 'last30Days';
+      if (param === 'statusMode') return 'all';
+      if (param === 'productFilterMode') return 'all';
+      return defaultValue;
+    });
 
     // Usa a resposta REAL como mock
     (hotmartApiRequest as jest.Mock).mockResolvedValueOnce({
-      items: subscriptionReal.response.body.slice(0, 10), // Pega as primeiras 10 assinaturas
+      items: subscriptionReal.response.body, // Pega todas as assinaturas (2)
       page_info: {
         total_results: subscriptionReal.response.body.length,
         next_page_token: null,
@@ -41,7 +47,7 @@ describe('Subscription GetAll - Com Resposta REAL da API', () => {
 
     // Verificações com dados REAIS
     expect(result).toHaveLength(1);
-    expect(result[0]).toHaveLength(3); // 2 assinaturas + 1 metadata
+    expect(result[0]).toHaveLength(3); // 2 items + 1 metadata
     
     // Primeira assinatura (pulando metadata no índice 0)
     const primeiraAssinatura = result[0][1].json;
@@ -90,10 +96,16 @@ describe('Subscription GetAll - Com Resposta REAL da API', () => {
   });
 
   it('deve lidar com diferentes status de assinatura', async () => {
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce({})
-      .mockReturnValueOnce(50);
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'filters') return {};
+      if (param === 'limit') return 50;
+      if (param === 'maxResults') return 100;
+      if (param === 'quickPeriod') return 'last30Days';
+      if (param === 'statusMode') return 'all';
+      if (param === 'productFilterMode') return 'all';
+      return defaultValue;
+    });
 
     (hotmartApiRequest as jest.Mock).mockResolvedValueOnce({
       items: subscriptionReal.response.body,
@@ -137,10 +149,16 @@ describe('Subscription GetAll - Com Resposta REAL da API', () => {
       }
     };
 
-    (mockThis.getNodeParameter as jest.Mock)
-      .mockReturnValueOnce(false)
-      .mockReturnValueOnce({})
-      .mockReturnValueOnce(10);
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
+      if (param === 'returnAll') return false;
+      if (param === 'filters') return {};
+      if (param === 'limit') return 10;
+      if (param === 'maxResults') return 100;
+      if (param === 'quickPeriod') return 'last30Days';
+      if (param === 'statusMode') return 'all';
+      if (param === 'productFilterMode') return 'all';
+      return defaultValue;
+    });
 
     (hotmartApiRequest as jest.Mock).mockResolvedValueOnce(respostaComCamposNovos);
 

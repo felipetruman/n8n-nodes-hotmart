@@ -1,7 +1,7 @@
 import { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
 import { hotmartApiRequestTyped } from '../../../../nodes/Hotmart/v1/transport/requestTyped';
-import { MetadataJson } from '../../../types/test-types';
+// import { MetadataJson } from '../../../types/test-types';
 
 jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
 
@@ -96,10 +96,10 @@ describe('Subscription getAll - Pagination with limit and maxResults', () => {
     });
     
     // Deve retornar 150 items + metadata
-    expect(result[0]).toHaveLength(151);
+    expect(result[0]).toHaveLength(151); // 150 items + 1 metadata
     
     // Verificar metadata
-    const metadata = result[0][0].json as MetadataJson;
+    const metadata = result[0][0].json; // Metadata no índice 0
     expect(metadata.metadata.pagination.results_per_page).toBe(100); // maxResults configurado
     expect(metadata.metadata.pagination.items_returned).toBe(150);
     expect(metadata.metadata.pagination.total_results).toBe(300);
@@ -154,10 +154,10 @@ describe('Subscription getAll - Pagination with limit and maxResults', () => {
     }
 
     // Deve retornar 5 items + metadata
-    expect(result[0]).toHaveLength(6);
+    expect(result[0]).toHaveLength(6); // 5 items + 1 metadata
     
     // Verificar metadata
-    const metadata = result[0][0].json as MetadataJson;
+    const metadata = result[0][0].json; // Metadata no índice 0
     expect(metadata.metadata.pagination.results_per_page).toBe(1);
     expect(metadata.metadata.pagination.items_returned).toBe(5);
     expect(metadata.metadata.pagination.status).toBe('PAGINACAO_EXECUTADA');
@@ -208,10 +208,10 @@ describe('Subscription getAll - Pagination with limit and maxResults', () => {
     );
 
     // Deve retornar 50 items + metadata
-    expect(result[0]).toHaveLength(51);
+    expect(result[0]).toHaveLength(51); // 50 items + 1 metadata
     
     // Verificar metadata
-    const metadata = result[0][0].json as MetadataJson;
+    const metadata = result[0][0].json; // Metadata no índice 0
     expect(metadata.metadata.pagination.results_per_page).toBe(100); // maxResults configurado
     expect(metadata.metadata.pagination.items_returned).toBe(50);
     expect(metadata.metadata.pagination.total_results).toBe(1000);
@@ -265,7 +265,7 @@ describe('Subscription getAll - Pagination with limit and maxResults', () => {
     expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(2);
     
     // Deve retornar exatamente 150 items + metadata (não 200)
-    expect(result[0]).toHaveLength(151);
+    expect(result[0]).toHaveLength(151); // 150 items + 1 metadata
     
     // Verificar que pegou apenas os primeiros 150 items
     const lastItem = result[0][150].json;

@@ -70,7 +70,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
       );
 
       // Com a nova implementação, o primeiro item é metadata
-      expect(result[0]).toHaveLength(3); // metadata + 2 items
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(result[0][0].json.metadata.pagination).toBeDefined();
       expect(result[0][0].json.metadata.pagination.items_returned).toBe(2);
@@ -220,7 +220,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
 
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledTimes(2);
       // metadata + 3 items
-      expect(result[0]).toHaveLength(4);
+      expect(result[0]).toHaveLength(4); // 3 items + 1 metadata;
       expect(result[0][0].json).toHaveProperty('metadata');
     });
 
@@ -292,7 +292,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       // Com resposta vazia, ainda retorna metadata
-      expect(result[0]).toHaveLength(1);
+      expect(result[0]).toHaveLength(1); // Apenas metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
     });
@@ -320,7 +320,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
       const result = await execute.call(mockThis, emptyItems);
 
       // metadata + 1 item
-      expect(result[0]).toHaveLength(2);
+      expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(mockHotmartApiRequestTyped).toHaveBeenCalledWith(
         mockThis,
@@ -384,7 +384,7 @@ describe('Sales - Get Historico Vendas Operation', () => {
       const result = await execute.call(mockThis, testItems);
 
       // Com resposta vazia, ainda retorna metadata
-      expect(result[0]).toHaveLength(1);
+      expect(result[0]).toHaveLength(1); // Apenas metadata
       expect(result[0][0].json).toHaveProperty('metadata');
       expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
     });

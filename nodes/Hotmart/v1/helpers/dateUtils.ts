@@ -631,6 +631,33 @@ export function calculatePeriodDates(period: string): { startDate: Date; endDate
       endDate = new Date(now);
       break;
 
+    // 📊 PERÍODOS ESPECÍFICOS DE VENDAS
+    case 'salesLastMonth':
+      // Vendas do mês passado completo
+      startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      endDate = new Date(now.getFullYear(), now.getMonth(), 0); // Último dia do mês anterior
+      break;
+
+    case 'salesThisYear':
+      // Vendas do ano atual
+      startDate = new Date(now.getFullYear(), 0, 1);
+      endDate = new Date(now);
+      break;
+
+    case 'affiliateSalesWeek':
+      // Vendas como afiliado da última semana
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 7);
+      endDate = new Date(now);
+      break;
+
+    case 'refundsLast30Days':
+      // Reembolsos dos últimos 30 dias
+      startDate = new Date(now);
+      startDate.setDate(startDate.getDate() - 30);
+      endDate = new Date(now);
+      break;
+
     default:
       return null; // Período não reconhecido
   }

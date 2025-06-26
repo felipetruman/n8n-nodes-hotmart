@@ -81,7 +81,7 @@ describe('subscription/getSummary API Contract Tests', () => {
       mockApiRequest.mockResolvedValue({ items: [] });
       const result = await execute.call(mockThis, []);
 
-      expect(result[0]).toHaveLength(0);
+      expect(result[0]).toHaveLength(1); // Apenas metadata quando não há items
       expect(mockApiRequest).toHaveBeenCalled();
     });
 
@@ -134,8 +134,8 @@ describe('subscription/getSummary API Contract Tests', () => {
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(1);
-      expect(result[0][0].json).toEqual(mockResponse.items[0]);
+      expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
+      expect(result[0][1].json).toEqual(mockResponse.items[0]); // Metadata no índice 0, dados começam no índice 1
     });
 
     it('should handle multiple summary items', async () => {
@@ -157,7 +157,7 @@ describe('subscription/getSummary API Contract Tests', () => {
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
-      expect(result[0]).toHaveLength(2);
+      expect(result[0]).toHaveLength(3); // 2 items + 1 metadata
     });
 
     it('should handle API errors gracefully', async () => {
@@ -173,6 +173,8 @@ describe('subscription/getSummary API Contract Tests', () => {
 
       const result = await execute.call(mockThis, [{ json: {} }]);
 
+      // Quando há erro e continueOnFail=true, apenas o erro é retornado, sem metadata
+      expect(result[0]).toHaveLength(1);
       expect(result[0][0].json).toHaveProperty('error');
       expect(result[0][0].json.error).toContain('401 Unauthorized');
     });

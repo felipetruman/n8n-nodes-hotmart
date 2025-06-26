@@ -81,7 +81,7 @@ exports[`sales/getComissoesVendas Structure Tests Field Structure Validation sho
     "type": "options",
   },
   {
-    "hasOptions": 3,
+    "hasOptions": 4,
     "name": "filters",
     "required": false,
     "type": "collection",

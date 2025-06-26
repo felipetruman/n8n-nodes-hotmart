@@ -60,8 +60,8 @@ describe('Sales - getComissoesVendas', () => {
     );
 
     // Primeiro item é metadados
-    expect(result[0]).toHaveLength(2);
-    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0]).toHaveLength(2); // 1 item + 1 metadata
+    expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][0].json.metadata.pagination.items_returned).toBe(1);
     
     // Segundo item é o resultado
@@ -221,8 +221,8 @@ describe('Sales - getComissoesVendas', () => {
 
     expect(mockHotmartApiRequest).toHaveBeenCalled();
     // Deve retornar apenas metadados quando não há itens
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0]).toHaveLength(1); // Apenas metadata
+    expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
   });
 
@@ -292,8 +292,8 @@ describe('Sales - getComissoesVendas', () => {
     expect(mockHotmartApiRequest).toHaveBeenCalledTimes(2);
     
     // 1 metadata + 3 comissões
-    expect(result[0]).toHaveLength(4);
-    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0]).toHaveLength(4); // 3 items + 1 metadata
+    expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][0].json.metadata.pagination.items_returned).toBe(3);
   });
 
@@ -319,8 +319,8 @@ describe('Sales - getComissoesVendas', () => {
     const result = await execute.call(mockThis, [{ json: {} }]);
 
     // Deve retornar apenas metadados quando não há itens
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json.metadata).toBeDefined();
+    expect(result[0]).toHaveLength(1); // Apenas metadata
+    expect(result[0][0].json).toHaveProperty('metadata');
     expect(result[0][0].json.metadata.pagination.items_returned).toBe(0);
   });
 });

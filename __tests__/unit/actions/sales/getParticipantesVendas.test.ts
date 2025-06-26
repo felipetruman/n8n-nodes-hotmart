@@ -42,8 +42,9 @@ describe('Sales - getParticipantesVendas', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json).toMatchObject({
+    expect(result[0]).toHaveLength(2); // 1 metadata + 1 item
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(result[0][1].json).toMatchObject({
       participant_id: 'part_123',
       name: 'João Silva',
       role: 'BUYER'
@@ -180,12 +181,6 @@ describe('Sales - getParticipantesVendas', () => {
   });
 
   it('deve buscar todos os resultados quando returnAll é true', async () => {
-    const mockGetAllItems = jest.fn().mockResolvedValue([
-      { participant_id: 'part_1' },
-      { participant_id: 'part_2' },
-      { participant_id: 'part_3' }
-    ]);
-    
     (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string, index: number, defaultValue?: any) => {
       if (param === 'returnAll') return true;
       if (param === 'quickPeriod') return '_divider_common'; // Desabilita período rápido
@@ -194,18 +189,23 @@ describe('Sales - getParticipantesVendas', () => {
       return defaultValue;
     });
 
-    jest.spyOn(require('../../../../nodes/Hotmart/v1/helpers/pagination'), 'getAllItems').mockImplementation(mockGetAllItems);
+    // Mock da resposta paginada
+    mockHotmartApiRequest.mockResolvedValue({
+      items: [
+        { participant_id: 'part_1' },
+        { participant_id: 'part_2' },
+        { participant_id: 'part_3' }
+      ],
+      page_info: {
+        total_results: 3,
+        results_per_page: 500,
+        next_page_token: null
+      }
+    });
 
     const result = await execute.call(mockThis, [{ json: {} }]);
-
-    expect(mockGetAllItems).toHaveBeenCalledWith({
-      maxResults: 100,
-      resource: 'sales',
-      operation: 'getParticipants',
-      query: {}
-    });
     
-    expect(result[0]).toHaveLength(3);
+    expect(result[0]).toHaveLength(4); // 1 metadata + 3 items
   });
 
   it('deve processar múltiplos items', async () => {
@@ -225,7 +225,7 @@ describe('Sales - getParticipantesVendas', () => {
     ]);
 
     expect(mockHotmartApiRequest).toHaveBeenCalledTimes(2);
-    expect(result[0]).toHaveLength(2);
+    expect(result[0]).toHaveLength(4); // 2 metadata + 2 items (um para cada item de entrada)
   });
 
   it('deve continuar em caso de erro quando continueOnFail é true', async () => {
@@ -245,9 +245,10 @@ describe('Sales - getParticipantesVendas', () => {
       { json: { test: 2 } }
     ]);
 
-    expect(result[0]).toHaveLength(2);
+    expect(result[0]).toHaveLength(3); // 1 erro + 1 metadata + 1 item
     expect(result[0][0].json).toEqual({ error: 'API Error 1' });
-    expect(result[0][1].json).toEqual({ participant_id: 'part_123' });
+    expect(result[0][1].json).toHaveProperty('metadata');
+    expect(result[0][2].json).toEqual({ participant_id: 'part_123' });
   });
 
   it('deve usar limit personalizado quando returnAll é false', async () => {
@@ -282,7 +283,8 @@ describe('Sales - getParticipantesVendas', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(0);
+    expect(result[0]).toHaveLength(1); // Apenas metadata
+    expect(result[0][0].json).toHaveProperty('metadata');
   });
 
   it('deve processar quando não há items de entrada', async () => {
@@ -295,8 +297,9 @@ describe('Sales - getParticipantesVendas', () => {
 
     const result = await execute.call(mockThis, []);
 
-    expect(result[0]).toHaveLength(1);
-    expect(result[0][0].json).toEqual({ participant_id: 'part_123' });
+    expect(result[0]).toHaveLength(2); // 1 metadata + 1 item
+    expect(result[0][0].json).toHaveProperty('metadata');
+    expect(result[0][1].json).toEqual({ participant_id: 'part_123' });
   });
 
   it('deve aplicar período rápido last30Days sem enviar datas', async () => {

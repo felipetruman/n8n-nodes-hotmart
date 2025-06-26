@@ -1,4 +1,5 @@
-import { buildQueryParams, COMMON_FIELD_MAPPING } from '../../../nodes/Hotmart/v1/helpers/queryBuilder';
+import { buildQueryParams, COMMON_FIELD_MAPPING, addCustomResponseToQuery } from '../../../nodes/Hotmart/v1/helpers/queryBuilder';
+import type { IDataObject, Logger } from 'n8n-workflow';
 
 describe('queryBuilder', () => {
   describe('buildQueryParams', () => {
@@ -130,6 +131,81 @@ describe('queryBuilder', () => {
         buyer_email: 'test@example.com',
         start_date: 1704067200000,
         subscriber_code: 'sub_123',
+      });
+    });
+  });
+
+  describe('addCustomResponseToQuery', () => {
+    let mockLogger: Logger;
+
+    beforeEach(() => {
+      mockLogger = {
+        info: jest.fn(),
+        debug: jest.fn(),
+        error: jest.fn(),
+        warn: jest.fn(),
+        verbose: jest.fn(),
+      } as unknown as Logger;
+    });
+
+    it('should add select parameter when customResponse is provided', () => {
+      const queryParams: IDataObject = { product_id: 123 };
+      
+      addCustomResponseToQuery(queryParams, 'subscriber_code,status', mockLogger);
+      
+      expect(queryParams).toEqual({
+        product_id: 123,
+        select: 'subscriber_code,status'
+      });
+      expect(mockLogger.info).toHaveBeenCalledWith('Custom Response ativado', { select: 'subscriber_code,status' });
+    });
+
+    it('should trim whitespace from customResponse', () => {
+      const queryParams: IDataObject = { product_id: 123 };
+      
+      addCustomResponseToQuery(queryParams, '  subscriber_code,status  ', mockLogger);
+      
+      expect(queryParams).toEqual({
+        product_id: 123,
+        select: 'subscriber_code,status'
+      });
+    });
+
+    it('should not add select parameter when customResponse is empty', () => {
+      const queryParams: IDataObject = { product_id: 123 };
+      
+      addCustomResponseToQuery(queryParams, '', mockLogger);
+      
+      expect(queryParams).toEqual({ product_id: 123 });
+      expect(mockLogger.info).not.toHaveBeenCalled();
+    });
+
+    it('should not add select parameter when customResponse is only whitespace', () => {
+      const queryParams: IDataObject = { product_id: 123 };
+      
+      addCustomResponseToQuery(queryParams, '   ', mockLogger);
+      
+      expect(queryParams).toEqual({ product_id: 123 });
+      expect(mockLogger.info).not.toHaveBeenCalled();
+    });
+
+    it('should not add select parameter when customResponse is undefined', () => {
+      const queryParams: IDataObject = { product_id: 123 };
+      
+      addCustomResponseToQuery(queryParams, undefined, mockLogger);
+      
+      expect(queryParams).toEqual({ product_id: 123 });
+      expect(mockLogger.info).not.toHaveBeenCalled();
+    });
+
+    it('should work without logger', () => {
+      const queryParams: IDataObject = { product_id: 123 };
+      
+      addCustomResponseToQuery(queryParams, 'subscriber_code,status');
+      
+      expect(queryParams).toEqual({
+        product_id: 123,
+        select: 'subscriber_code,status'
       });
     });
   });

@@ -27,7 +27,7 @@ export class MetadataAssertionBuilder {
     expect(result).toHaveLength(1);
     expect(result[0]).toBeDefined();
     expect(result[0].length).toBeGreaterThan(0);
-    expect(result[0][0].json).toHaveProperty('_metadata');
+    expect(result[0][0].json).toHaveProperty('metadata');
   }
 
   /**
@@ -36,7 +36,7 @@ export class MetadataAssertionBuilder {
   static assertMetadataStructure(result: INodeExecutionData[][]): void {
     this.assertHasMetadata(result);
     
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     
     // Check top-level metadata
     expect(metadata).toHaveProperty('type', 'api_info');
@@ -79,7 +79,7 @@ export class MetadataAssertionBuilder {
    */
   static assertStatus(result: INodeExecutionData[][], expectedStatus: string): void {
     this.assertHasMetadata(result);
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     expect(metadata.pagination.status).toBe(expectedStatus);
   }
 
@@ -91,7 +91,7 @@ export class MetadataAssertionBuilder {
     warningType: 'partial' | 'estimated' | 'none'
   ): void {
     this.assertHasMetadata(result);
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     
     switch (warningType) {
       case 'partial':
@@ -115,7 +115,7 @@ export class MetadataAssertionBuilder {
    */
   static assertMetadata(result: INodeExecutionData[][], expected: ExpectedMetadata): void {
     this.assertHasMetadata(result);
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     const pagination = metadata.pagination;
     
     // Status
@@ -165,7 +165,7 @@ export class MetadataAssertionBuilder {
   static assertItemCountMatchesMetadata(result: INodeExecutionData[][]): void {
     this.assertHasMetadata(result);
     
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     const itemsReturned = metadata.pagination.items_returned;
     
     // Total items should be metadata + actual items
@@ -178,7 +178,7 @@ export class MetadataAssertionBuilder {
    */
   static assertPaginationExecuted(result: INodeExecutionData[][], expectedPages: number): void {
     this.assertHasMetadata(result);
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     
     expect(metadata.pagination.status).toMatch(/DADOS_COMPLETOS|PAGINACAO_EXECUTADA/);
     expect(metadata.pagination.total_pages).toBe(expectedPages);
@@ -191,7 +191,7 @@ export class MetadataAssertionBuilder {
    */
   static assertValidStatus(result: INodeExecutionData[][]): void {
     this.assertHasMetadata(result);
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     
     const validStatuses = [
       'DADOS_COMPLETOS',
@@ -210,7 +210,7 @@ export class MetadataAssertionBuilder {
    */
   static getMetadata(result: INodeExecutionData[][]): any {
     this.assertHasMetadata(result);
-    return (result[0][0].json as MetadataJson)._metadata;
+    return (result[0][0].json as MetadataJson).metadata;
   }
 
   /**
@@ -218,7 +218,7 @@ export class MetadataAssertionBuilder {
    */
   static assertErrorMetadata(result: INodeExecutionData[][], expectedError: string): void {
     this.assertHasMetadata(result);
-    const metadata = (result[0][0].json as MetadataJson)._metadata;
+    const metadata = (result[0][0].json as MetadataJson).metadata;
     
     expect(metadata.pagination.status).toBe('ERRO_PAGINACAO');
     expect(metadata.pagination.error).toBe(expectedError);

@@ -39,7 +39,7 @@ exports[`coupon/get Structure Tests Field Structure Validation should match fiel
     "type": "string",
   },
   {
-    "hasOptions": 1,
+    "hasOptions": 2,
     "name": "filters",
     "required": false,
     "type": "collection",

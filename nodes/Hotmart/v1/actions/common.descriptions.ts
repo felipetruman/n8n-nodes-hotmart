@@ -512,9 +512,8 @@ export function createQuickPeriodOption(
     // Inserir antes do período especial
     if (baseOption.options) {
       // Busca em array de opções com tipos variados (strings, objetos, dividers)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const periodSpecialIndex = baseOption.options!.findIndex(
-        (opt: any) => opt.value === '_divider_special'
+        (opt) => typeof opt === 'object' && 'value' in opt && opt.value === '_divider_special'
       );
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...salesOptions);
@@ -588,9 +587,8 @@ export function createQuickPeriodOption(
     // Inserir antes do período especial
     if (baseOption.options) {
       // Busca em array de opções com tipos variados (strings, objetos, dividers)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const periodSpecialIndex = baseOption.options!.findIndex(
-        (opt: any) => opt.value === '_divider_special'
+        (opt) => typeof opt === 'object' && 'value' in opt && opt.value === '_divider_special'
       );
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...subscriptionOptions);
@@ -642,9 +640,8 @@ export function createQuickPeriodOption(
     // Inserir antes do período especial
     if (baseOption.options) {
       // Busca em array de opções com tipos variados (strings, objetos, dividers)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const periodSpecialIndex = baseOption.options!.findIndex(
-        (opt: any) => opt.value === '_divider_special'
+        (opt) => typeof opt === 'object' && 'value' in opt && opt.value === '_divider_special'
       );
       if (periodSpecialIndex !== -1) {
         baseOption.options.splice(periodSpecialIndex, 0, ...transactionOptions);

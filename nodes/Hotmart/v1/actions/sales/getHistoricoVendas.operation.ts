@@ -565,6 +565,25 @@ export const execute = async function (
             this.logger.warn(`Período rápido não reconhecido: ${quickPeriod}`);
           }
         }
+
+        // Aplicar filtros automáticos baseados no período selecionado
+        switch (quickPeriod) {
+          case 'salesLastMonth':
+          case 'salesThisYear':
+            // Filtrar apenas vendas aprovadas
+            transactionStatus = 'APPROVED';
+            break;
+
+          case 'affiliateSalesWeek':
+            // Filtrar vendas como afiliado
+            commissionAs = 'AFFILIATE';
+            break;
+
+          case 'refundsLast30Days':
+            // Filtrar apenas reembolsos
+            transactionStatus = 'REFUNDED';
+            break;
+        }
       }
 
       // Processar campos com padrão 3 níveis - PRODUTO

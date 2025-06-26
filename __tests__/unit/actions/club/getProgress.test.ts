@@ -215,4 +215,17 @@ describe('Club - getProgress', () => {
     expect(mockHotmartApiRequest).toHaveBeenCalledTimes(2);
     expect(result[0]).toHaveLength(2);
   });
+
+  it('deve lançar erro quando subdomain está vazio', async () => {
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
+      if (param === 'subdomain') return '   '; // String com espaços
+      if (param === 'user_id') return 'user123';
+      return undefined;
+    });
+
+    // Linha 60: throw new Error quando subdomain está vazio
+    await expect(execute.call(mockThis, [{ json: {} }])).rejects.toThrow(
+      'Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.'
+    );
+  });
 });

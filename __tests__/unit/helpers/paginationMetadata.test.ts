@@ -88,7 +88,7 @@ describe('Pagination Metadata Helper', () => {
         pagesProcessed: 2
       });
 
-      expect(result).toHaveLength(3); // metadata + 2 items
+      expect(result).toHaveLength(3)
       
       const resultJson = result[0].json as MetadataJson;
       expect(resultJson.metadata.pagination.status).toBe('PAGINACAO_EXECUTADA');
@@ -111,10 +111,10 @@ describe('Pagination Metadata Helper', () => {
         pagesProcessed: 1
       });
 
-      expect(result).toHaveLength(3); // metadata + 2 items
+      expect(result).toHaveLength(3)
       
       const resultJson = result[0].json as MetadataJson;
-      expect(resultJson.metadata.pagination.status).toBe('DADOS_COMPLETOS');
+      expect(resultJson.metadata.pagination.status).toBe('TOTAL_ESTIMADO');
     });
 
     it('should handle no apiResponse', () => {
@@ -172,7 +172,7 @@ describe('Pagination Metadata Helper', () => {
         pagesProcessed: 1
       });
 
-      expect(result).toHaveLength(3); // metadata + 2 items
+      expect(result).toHaveLength(3)
       
       const resultJson = result[0].json as MetadataJson;
       expect(resultJson.metadata.pagination.status).toBe('DADOS_COMPLETOS');

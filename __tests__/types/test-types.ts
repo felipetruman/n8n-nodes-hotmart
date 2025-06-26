@@ -42,13 +42,19 @@ export interface PaginatedNodeResult extends INodeExecutionData {
 
 // Para acessar propriedades específicas do _metadata
 export interface MetadataJson extends IDataObject {
-  _metadata: {
+  metadata: {
     type: string;
-    operation: string;
+    operation?: string;
     pagination: {
       status: string;
       total_results?: number;
       total_pages?: number;
+      items_returned?: number;
+      has_more?: boolean;
+      results_per_page?: number;
+      next_page_token?: string;
+      warning?: string;
+      note?: string;
       [key: string]: any;
     };
     [key: string]: any;

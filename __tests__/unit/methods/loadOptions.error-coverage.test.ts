@@ -19,7 +19,10 @@ describe('loadOptions Error Coverage', () => {
 
     it('deve processar erro com response data', async function() {
       const mockThis = {
-        logger: { error: jest.fn() },
+        logger: { 
+          error: jest.fn(),
+          info: jest.fn()
+        },
         helpers: {
           httpRequestWithAuthentication: jest.fn().mockRejectedValue({
             response: {

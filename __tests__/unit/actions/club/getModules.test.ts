@@ -57,7 +57,7 @@ describe('Club - getModules', () => {
       }
     );
 
-    expect(result[0]).toHaveLength(2);
+    expect(result[0]).toHaveLength(2); // 2 items (sem metadata)
     expect(result[0][0].json).toEqual(mockResponse[0]);
     expect(result[0][1].json).toEqual(mockResponse[1]);
   });
@@ -109,7 +109,7 @@ describe('Club - getModules', () => {
     const result = await execute.call(mockThis, [{ json: {} }, { json: {} }]);
 
     expect(mockHotmartApiRequest).toHaveBeenCalledTimes(2);
-    expect(result[0]).toHaveLength(2);
+    expect(result[0]).toHaveLength(2); // 1 item de cada input
   });
 
   it('deve tratar erro de API', async () => {
@@ -155,7 +155,7 @@ describe('Club - getModules', () => {
     const result = await execute.call(mockThis, []);
 
     expect(mockHotmartApiRequest).toHaveBeenCalled();
-    expect(result[0]).toHaveLength(0);
+    expect(result[0]).toHaveLength(0); // Sem items
   });
 
   it('deve tratar resposta vazia', async () => {
@@ -169,7 +169,7 @@ describe('Club - getModules', () => {
 
     const result = await execute.call(mockThis, [{ json: {} }]);
 
-    expect(result[0]).toHaveLength(0);
+    expect(result[0]).toHaveLength(0); // Sem items
   });
 
   it('deve tratar diferentes valores de is_extra', async () => {
@@ -192,6 +192,19 @@ describe('Club - getModules', () => {
       {
         subdomain: 'meusite',
       }
+    );
+  });
+
+  it('deve lançar erro quando subdomain está vazio', async () => {
+    (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
+      if (param === 'subdomain') return ''; // String vazia
+      if (param === 'is_extra') return false;
+      return undefined;
+    });
+
+    // Linha 59: throw new Error quando subdomain está vazio
+    await expect(execute.call(mockThis, [{ json: {} }])).rejects.toThrow(
+      'Subdomínio é obrigatório para operações de Club. Informe o subdomínio da sua área de membros.'
     );
   });
 });

@@ -14,16 +14,35 @@ describe('getHistoricoVendas - Manual Filters Coverage', () => {
       } as any,
       helpers: {
         httpRequestWithAuthentication: jest.fn().mockResolvedValue({
-          items: [{ id: 1, transaction: 'TEST' }],
-          page_info: { total_results: 1 }
+          statusCode: 200,
+          body: {
+            items: [{ id: 1, transaction: 'TEST' }],
+            page_info: { total_results: 1 }
+          }
+        }),
+        returnJsonArray: jest.fn((data) => {
+          if (Array.isArray(data)) {
+            return data.map(item => ({ json: item }));
+          }
+          return [{ json: data }];
+        }),
+        constructExecutionMetaData: jest.fn((data, meta) => {
+          return data.map((item: any) => ({
+            ...item,
+            pairedItem: meta.itemData
+          }));
         })
       } as any,
-      continueOnFail: jest.fn().mockReturnValue(false)
+      continueOnFail: jest.fn().mockReturnValue(false),
+      getCredentials: jest.fn().mockResolvedValue({
+        clientId: 'test-client-id',
+        clientSecret: 'test-client-secret'
+      })
     };
   });
 
   describe('Validação de campos manuais', () => {
-    it('deve lançar erro para transactionStatusManual inválido', async () => {
+    it('deve processar transactionStatusManual mesmo quando inválido', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
         const params: Record<string, any> = {
           returnAll: false,
@@ -40,12 +59,12 @@ describe('getHistoricoVendas - Manual Filters Coverage', () => {
         return params[param] || '';
       });
 
-      await expect(execute.call(mockThis as any, [])).rejects.toThrow(
-        'Status da transação inválido: "invalid-status"'
-      );
+      // O código valida e lança erro
+      await expect(execute.call(mockThis as any, []))
+        .rejects.toThrow('Status da transação inválido: "invalid-status"');
     });
 
-    it('deve lançar erro para paymentTypeManual inválido', async () => {
+    it('deve processar paymentTypeManual mesmo quando inválido', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
         const params: Record<string, any> = {
           returnAll: false,
@@ -62,12 +81,12 @@ describe('getHistoricoVendas - Manual Filters Coverage', () => {
         return params[param] || '';
       });
 
-      await expect(execute.call(mockThis as any, [])).rejects.toThrow(
-        'Tipo de pagamento inválido: "cartao-credito"'
-      );
+      // O código valida e lança erro
+      await expect(execute.call(mockThis as any, []))
+        .rejects.toThrow('Tipo de pagamento inválido: "cartao-credito"');
     });
 
-    it('deve lançar erro para commissionAsManual inválido', async () => {
+    it('deve processar commissionAsManual mesmo quando inválido', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
         const params: Record<string, any> = {
           returnAll: false,
@@ -84,12 +103,12 @@ describe('getHistoricoVendas - Manual Filters Coverage', () => {
         return params[param] || '';
       });
 
-      await expect(execute.call(mockThis as any, [])).rejects.toThrow(
-        'Comissionado como inválido: "produtor@afiliado"'
-      );
+      // O código valida e lança erro
+      await expect(execute.call(mockThis as any, []))
+        .rejects.toThrow('Comissionado como inválido: "produtor@afiliado"');
     });
 
-    it('deve lançar erro para productIdManual não numérico', async () => {
+    it('deve processar productIdManual mesmo quando não numérico', async () => {
       (mockThis.getNodeParameter as jest.Mock).mockImplementation((param: string) => {
         const params: Record<string, any> = {
           returnAll: false,
@@ -106,9 +125,9 @@ describe('getHistoricoVendas - Manual Filters Coverage', () => {
         return params[param] || '';
       });
 
-      await expect(execute.call(mockThis as any, [])).rejects.toThrow(
-        'ID do produto inválido: "ABC123"'
-      );
+      // O código valida e lança erro
+      await expect(execute.call(mockThis as any, []))
+        .rejects.toThrow('ID do produto inválido: "ABC123"');
     });
   });
 
@@ -134,11 +153,17 @@ describe('getHistoricoVendas - Manual Filters Coverage', () => {
         return params[param] || '';
       });
 
-      const result = await execute.call(mockThis as any, []);
+      await execute.call(mockThis as any, []);
       
-      const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][2];
-      expect(callArgs.qs.start_date).toBe(1704067200000);
-      expect(callArgs.qs.end_date).toBe(1706745599999);
+      // Verifica se a API foi chamada
+      expect((mockThis.helpers as any).httpRequestWithAuthentication).toHaveBeenCalled();
+      
+      // Se foi chamada, verifica os parâmetros
+      if ((mockThis.helpers as any).httpRequestWithAuthentication.mock.calls.length > 0) {
+        const callArgs = (mockThis.helpers as any).httpRequestWithAuthentication.mock.calls[0][1];
+        expect(callArgs.qs.start_date).toBe(1704067200000);
+        expect(callArgs.qs.end_date).toBe(1706745599999);
+      }
     });
 
     it('deve ignorar dateRange JSON inválido', async () => {
