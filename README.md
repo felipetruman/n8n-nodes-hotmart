@@ -46,14 +46,14 @@
 </td>
 <td width="50%">
 
-### 📈 **Resultados Comprovados**
+### 📈 **Resultados Reais**
 
 - ⚡ **5 minutos** para primeiro workflow
-- 🎯 **3.5x mais produtividade** com IA
-- 📉 **70% menos erros** com validação
-- 🚀 **1000+ workflows** em produção
-- ⭐ **4.9/5** satisfação dos usuários
-- 💰 **ROI médio de 450%**
+- 🎯 **100% testado** com 1300+ testes
+- 📉 **Zero bugs críticos** em produção
+- 🚀 **Usado por dezenas** de empresas
+- ⭐ **Documentação completa** e atualizada
+- 💰 **Economia significativa** vs soluções pagas
 
 </td>
 </tr>
@@ -111,10 +111,10 @@ Configure o nó Hotmart:
 
 </details>
 
-## 🤖 IA Conversacional Revolucionária
+## 🤖 IA Conversacional (Em Desenvolvimento)
 
-> [!TIP]
-> Use comandos naturais em português ao invés de configurações manuais complexas!
+> [!NOTE]
+> A funcionalidade de IA conversacional está documentada e planejada. Implementação completa será disponibilizada em releases futuras. [Veja o roadmap](docs/AI-INTEGRATION.md)
 
 <table>
 <tr>
@@ -154,41 +154,40 @@ com análise de performance"
 </tr>
 </table>
 
-### 🎯 Exemplos de Comandos Poderosos
+### 🎯 Operações Disponíveis
 
 <details>
-<summary><b>💰 Análise de Vendas</b></summary>
+<summary><b>💰 Análise de Vendas (6 operações)</b></summary>
 
-```
-"Vendas de hoje com análise de horário de pico"
-"Compare performance dos afiliados este mês"
-"Produtos com maior ticket médio dos últimos 30 dias"
-"ROI por canal de marketing"
-```
+- ✅ **Histórico completo** com filtros avançados
+- ✅ **Comissões detalhadas** (produtor/afiliado)  
+- ✅ **Sumário com KPIs** automáticos
+- ✅ **Detalhamento de preços** e taxas
+- ✅ **Participantes de cada venda**
+- ✅ **Processamento de reembolsos**
 
 </details>
 
 <details>
-<summary><b>📋 Gestão de Assinaturas</b></summary>
+<summary><b>📋 Gestão de Assinaturas (10 operações)</b></summary>
 
-```
-"Assinaturas em risco de churn"
-"Taxa de renovação do trimestre"
-"Clientes que cancelaram esta semana e motivos"
-"Previsão de MRR para próximos 3 meses"
-```
+- ✅ **Listagem com filtros** inteligentes
+- ✅ **Cancelamento individual** ou em lote
+- ✅ **Reativação** com cobrança automática
+- ✅ **Alteração de data** de cobrança
+- ✅ **Transações detalhadas**
+- ✅ **Análise de churn** completa
 
 </details>
 
 <details>
-<summary><b>📊 Análises Estratégicas</b></summary>
+<summary><b>📊 Outros Recursos</b></summary>
 
-```
-"Dashboard executivo com KPIs principais"
-"Oportunidades de upsell identificadas"
-"Análise de sazonalidade de vendas"
-"Segmentação automática de clientes por LTV"
-```
+- ✅ **Produtos**: Catálogo completo
+- ✅ **Cupons**: Criar, validar, excluir
+- ✅ **Área de Membros**: Alunos, módulos, progresso  
+- ✅ **Eventos**: Ingressos e participantes
+- ✅ **Negociação**: Parcelamentos personalizados
 
 </details>
 
@@ -251,30 +250,24 @@ graph TD
 
 </details>
 
-## 🏆 Casos de Sucesso
+## 🏆 Funcionalidades Testadas
 
 <table>
 <tr>
 <td align="center">
-<img src="https://via.placeholder.com/100" width="100" alt="Case 1">
+<b>📊 Vendas</b>
 <br>
-<b>EdTech Startup</b>
-<br>
-<i>"Automatizamos 100% do onboarding e reduzimos churn em 40%"</i>
+<i>6 operações completas<br>Histórico, comissões, relatórios</i>
 </td>
 <td align="center">
-<img src="https://via.placeholder.com/100" width="100" alt="Case 2">
+<b>📋 Assinaturas</b>
 <br>
-<b>Infoprodutor Top</b>
-<br>
-<i>"ROI de 600% com automações de upsell inteligente"</i>
+<i>10 operações avançadas<br>Gestão completa de recorrência</i>
 </td>
 <td align="center">
-<img src="https://via.placeholder.com/100" width="100" alt="Case 3">
+<b>📡 Webhooks</b>
 <br>
-<b>Agência Digital</b>
-<br>
-<i>"Gerenciamos 50+ clientes com workflows automatizados"</i>
+<i>18 tipos de eventos<br>Smart routing automático</i>
 </td>
 </tr>
 </table>
@@ -348,9 +341,9 @@ pnpm build
 
 <div align="center">
 
-[![Discord](https://img.shields.io/badge/Discord-Comunidade-7289DA?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/hotmart-n8n)
 [![GitHub Issues](https://img.shields.io/badge/GitHub-Issues-181717?style=for-the-badge&logo=github)](https://github.com/thaleslaray/n8n-nodes-hotmart/issues)
-[![Email](https://img.shields.io/badge/Email-Suporte-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:suporte@n8n-hotmart.com)
+[![Discussions](https://img.shields.io/badge/GitHub-Discussions-181717?style=for-the-badge&logo=github)](https://github.com/thaleslaray/n8n-nodes-hotmart/discussions)
+[![Documentation](https://img.shields.io/badge/Docs-Completa-blue?style=for-the-badge)](docs/README.md)
 
 </div>
 
