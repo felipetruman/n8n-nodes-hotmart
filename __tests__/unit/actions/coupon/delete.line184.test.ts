@@ -1,7 +1,7 @@
 import { IExecuteFunctions } from 'n8n-workflow';
-import { execute } from '../../../../nodes/Hotmart/v1/actions/coupon/delete.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/delete.operation';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 describe('Coupon Delete - Line 184 Coverage', () => {
   let mockThis: IExecuteFunctions;

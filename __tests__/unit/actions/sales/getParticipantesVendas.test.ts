@@ -1,9 +1,9 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/sales/getParticipantesVendas.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getParticipantesVendas.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/request';
+import * as request from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 import { IExecuteFunctions } from 'n8n-workflow';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 describe('Sales - getParticipantesVendas', () => {
   let mockThis: IExecuteFunctions;
@@ -336,7 +336,7 @@ describe('Sales - getParticipantesVendas', () => {
       startDate: new Date('2024-01-25'),
       endDate: new Date('2024-01-31')
     });
-    jest.spyOn(require('../../../../nodes/Hotmart/v1/helpers/dateUtils'), 'calculatePeriodDates').mockImplementation(mockCalculatePeriodDates);
+    jest.spyOn(require('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils'), 'calculatePeriodDates').mockImplementation(mockCalculatePeriodDates);
 
     mockHotmartApiRequest.mockResolvedValue({ items: [] });
 

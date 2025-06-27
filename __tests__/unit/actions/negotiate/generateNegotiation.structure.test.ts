@@ -1,4 +1,4 @@
-import { description } from '../../../../nodes/Hotmart/v1/actions/negotiate/generateNegotiation.operation';
+import { description } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/negotiate/generateNegotiation.operation';
 
 describe('negotiate/generateNegotiation Structure Tests', () => {
   describe('Field Structure Validation', () => {

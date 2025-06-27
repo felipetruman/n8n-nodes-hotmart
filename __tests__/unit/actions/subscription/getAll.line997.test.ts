@@ -1,8 +1,8 @@
 import { IExecuteFunctions } from 'n8n-workflow';
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
-import { hotmartApiRequestTyped } from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getAll.operation';
+import { hotmartApiRequestTyped } from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
 const mockHotmartApiRequestTyped = hotmartApiRequestTyped as jest.MockedFunction<typeof hotmartApiRequestTyped>;
 

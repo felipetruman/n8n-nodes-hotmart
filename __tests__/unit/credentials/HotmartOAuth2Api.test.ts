@@ -1,4 +1,4 @@
-import { HotmartOAuth2Api } from '../../../credentials/HotmartOAuth2Api.credentials';
+import { HotmartOAuth2Api } from '../../../n8n-hotmart/credentials/HotmartOAuth2Api.credentials';
 
 describe('HotmartOAuth2Api Credentials', () => {
   let credentials: HotmartOAuth2Api;

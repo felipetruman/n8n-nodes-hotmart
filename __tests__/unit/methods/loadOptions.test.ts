@@ -1,4 +1,4 @@
-import { getProducts, getEventProducts, getCouponsByProduct, getSubscriptionProducts } from '../../../nodes/Hotmart/v1/methods/loadOptions';
+import { getProducts, getEventProducts, getCouponsByProduct, getSubscriptionProducts } from '../../../n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions';
 import { ILoadOptionsFunctions } from 'n8n-workflow';
 
 describe('LoadOptions Methods', () => {

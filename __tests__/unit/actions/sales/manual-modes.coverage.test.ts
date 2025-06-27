@@ -1,12 +1,12 @@
-import { execute as executeHistorico } from '../../../../nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation';
-import { execute as executeResumo } from '../../../../nodes/Hotmart/v1/actions/sales/getResumoVendas.operation';
-import { execute as executeComissoes } from '../../../../nodes/Hotmart/v1/actions/sales/getComissoesVendas.operation';
+import { execute as executeHistorico } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation';
+import { execute as executeResumo } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getResumoVendas.operation';
+import { execute as executeComissoes } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getComissoesVendas.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as requestTyped from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 import { IExecuteFunctions } from 'n8n-workflow';
 
 // Mock dos módulos
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
 describe('Sales Operations - Manual Modes Coverage', () => {
   let mockThis: IExecuteFunctions;

@@ -1,7 +1,7 @@
 import { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 import { createMockExecuteFunctions } from '../../helpers/mocks';
-import { execute as productGetAll } from '../../../nodes/Hotmart/v1/actions/product/getAll.operation';
-import { execute as salesGetDetalhamentoPrecos } from '../../../nodes/Hotmart/v1/actions/sales/getDetalhamentoPrecos.operation';
+import { execute as productGetAll } from '../../../n8n-hotmart/nodes/Hotmart/v1/actions/product/getAll.operation';
+import { execute as salesGetDetalhamentoPrecos } from '../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getDetalhamentoPrecos.operation';
 
 describe('100% Branch Coverage Tests', () => {
   let mockExecuteFunctions: IExecuteFunctions;

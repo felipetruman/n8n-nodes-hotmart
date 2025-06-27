@@ -1,8 +1,8 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/negotiate/generateNegotiation.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/negotiate/generateNegotiation.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/request';
+import * as request from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 describe('negotiate/generateNegotiation API Contract Tests', () => {
   let mockThis: any;

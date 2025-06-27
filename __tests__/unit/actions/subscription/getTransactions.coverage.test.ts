@@ -1,12 +1,12 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
-import * as paginationHandler from '../../../../nodes/Hotmart/v1/helpers/paginationHandler';
+import * as requestTyped from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
+import * as paginationHandler from '../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/paginationHandler';
 import { IExecuteFunctions } from 'n8n-workflow';
 
 // Mock dos módulos
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
-jest.mock('../../../../nodes/Hotmart/v1/helpers/paginationHandler');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/paginationHandler');
 
 describe('Subscription getTransactions - Coverage Tests', () => {
   let mockThis: IExecuteFunctions;

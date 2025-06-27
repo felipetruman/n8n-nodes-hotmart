@@ -1,5 +1,5 @@
-import { Hotmart } from '../../../nodes/Hotmart/Hotmart.node';
-import { HotmartV1 } from '../../../nodes/Hotmart/v1/HotmartV1.node';
+import { Hotmart } from '../../../n8n-hotmart/nodes/Hotmart/Hotmart.node';
+import { HotmartV1 } from '../../../n8n-hotmart/nodes/Hotmart/v1/HotmartV1.node';
 
 describe('Hotmart Node', () => {
   let hotmart: Hotmart;

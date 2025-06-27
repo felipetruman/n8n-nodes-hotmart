@@ -6,8 +6,8 @@
  * no campo "Status da Assinatura" da operação "Obter Assinatura"
  */
 
-import { getSubscriptionStatuses } from '../../nodes/Hotmart/v1/methods/loadOptionsEnhanced';
-import { LoadOptionsCache } from '../../nodes/Hotmart/v1/helpers/loadOptionsCache';
+import { getSubscriptionStatuses } from '../../n8n-hotmart/nodes/Hotmart/v1/methods/loadOptionsEnhanced';
+import { LoadOptionsCache } from '../../n8n-hotmart/nodes/Hotmart/v1/helpers/loadOptionsCache';
 import type { INodePropertyOptions } from 'n8n-workflow';
 
 // Mock para ILoadOptionsFunctions

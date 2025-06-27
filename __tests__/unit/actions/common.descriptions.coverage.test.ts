@@ -1,4 +1,4 @@
-import { createQuickPeriodOption } from '../../../nodes/Hotmart/v1/actions/common.descriptions';
+import { createQuickPeriodOption } from '../../../n8n-hotmart/nodes/Hotmart/v1/actions/common.descriptions';
 
 describe('Common Descriptions - Line Coverage', () => {
   describe('createQuickPeriodOption', () => {

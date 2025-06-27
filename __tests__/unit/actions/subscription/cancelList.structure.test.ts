@@ -1,4 +1,4 @@
-import { description } from '../../../../nodes/Hotmart/v1/actions/subscription/cancelList.operation';
+import { description } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/cancelList.operation';
 
 describe('subscription/cancelList Structure Tests', () => {
   describe('Field Structure Validation', () => {

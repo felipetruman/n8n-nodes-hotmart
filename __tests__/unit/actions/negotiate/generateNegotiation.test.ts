@@ -1,12 +1,12 @@
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
 import type { INodeExecutionData } from 'n8n-workflow';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request', () => ({
   hotmartApiRequest: jest.fn(),
 }));
 
-import { execute } from '../../../../nodes/Hotmart/v1/actions/negotiate/generateNegotiation.operation';
-import { hotmartApiRequest } from '../../../../nodes/Hotmart/v1/transport/request';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/negotiate/generateNegotiation.operation';
+import { hotmartApiRequest } from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 
 const mockHotmartApiRequest = hotmartApiRequest as jest.MockedFunction<typeof hotmartApiRequest>;
 

@@ -1,4 +1,4 @@
-import { formatOutput } from '../../../nodes/Hotmart/v1/helpers/outputFormatter';
+import { formatOutput } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/outputFormatter';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 import { IExecuteFunctions } from 'n8n-workflow';
 

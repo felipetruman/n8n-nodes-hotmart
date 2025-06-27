@@ -1,4 +1,4 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
 import type { IExecuteFunctions } from 'n8n-workflow';
 
 describe('getTransactions - Optional Filters Coverage', () => {

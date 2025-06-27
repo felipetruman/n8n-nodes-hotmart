@@ -1,10 +1,10 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/club/getAll.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/club/getAll.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
-import * as queryBuilder from '../../../../nodes/Hotmart/v1/helpers/queryBuilder';
+import * as request from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
+import * as queryBuilder from '../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/queryBuilder';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
-jest.mock('../../../../nodes/Hotmart/v1/helpers/queryBuilder');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/queryBuilder');
 
 describe('club/getAll API Contract Tests', () => {
   let mockThis: any;

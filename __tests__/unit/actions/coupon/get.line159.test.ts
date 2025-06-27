@@ -1,7 +1,7 @@
 import { IExecuteFunctions } from 'n8n-workflow';
-import { execute } from '../../../../nodes/Hotmart/v1/actions/coupon/get.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/get.operation';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 describe('Coupon Get - Line 159 Coverage', () => {
   let mockThis: IExecuteFunctions;
@@ -37,7 +37,7 @@ describe('Coupon Get - Line 159 Coverage', () => {
     });
 
     // Mock de uma resposta válida
-    jest.doMock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+    jest.doMock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request', () => ({
       hotmartApiRequest: jest.fn().mockResolvedValue([])
     }));
 

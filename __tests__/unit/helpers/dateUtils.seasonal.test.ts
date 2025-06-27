@@ -1,4 +1,4 @@
-import { calculatePeriodDates } from '../../../nodes/Hotmart/v1/helpers/dateUtils';
+import { calculatePeriodDates } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils';
 
 describe('calculatePeriodDates - Datas Sazonais', () => {
   // Mock da data atual para testes consistentes

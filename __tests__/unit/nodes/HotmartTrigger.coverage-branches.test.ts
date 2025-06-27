@@ -1,5 +1,5 @@
 import { IWebhookFunctions } from 'n8n-workflow';
-import { HotmartTrigger } from '../../../nodes/Hotmart/HotmartTrigger.node';
+import { HotmartTrigger } from '../../../n8n-hotmart/nodes/Hotmart/HotmartTrigger.node';
 
 describe('HotmartTrigger - Branch Coverage Tests', () => {
   let mockWebhookFunctions: IWebhookFunctions;

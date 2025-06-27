@@ -1,9 +1,9 @@
-import { router } from '../../../nodes/Hotmart/v1/actions/router';
+import { router } from '../../../n8n-hotmart/nodes/Hotmart/v1/actions/router';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 import { IExecuteFunctions } from 'n8n-workflow';
 
 // Mock dos recursos - estrutura correta que espelha a exportação real
-jest.mock('../../../nodes/Hotmart/v1/actions/subscription/Subscription.resource', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/Subscription.resource', () => ({
   operations: {
     getAll: {
       description: [],
@@ -44,7 +44,7 @@ jest.mock('../../../nodes/Hotmart/v1/actions/subscription/Subscription.resource'
   }
 }));
 
-jest.mock('../../../nodes/Hotmart/v1/actions/sales/Sales.resource', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/Sales.resource', () => ({
   operations: {
     getHistoricoVendas: {
       description: [],
@@ -73,7 +73,7 @@ jest.mock('../../../nodes/Hotmart/v1/actions/sales/Sales.resource', () => ({
   }
 }));
 
-jest.mock('../../../nodes/Hotmart/v1/actions/product/Product.resource', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/product/Product.resource', () => ({
   operations: {
     getAll: {
       description: [],
@@ -82,7 +82,7 @@ jest.mock('../../../nodes/Hotmart/v1/actions/product/Product.resource', () => ({
   }
 }));
 
-jest.mock('../../../nodes/Hotmart/v1/actions/coupon/Coupon.resource', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/Coupon.resource', () => ({
   operations: {
     get: {
       description: [],
@@ -99,7 +99,7 @@ jest.mock('../../../nodes/Hotmart/v1/actions/coupon/Coupon.resource', () => ({
   }
 }));
 
-jest.mock('../../../nodes/Hotmart/v1/actions/club/Club.resource', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/club/Club.resource', () => ({
   operations: {
     getAll: {
       description: [],
@@ -120,7 +120,7 @@ jest.mock('../../../nodes/Hotmart/v1/actions/club/Club.resource', () => ({
   }
 }));
 
-jest.mock('../../../nodes/Hotmart/v1/actions/tickets/Tickets.resource', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/tickets/Tickets.resource', () => ({
   operations: {
     getAll: {
       description: [],
@@ -133,7 +133,7 @@ jest.mock('../../../nodes/Hotmart/v1/actions/tickets/Tickets.resource', () => ({
   }
 }));
 
-jest.mock('../../../nodes/Hotmart/v1/actions/negotiate/Negotiate.resource', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/negotiate/Negotiate.resource', () => ({
   operations: {
     generateNegotiation: {
       description: [],
@@ -165,7 +165,7 @@ describe('Router', () => {
   describe('router', () => {
     it('should route to subscription operations', async () => {
       // Setup mock
-      const subscriptionResource = require('../../../nodes/Hotmart/v1/actions/subscription/Subscription.resource');
+      const subscriptionResource = require('../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/Subscription.resource');
       subscriptionResource.operations.getAll.execute.mockResolvedValue([[{ json: { subscription: 'test' } }]]);
 
       mockThis.getNodeParameter = jest.fn()
@@ -181,7 +181,7 @@ describe('Router', () => {
 
     it('should route to sales operations', async () => {
       // Setup mock
-      const salesResource = require('../../../nodes/Hotmart/v1/actions/sales/Sales.resource');
+      const salesResource = require('../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/Sales.resource');
       salesResource.operations.getHistoricoVendas.execute.mockResolvedValue([[{ json: { sale: 'test' } }]]);
 
       mockThis.getNodeParameter = jest.fn()
@@ -197,7 +197,7 @@ describe('Router', () => {
 
     it('should route to product operations', async () => {
       // Setup mock
-      const productResource = require('../../../nodes/Hotmart/v1/actions/product/Product.resource');
+      const productResource = require('../../../n8n-hotmart/nodes/Hotmart/v1/actions/product/Product.resource');
       productResource.operations.getAll.execute.mockResolvedValue([[{ json: { product: 'test' } }]]);
 
       mockThis.getNodeParameter = jest.fn()
@@ -217,7 +217,7 @@ describe('Router', () => {
         .mockReturnValueOnce('get'); // operation
 
       // Add mock return value for coupon get operation
-      const couponResource = require('../../../nodes/Hotmart/v1/actions/coupon/Coupon.resource');
+      const couponResource = require('../../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/Coupon.resource');
       couponResource.operations.get.execute.mockResolvedValue([[{ json: { coupon: 'test' } }]]);
 
       const result = await router.call(mockThis);

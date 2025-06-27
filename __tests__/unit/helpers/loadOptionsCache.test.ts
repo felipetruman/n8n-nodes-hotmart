@@ -4,7 +4,7 @@
  * OBJETIVO: Validar sistema de cache com performance <500ms e redução >80% latência
  */
 
-import { LoadOptionsCache } from '../../../nodes/Hotmart/v1/helpers/loadOptionsCache';
+import { LoadOptionsCache } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/loadOptionsCache';
 
 describe('LoadOptionsCache System', () => {
   

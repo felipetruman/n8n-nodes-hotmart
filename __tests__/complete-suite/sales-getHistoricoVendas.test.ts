@@ -1,9 +1,9 @@
 import { IExecuteFunctions } from 'n8n-workflow';
-import { hotmartApiRequestTyped } from '../../nodes/Hotmart/v1/transport/requestTyped';
+import { hotmartApiRequestTyped } from '../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 import { createCompleteExecuteFunctions } from '../helpers/completeMocks';
 
 // Mock do módulo antes de importar
-jest.mock('../../nodes/Hotmart/v1/transport/requestTyped', () => ({
+jest.mock('../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped', () => ({
   hotmartApiRequestTyped: jest.fn()
 }));
 
@@ -20,7 +20,7 @@ describe('sales-getHistoricoVendas - Complete Test Suite', () => {
     
     // Importar a função execute dinamicamente
     try {
-      const module = require('../../nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation');
+      const module = require('../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation');
       execute = module.execute || module.default;
     } catch (error) {
       // Se o módulo não existir, criar mock

@@ -1,4 +1,4 @@
-import { description } from '../../../../nodes/Hotmart/v1/actions/coupon/delete.operation';
+import { description } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/delete.operation';
 
 describe('coupon/delete Structure Tests', () => {
   describe('Field Structure Validation', () => {

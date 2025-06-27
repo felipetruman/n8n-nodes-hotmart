@@ -1,14 +1,14 @@
 import { IExecuteFunctions } from 'n8n-workflow';
-import { execute } from '../../../../nodes/Hotmart/v1/actions/sales/getDetalhamentoPrecos.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getDetalhamentoPrecos.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
 
 // Mock do módulo request
-jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request', () => ({
   hotmartApiRequest: jest.fn()
 }));
 
 // Mock do módulo getAllItems
-jest.mock('../../../../nodes/Hotmart/v1/helpers/pagination', () => ({
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/pagination', () => ({
   getAllItems: jest.fn()
 }));
 
@@ -33,7 +33,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });
@@ -61,7 +61,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });
@@ -88,7 +88,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });
@@ -114,7 +114,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       
       // Simula primeira página
       hotmartApiRequest.mockResolvedValueOnce({
@@ -160,7 +160,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         }
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });
@@ -187,7 +187,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         }
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });
@@ -214,7 +214,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });
@@ -256,7 +256,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });
@@ -295,7 +295,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockRejectedValue(new Error('API Error'));
 
       mockContext.getNodeParameter = jest.fn().mockImplementation((param: string) => {
@@ -327,7 +327,7 @@ describe('getDetalhamentoPrecos - Validação de Parâmetros', () => {
         filters: {}
       };
 
-      const { hotmartApiRequest } = require('../../../../nodes/Hotmart/v1/transport/request');
+      const { hotmartApiRequest } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
       hotmartApiRequest.mockResolvedValue({
         items: [{ id: 1, price: 100.50 }]
       });

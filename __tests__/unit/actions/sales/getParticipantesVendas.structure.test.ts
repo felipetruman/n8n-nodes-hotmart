@@ -1,4 +1,4 @@
-import { description } from '../../../../nodes/Hotmart/v1/actions/sales/getParticipantesVendas.operation';
+import { description } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getParticipantesVendas.operation';
 
 describe('sales/getParticipantesVendas Structure Tests', () => {
   describe('Field Structure Validation', () => {

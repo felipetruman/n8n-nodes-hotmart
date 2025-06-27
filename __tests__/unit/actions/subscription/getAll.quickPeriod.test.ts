@@ -1,10 +1,10 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getAll.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 import { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 
 // Mock dos módulos
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
 describe('Subscription - GetAll - Quick Period Selector', () => {
   let mockThis: IExecuteFunctions;

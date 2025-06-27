@@ -1,4 +1,4 @@
-import { hotmartApiRequest } from '../../../nodes/Hotmart/v1/transport/request';
+import { hotmartApiRequest } from '../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 import { IExecuteFunctions } from 'n8n-workflow';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 

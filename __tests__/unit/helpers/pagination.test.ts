@@ -1,10 +1,10 @@
-import { getAllItems } from '../../../nodes/Hotmart/v1/helpers/pagination';
+import { getAllItems } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/pagination';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 import { IExecuteFunctions } from 'n8n-workflow';
-import * as request from '../../../nodes/Hotmart/v1/transport/request';
+import * as request from '../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 
 // Mock do módulo de request
-jest.mock('../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 describe('Pagination Helper', () => {
   let mockThis: IExecuteFunctions;

@@ -1,9 +1,9 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as requestTyped from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 import { IExecuteFunctions } from 'n8n-workflow';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
 describe('Sales getHistoricoVendas - Branch Coverage', () => {
   let mockThis: IExecuteFunctions;
@@ -356,12 +356,12 @@ describe('Sales getHistoricoVendas - Branch Coverage', () => {
   describe('Date handling edge cases', () => {
     it('should handle quickPeriod with invalid date range', async () => {
       // Mock calculatePeriodDates para retornar undefined
-      jest.doMock('../../../../nodes/Hotmart/v1/helpers/dateUtils', () => ({
+      jest.doMock('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils', () => ({
         calculatePeriodDates: jest.fn().mockReturnValue(undefined),
         convertToTimestamp: jest.fn().mockImplementation((date) => new Date(date).getTime())
       }));
 
-      const { execute: executeWithMock } = await import('../../../../nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation');
+      const { execute: executeWithMock } = await import('../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation');
 
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string) => {
@@ -401,7 +401,7 @@ describe('Sales getHistoricoVendas - Branch Coverage', () => {
       );
 
       // Limpar o mock
-      jest.dontMock('../../../../nodes/Hotmart/v1/helpers/dateUtils');
+      jest.dontMock('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils');
     });
   });
 

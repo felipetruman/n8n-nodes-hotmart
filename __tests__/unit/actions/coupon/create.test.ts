@@ -1,10 +1,10 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/coupon/create.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/create.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/request';
+import * as request from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 import { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 
 // Mock dos módulos
-jest.mock('../../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 // Mock do console.log
 global.console.log = jest.fn();

@@ -1,4 +1,4 @@
-import { buildQueryParams, COMMON_FIELD_MAPPING, addCustomResponseToQuery } from '../../../nodes/Hotmart/v1/helpers/queryBuilder';
+import { buildQueryParams, COMMON_FIELD_MAPPING, addCustomResponseToQuery } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/queryBuilder';
 import type { IDataObject, Logger } from 'n8n-workflow';
 
 describe('queryBuilder', () => {

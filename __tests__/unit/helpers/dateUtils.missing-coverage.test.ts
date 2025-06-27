@@ -1,4 +1,4 @@
-import { calculatePeriodDates, convertToTimestamp } from '../../../nodes/Hotmart/v1/helpers/dateUtils';
+import { calculatePeriodDates, convertToTimestamp } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils';
 
 describe('DateUtils - Missing Coverage Tests', () => {
   describe('calculatePeriodDates - Missing Periods', () => {

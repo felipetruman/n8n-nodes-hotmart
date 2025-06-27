@@ -1,6 +1,6 @@
 // Teste específico para cobrir linhas 119-120 do loadOptionsCache.ts
 
-import { LoadOptionsCache } from '../../../nodes/Hotmart/v1/helpers/loadOptionsCache';
+import { LoadOptionsCache } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/loadOptionsCache';
 
 describe('LoadOptionsCache - Linhas 119-120', () => {
   beforeEach(() => {

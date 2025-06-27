@@ -1,11 +1,11 @@
 import { createMockExecuteFunction } from '../../../helpers/mocks';
 import type { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
-import { execute as getAllExecute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
-import { execute as getSummaryExecute } from '../../../../nodes/Hotmart/v1/actions/subscription/getSummary.operation';
-import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import { execute as getAllExecute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getAll.operation';
+import { execute as getSummaryExecute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getSummary.operation';
+import * as requestTyped from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 
 // Mock do módulo requestTyped
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
 describe('Custom Response Feature', () => {
   let mockThis: IExecuteFunctions;

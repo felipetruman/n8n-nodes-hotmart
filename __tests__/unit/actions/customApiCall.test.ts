@@ -1,4 +1,4 @@
-import { execute, description } from '../../../nodes/Hotmart/v1/actions/customApiCall.operation';
+import { execute, description } from '../../../n8n-hotmart/nodes/Hotmart/v1/actions/customApiCall.operation';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 import { IExecuteFunctions, INodeExecutionData } from 'n8n-workflow';
 

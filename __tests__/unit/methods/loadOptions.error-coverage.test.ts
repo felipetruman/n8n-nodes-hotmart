@@ -1,4 +1,4 @@
-import { getProducts, getSubscriptionProducts, getEventProducts, getCouponsByProduct } from '../../../nodes/Hotmart/v1/methods/loadOptions';
+import { getProducts, getSubscriptionProducts, getEventProducts, getCouponsByProduct } from '../../../n8n-hotmart/nodes/Hotmart/v1/methods/loadOptions';
 
 describe('loadOptions Error Coverage', () => {
   describe('getProducts - error handling', () => {

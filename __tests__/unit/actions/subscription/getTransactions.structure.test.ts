@@ -1,4 +1,4 @@
-import { description } from '../../../../nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
+import { description } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
 import type { INodeProperties } from 'n8n-workflow';
 
 describe('getTransactions Structure Tests', () => {

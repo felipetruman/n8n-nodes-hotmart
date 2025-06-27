@@ -1,9 +1,9 @@
-import { hotmartApiRequestTyped } from '../../../nodes/Hotmart/v1/transport/requestTyped';
-import * as request from '../../../nodes/Hotmart/v1/transport/request';
+import { hotmartApiRequestTyped } from '../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 import { IExecuteFunctions } from 'n8n-workflow';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 
-jest.mock('../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 describe('hotmartApiRequestTyped', () => {
   let mockThis: IExecuteFunctions;

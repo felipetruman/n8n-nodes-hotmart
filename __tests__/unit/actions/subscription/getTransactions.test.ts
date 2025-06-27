@@ -1,9 +1,9 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as request from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 import { IExecuteFunctions } from 'n8n-workflow';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
 describe('Subscription - getTransactions', () => {
 	let mockThis: IExecuteFunctions;

@@ -1,4 +1,4 @@
-import { configureOutputNames } from '../../../nodes/Hotmart/HotmartTrigger.node';
+import { configureOutputNames } from '../../../n8n-hotmart/nodes/Hotmart/HotmartTrigger.node';
 import { INodeParameters } from 'n8n-workflow';
 
 describe('configureOutputNames function', () => {

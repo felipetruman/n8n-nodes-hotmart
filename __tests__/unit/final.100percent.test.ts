@@ -2,12 +2,12 @@
 // Este arquivo contém testes específicos para cada linha não coberta
 
 import { IExecuteFunctions } from 'n8n-workflow';
-import { execute as getComissoesVendasExecute } from '../../nodes/Hotmart/v1/actions/sales/getComissoesVendas.operation';
-import { execute as getParticipantesVendasExecute } from '../../nodes/Hotmart/v1/actions/sales/getParticipantesVendas.operation';
-import { execute as getResumoVendasExecute } from '../../nodes/Hotmart/v1/actions/sales/getResumoVendas.operation';
-import { hotmartApiRequestTyped } from '../../nodes/Hotmart/v1/transport/requestTyped';
+import { execute as getComissoesVendasExecute } from '../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getComissoesVendas.operation';
+import { execute as getParticipantesVendasExecute } from '../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getParticipantesVendas.operation';
+import { execute as getResumoVendasExecute } from '../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getResumoVendas.operation';
+import { hotmartApiRequestTyped } from '../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 
-jest.mock('../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 const mockHotmartApiRequestTyped = hotmartApiRequestTyped as jest.MockedFunction<typeof hotmartApiRequestTyped>;
 
 describe('Final 100% Coverage Tests', () => {

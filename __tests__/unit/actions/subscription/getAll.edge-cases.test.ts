@@ -1,9 +1,9 @@
 import { IExecuteFunctions } from 'n8n-workflow';
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getAll.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
 
 // Mock do módulo request
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped', () => ({
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped', () => ({
   hotmartApiRequestTyped: jest.fn()
 }));
 
@@ -26,7 +26,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'ACTIVE' }],
         page_info: { total_results: 1 }
@@ -59,7 +59,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'DELAYED' }],
         page_info: { total_results: 1 }
@@ -90,7 +90,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'ACTIVE' }],
         page_info: { total_results: 1 }
@@ -121,7 +121,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'ACTIVE' }],
         page_info: { total_results: 1 }
@@ -152,7 +152,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'ACTIVE' }],
         page_info: { total_results: 1 }
@@ -183,7 +183,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'CANCELLED' }],
         page_info: { total_results: 1 }
@@ -215,7 +215,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, product_id: '1234567' }],
         page_info: { total_results: 1 }
@@ -255,7 +255,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, product_id: '1234567' }],
         page_info: { total_results: 1 }
@@ -295,7 +295,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'ACTIVE' }],
         page_info: { total_results: 1 }
@@ -327,7 +327,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'ACTIVE' }],
         page_info: { total_results: 1 }
@@ -359,7 +359,7 @@ describe('subscription getAll - Edge Cases Coverage', () => {
         filters: {}
       };
 
-      const { hotmartApiRequestTyped } = require('../../../../nodes/Hotmart/v1/transport/requestTyped');
+      const { hotmartApiRequestTyped } = require('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
       hotmartApiRequestTyped.mockResolvedValue({
         items: [{ id: 1, status: 'ACTIVE' }],
         page_info: { total_results: 1 }

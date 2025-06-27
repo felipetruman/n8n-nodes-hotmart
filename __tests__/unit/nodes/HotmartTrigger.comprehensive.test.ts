@@ -1,4 +1,4 @@
-import { HotmartTrigger } from '../../../nodes/Hotmart/HotmartTrigger.node';
+import { HotmartTrigger } from '../../../n8n-hotmart/nodes/Hotmart/HotmartTrigger.node';
 import { IWebhookFunctions, IHookFunctions } from 'n8n-workflow';
 
 describe('HotmartTrigger Node - Comprehensive Coverage', () => {

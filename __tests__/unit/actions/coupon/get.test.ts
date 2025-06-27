@@ -1,11 +1,11 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/coupon/get.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/get.operation';
 import { createMockExecuteFunction } from '../../../helpers/mocks';
 import type { IExecuteFunctions } from 'n8n-workflow';
 
 // Mock the request module
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
-import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as requestTyped from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 
 describe('Coupon get operation', () => {
   let mockThis: IExecuteFunctions;

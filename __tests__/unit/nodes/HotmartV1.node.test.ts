@@ -1,9 +1,9 @@
-import { HotmartV1 } from '../../../nodes/Hotmart/v1/HotmartV1.node';
+import { HotmartV1 } from '../../../n8n-hotmart/nodes/Hotmart/v1/HotmartV1.node';
 import { INodeTypeBaseDescription, IExecuteFunctions } from 'n8n-workflow';
-import { router } from '../../../nodes/Hotmart/v1/actions/router';
+import { router } from '../../../n8n-hotmart/nodes/Hotmart/v1/actions/router';
 
 // Mock do router
-jest.mock('../../../nodes/Hotmart/v1/actions/router', () => ({
+jest.mock('../../../n8n-hotmart/nodes/Hotmart/v1/actions/router', () => ({
   router: jest.fn().mockResolvedValue([[{ json: { test: 'data' } }]])
 }));
 

@@ -1,6 +1,6 @@
 import { PaginationTestBuilder } from '../../builders/PaginationTestBuilder';
 import { MetadataAssertionBuilder } from '../../builders/MetadataAssertionBuilder';
-import { processPaginatedResults } from '../../../nodes/Hotmart/v1/helpers/paginationMetadata';
+import { processPaginatedResults } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/paginationMetadata';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 import { IExecuteFunctions } from 'n8n-workflow';
 

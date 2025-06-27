@@ -1,4 +1,4 @@
-import { hotmartApiRequest } from '../../../nodes/Hotmart/v1/transport/request';
+import { hotmartApiRequest } from '../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 import { IExecuteFunctions, ILoadOptionsFunctions, IHttpRequestMethods } from 'n8n-workflow';
 
 describe('transport/request - Coverage Tests', () => {

@@ -1,4 +1,4 @@
-import { description } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
+import { description } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getAll.operation';
 
 describe('subscription/getAll Structure Tests', () => {
   describe('Field Structure Validation', () => {

@@ -11,7 +11,7 @@ import {
   getRecurrencyStatuses,
   getPurchaseStatuses,
   getPaymentTypes
-} from '../../../nodes/Hotmart/v1/methods/loadOptionsEnhanced';
+} from '../../../n8n-hotmart/nodes/Hotmart/v1/methods/loadOptionsEnhanced';
 import { ILoadOptionsFunctions } from 'n8n-workflow';
 
 describe('loadOptionsEnhanced', () => {

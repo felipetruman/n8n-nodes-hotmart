@@ -1,9 +1,9 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getTransactions.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as requestTyped from '../../../../nodes/Hotmart/v1/transport/requestTyped';
+import * as requestTyped from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped';
 import { IExecuteFunctions } from 'n8n-workflow';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/requestTyped');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/requestTyped');
 
 describe('Subscription getTransactions - Branch Coverage', () => {
   let mockThis: IExecuteFunctions;
@@ -448,11 +448,11 @@ describe('Subscription getTransactions - Branch Coverage', () => {
   describe('Date handling without dateRange', () => {
     it('should handle quickPeriod with invalid date range', async () => {
       // Mock calculatePeriodDates para retornar undefined
-      jest.doMock('../../../../nodes/Hotmart/v1/helpers/dateUtils', () => ({
+      jest.doMock('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils', () => ({
         calculatePeriodDates: jest.fn().mockReturnValue(undefined)
       }));
 
-      const { execute: executeWithMock } = await import('../../../../nodes/Hotmart/v1/actions/subscription/getTransactions.operation');
+      const { execute: executeWithMock } = await import('../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getTransactions.operation');
 
       mockThis.getNodeParameter = jest.fn()
         .mockImplementation((param: string) => {
@@ -494,7 +494,7 @@ describe('Subscription getTransactions - Branch Coverage', () => {
       );
 
       // Limpar o mock
-      jest.dontMock('../../../../nodes/Hotmart/v1/helpers/dateUtils');
+      jest.dontMock('../../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils');
     });
   });
 });

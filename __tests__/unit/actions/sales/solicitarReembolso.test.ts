@@ -1,10 +1,10 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/sales/solicitarReembolso.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/solicitarReembolso.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
-import * as request from '../../../../nodes/Hotmart/v1/transport/request';
+import * as request from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 import { IExecuteFunctions } from 'n8n-workflow';
 import * as salesRefund from '../../../fixtures/responses/sales-refund.json';
 
-jest.mock('../../../../nodes/Hotmart/v1/transport/request');
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request');
 
 describe('Sales - solicitarReembolso', () => {
 	let mockThis: IExecuteFunctions;

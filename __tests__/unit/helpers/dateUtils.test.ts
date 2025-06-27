@@ -1,4 +1,4 @@
-import { convertToTimestamp, processDateParameters } from '../../../nodes/Hotmart/v1/helpers/dateUtils';
+import { convertToTimestamp, processDateParameters } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils';
 
 describe('DateUtils', () => {
   describe('convertToTimestamp', () => {

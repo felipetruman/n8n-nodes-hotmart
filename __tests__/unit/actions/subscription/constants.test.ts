@@ -2,7 +2,7 @@ import {
   billingTypeOptions,
   recurrencyStatusOptions,
   paymentTypeOptions
-} from '../../../../nodes/Hotmart/v1/actions/subscription/constants';
+} from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/constants';
 
 describe('Subscription Constants', () => {
   describe('billingTypeOptions', () => {

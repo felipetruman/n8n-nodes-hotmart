@@ -10,7 +10,7 @@ describe('Field Validation Tests', () => {
 
     beforeAll(() => {
       // Encontrar todos os arquivos de operação
-      const pattern = path.join(__dirname, '../../../nodes/Hotmart/v1/actions/**/*.operation.ts');
+      const pattern = path.join(__dirname, '../../../n8n-hotmart/nodes/Hotmart/v1/actions/**/*.operation.ts');
       allOperationFiles = glob.sync(pattern);
 
       // Extrair campos dateTime de cada arquivo

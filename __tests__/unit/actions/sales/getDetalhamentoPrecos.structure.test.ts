@@ -1,4 +1,4 @@
-import { description } from '../../../../nodes/Hotmart/v1/actions/sales/getDetalhamentoPrecos.operation';
+import { description } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getDetalhamentoPrecos.operation';
 
 describe('sales/getDetalhamentoPrecos Structure Tests', () => {
   describe('Field Structure Validation', () => {

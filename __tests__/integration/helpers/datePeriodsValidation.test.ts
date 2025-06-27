@@ -1,4 +1,4 @@
-import { calculatePeriodDates } from '../../../nodes/Hotmart/v1/helpers/dateUtils';
+import { calculatePeriodDates } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/dateUtils';
 
 // Este teste valida todos os períodos de data
 describe('Validação de Períodos de Data', () => {

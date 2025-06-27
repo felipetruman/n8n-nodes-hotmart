@@ -1,4 +1,4 @@
-import { ERROR_MESSAGES, ERROR_HINTS, createErrorMessage, getErrorMessageByStatus } from '../../../nodes/Hotmart/v1/constants/errors';
+import { ERROR_MESSAGES, ERROR_HINTS, createErrorMessage, getErrorMessageByStatus } from '../../../n8n-hotmart/nodes/Hotmart/v1/constants/errors';
 
 describe('errors.ts - 100% Coverage', () => {
   describe('ERROR_MESSAGES constant', () => {

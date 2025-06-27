@@ -1,4 +1,4 @@
-import { processPaginatedResults, extractPaginationInfo, createErrorMetadata } from '../../../nodes/Hotmart/v1/helpers/paginationMetadata';
+import { processPaginatedResults, extractPaginationInfo, createErrorMetadata } from '../../../n8n-hotmart/nodes/Hotmart/v1/helpers/paginationMetadata';
 import { createMockExecuteFunctions } from '../../helpers/testHelpers';
 import { IExecuteFunctions } from 'n8n-workflow';
 import { MetadataJson } from '../../types/test-types';

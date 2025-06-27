@@ -1,14 +1,14 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/subscription/getAll.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/subscription/getAll.operation';
 import { createMockExecuteFunctions } from '../../../helpers/testHelpers';
 import type { IExecuteFunctions } from 'n8n-workflow';
 import subscriptionReal from '../../../fixtures/responses/subscription-real.json';
 
 // Mock do módulo de request
-jest.mock('../../../../nodes/Hotmart/v1/transport/request', () => ({
+jest.mock('../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request', () => ({
   hotmartApiRequest: jest.fn(),
 }));
 
-import { hotmartApiRequest } from '../../../../nodes/Hotmart/v1/transport/request';
+import { hotmartApiRequest } from '../../../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 
 describe('Subscription GetAll - Com Resposta REAL da API', () => {
   let mockThis: IExecuteFunctions;

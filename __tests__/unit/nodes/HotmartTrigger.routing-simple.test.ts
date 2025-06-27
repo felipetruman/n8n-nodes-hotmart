@@ -1,4 +1,4 @@
-import { HotmartTrigger } from '../../../nodes/Hotmart/HotmartTrigger.node';
+import { HotmartTrigger } from '../../../n8n-hotmart/nodes/Hotmart/HotmartTrigger.node';
 import type { IWebhookFunctions } from 'n8n-workflow';
 
 describe('HotmartTrigger - Teste Simples de Roteamento', () => {

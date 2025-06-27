@@ -1,4 +1,4 @@
-import { execute } from '../../../../nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation';
+import { execute } from '../../../../n8n-hotmart/nodes/Hotmart/v1/actions/sales/getHistoricoVendas.operation';
 import type { IExecuteFunctions } from 'n8n-workflow';
 
 describe('getHistoricoVendas - Manual Filters Coverage', () => {

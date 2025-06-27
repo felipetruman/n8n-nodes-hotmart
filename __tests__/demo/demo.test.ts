@@ -1,13 +1,13 @@
-import { execute } from '../../nodes/Hotmart/v1/actions/coupon/get.operation';
+import { execute } from '../../n8n-hotmart/nodes/Hotmart/v1/actions/coupon/get.operation';
 import { createMockExecuteFunction } from '../helpers/mocks';
 import type { IExecuteFunctions } from 'n8n-workflow';
 
 // Mock dos módulos de request
-jest.mock('../../nodes/Hotmart/v1/transport/request', () => ({
+jest.mock('../../n8n-hotmart/nodes/Hotmart/v1/transport/request', () => ({
   hotmartApiRequest: jest.fn(),
 }));
 
-import { hotmartApiRequest } from '../../nodes/Hotmart/v1/transport/request';
+import { hotmartApiRequest } from '../../n8n-hotmart/nodes/Hotmart/v1/transport/request';
 
 describe('DEMONSTRAÇÃO TÉCNICA - Como os testes funcionam', () => {
   let mockThis: IExecuteFunctions;
