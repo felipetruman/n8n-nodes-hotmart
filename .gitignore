@@ -10,6 +10,11 @@ yarn.lock
 # Pacotes
 *.tgz
 
+# Backup files
+backup-*.tar.gz
+*.backup
+*.bak
+
 # Arquivos compilados
 *.js
 *.js.map
