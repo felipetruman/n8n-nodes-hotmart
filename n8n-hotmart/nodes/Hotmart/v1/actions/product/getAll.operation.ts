@@ -1,0 +1,387 @@
+import type { IExecuteFunctions, INodeExecutionData, INodeProperties } from 'n8n-workflow';
+import type { ProductQueryParams, ProductItem } from '../../types';
+import {
+  returnAllOption,
+  limitOption,
+  maxResultsOption,
+  productStatusOptions,
+  productFormatOptions,
+} from '../common.descriptions';
+import { buildQueryParams } from '../../helpers/queryBuilder';
+import { handlePagination } from '../../helpers/paginationHandler';
+
+// Mapeamento de status para português
+const statusMap: Record<string, string> = {
+  ACTIVE: 'Ativo',
+  CHANGES_PENDING_ON_PRODUCT: 'Alterações Pendentes',
+  DELETED: 'Excluído',
+  DRAFT: 'Rascunho',
+  IN_REVIEW: 'Em Análise',
+  NOT_APPROVED: 'Não Aprovado',
+  PAUSED: 'Pausado',
+  PUBLISHED: 'Publicado',
+};
+
+export const description: INodeProperties[] = [
+  {
+    ...returnAllOption,
+    default: true, // MUDANDO PARA TRUE POR PADRÃO
+    description: 'Retorne TODOS os produtos da conta. Desative para limitar resultados.',
+    hint: 'Com esta opção ativada, o sistema buscará TODOS os produtos automaticamente, mesmo que sejam centenas!',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    ...limitOption,
+    default: 50,
+    description: 'Defina quantos produtos retornar por página. Máximo permitido pela API: 500.',
+    hint: 'Use valores menores (50-100) para respostas mais rápidas.',
+    placeholder: '50',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        returnAll: [false],
+      },
+    },
+  },
+  {
+    ...maxResultsOption,
+    default: 100,
+    description:
+      'Configure o número máximo de itens a retornar por página ao paginar. Valor máximo: 500',
+    typeOptions: {
+      minValue: 1,
+      maxValue: 500,
+    },
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        returnAll: [false],
+      },
+    },
+  },
+
+  // === CAMPO COM PADRÃO 3 NÍVEIS (PRIMEIRO NÍVEL) ===
+
+  // PRODUTO - 3 níveis
+  {
+    displayName: 'Filtrar por Produto',
+    name: 'productFilterMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Produtos',
+        value: 'all',
+        description: 'Buscar todos os produtos disponíveis (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um produto específico da lista',
+      },
+      {
+        name: 'Inserir ID do Produto',
+        value: 'manual',
+        description: 'Digitar manualmente o ID do produto',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar os produtos?',
+    hint: 'Busque todos os produtos ou filtre por um específico',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    displayName: 'Produto',
+    name: 'productId',
+    type: 'options',
+    typeOptions: {
+      loadOptionsMethod: 'getProducts',
+    },
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o produto específico',
+    placeholder: 'Escolha um produto...',
+    hint: 'Buscar informações de um produto específico',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        productFilterMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'ID do Produto',
+    name: 'productIdManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: '1234567',
+    description: 'ID completo do produto',
+    hint: 'Use o ID exato como aparece na Hotmart',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        productFilterMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[0-9]+$',
+      validationMessage: 'Formato inválido. Use apenas números (ex: 1234567)',
+    },
+  },
+
+  // STATUS - 3 níveis
+  {
+    displayName: 'Filtrar por Status',
+    name: 'statusMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Status',
+        value: 'all',
+        description: 'Buscar produtos com qualquer status (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um status específico',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o status',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por status?',
+    hint: 'Filtre produtos ativos, inativos, em revisão, etc',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    displayName: 'Status',
+    name: 'status',
+    type: 'options',
+    options: productStatusOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o status do produto',
+    placeholder: 'Escolha um status...',
+    hint: 'Filtre por situação do produto',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        statusMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Status Manual',
+    name: 'statusManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'ACTIVE',
+    description: 'Código do status em maiúsculas',
+    hint: 'Exemplos: DRAFT, ACTIVE, PAUSED, NOT_APPROVED, IN_REVIEW, DELETED',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        statusMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: ACTIVE)',
+    },
+  },
+
+  // FORMATO - 3 níveis
+  {
+    displayName: 'Filtrar por Formato',
+    name: 'formatMode',
+    type: 'options',
+    options: [
+      {
+        name: 'Todos os Formatos',
+        value: 'all',
+        description: 'Buscar produtos de qualquer formato (padrão)',
+      },
+      {
+        name: 'Selecionar da Lista',
+        value: 'list',
+        description: 'Escolher um formato específico',
+      },
+      {
+        name: 'Inserir Manualmente',
+        value: 'manual',
+        description: 'Digitar manualmente o formato',
+      },
+    ],
+    default: 'all',
+    noDataExpression: false,
+    description: 'Como você deseja filtrar por formato?',
+    hint: 'Filtre por tipo de conteúdo digital',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+      },
+    },
+  },
+  {
+    displayName: 'Formato',
+    name: 'format',
+    type: 'options',
+    options: productFormatOptions,
+    default: '',
+    noDataExpression: false,
+    description: 'Selecione o formato do produto',
+    placeholder: 'Escolha um formato...',
+    hint: 'Tipo de conteúdo digital',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        formatMode: ['list'],
+      },
+    },
+  },
+  {
+    displayName: 'Formato Manual',
+    name: 'formatManual',
+    type: 'string',
+    default: '',
+    noDataExpression: false,
+    placeholder: 'EBOOK',
+    description: 'Código do formato em maiúsculas',
+    hint: 'Exemplos: EBOOK, ONLINE_COURSE, VIDEOS, SOFTWARE',
+    displayOptions: {
+      show: {
+        resource: ['product'],
+        operation: ['getAll'],
+        formatMode: ['manual'],
+      },
+    },
+    typeOptions: {
+      validationRegex: '^[A-Z_]+$',
+      validationMessage: 'Use apenas letras maiúsculas e underscore (ex: ONLINE_COURSE)',
+    },
+  },
+];
+
+export const execute = async function (
+  this: IExecuteFunctions,
+  items: INodeExecutionData[]
+): Promise<INodeExecutionData[][]> {
+  const returnData: INodeExecutionData[] = [];
+
+  // Se não houver itens de entrada (comum quando usado via AI/MCP), cria um item vazio
+  const itemsToProcess = items.length === 0 ? [{ json: {} }] : items;
+
+  for (let i = 0; i < itemsToProcess.length; i++) {
+    try {
+      const returnAll = this.getNodeParameter('returnAll', i, false) as boolean;
+
+      // Processar campo com padrão 3 níveis
+      const productFilterMode = this.getNodeParameter('productFilterMode', i, 'all') as string;
+      let productId: string | undefined;
+
+      if (productFilterMode === 'list') {
+        productId = this.getNodeParameter('productId', i) as string;
+      } else if (productFilterMode === 'manual') {
+        productId = this.getNodeParameter('productIdManual', i) as string;
+      }
+
+      // Processar STATUS com padrão 3 níveis
+      const statusMode = this.getNodeParameter('statusMode', i, 'all') as string;
+      let status: string | undefined;
+      if (statusMode === 'list') {
+        status = this.getNodeParameter('status', i) as string;
+      } else if (statusMode === 'manual') {
+        status = this.getNodeParameter('statusManual', i) as string;
+      }
+
+      // Processar FORMATO com padrão 3 níveis
+      const formatMode = this.getNodeParameter('formatMode', i, 'all') as string;
+      let format: string | undefined;
+      if (formatMode === 'list') {
+        format = this.getNodeParameter('format', i) as string;
+      } else if (formatMode === 'manual') {
+        format = this.getNodeParameter('formatManual', i) as string;
+      }
+
+      // Preparar filtros para a utility
+      const processedFilters: Record<string, string> = {};
+
+      // Adicionar filtros se especificados
+      if (productId) {
+        processedFilters.id = productId;
+      }
+      if (status) {
+        processedFilters.status = status;
+      }
+      if (format) {
+        processedFilters.format = format;
+      }
+
+      // Usar a utility - campos já estão com os nomes corretos (id, status, format)
+      const qs = buildQueryParams(processedFilters) as ProductQueryParams;
+
+      // Usar a função genérica de paginação
+      const limit = this.getNodeParameter('limit', i, 50) as number | string;
+      const maxResults = this.getNodeParameter('maxResults', i, 100) as number | string;
+
+      const executionData = await handlePagination<ProductItem>({
+        executeFn: this,
+        itemIndex: i,
+        apiUrl: '/products/api/v1/products',
+        queryParams: qs,
+        returnAll,
+        limit,
+        maxResults,
+        // Função para formatar itens (opcional)
+        formatItem: (item: ProductItem) => {
+          const statusLabel = statusMap[item.status] || item.status;
+          return {
+            ...item,
+            name: `${item.id} - ${item.name} (${statusLabel})`,
+            original_name: item.name,
+            status_label: statusLabel,
+          };
+        },
+      });
+
+      returnData.push(...executionData);
+    } catch (error) {
+      if (this.continueOnFail()) {
+        returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  return [returnData];
+};

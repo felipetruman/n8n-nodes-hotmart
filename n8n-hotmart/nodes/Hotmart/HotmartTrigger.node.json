@@ -1,0 +1,48 @@
+{
+  "displayName": "Hotmart Trigger",
+  "name": "HotmartTrigger",
+  "icon": "file:hotmart.svg",
+  "group": ["trigger"],
+  "version": 1,
+  "description": "Handle Hotmart events via webhooks",
+  "defaults": {
+    "name": "Hotmart Trigger"
+  },
+  "inputs": [],
+  "outputs": ["main"],
+  "credentials": [
+    {
+      "name": "hotmartOAuth2Api",
+      "required": false
+    }
+  ],
+  "webhooks": [
+    {
+      "name": "default",
+      "httpMethod": "POST",
+      "responseMode": "onReceived",
+      "path": "webhook"
+    }
+  ],
+  "properties": [],
+  "codex": {
+    "alias": ["Hotmart Webhook", "Hotmart Event", "Marketing Webhook"],
+    "categories": ["Marketing", "Sales"],
+    "subcategories": {
+      "Marketing": ["Marketing Automation"],
+      "Sales": ["Sales Enablement"]
+    },
+    "resources": {
+      "credentialDocumentation": [
+        {
+          "url": "https://developers.hotmart.com/docs/pt-BR/start/app-auth"
+        }
+      ],
+      "primaryDocumentation": [
+        {
+          "url": "https://developers.hotmart.com/docs/pt-BR/webhooks/webhooks"
+        }
+      ]
+    }
+  }
+}
