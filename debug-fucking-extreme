@@ -1,3 +1,0 @@
-#!/bin/bash
-# Link simbólico para facilitar
-./scripts/debug-fucking-extreme.sh "$@"

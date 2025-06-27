@@ -1,3 +1,0 @@
-#!/bin/bash
-# Atalho para o script principal
-exec .local/bin/test/test-full "$@"
