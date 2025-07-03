@@ -284,6 +284,10 @@ MIT © [Thales Laray](https://github.com/thaleslaray)
 
 **Feito com ❤️ e ☕ por [Thales Laray](https://github.com/thaleslaray)**
 
+### 🤝 Agradecimentos Especiais
+
+- **[Anderson Souza](https://www.instagram.com/afsautomacoes/)** - Testes e melhorias de qualidade, Revisão de código
+
 *"Stay hungry, stay foolish" - mas sempre com 100% de cobertura de testes*
 
 </div>

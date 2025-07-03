@@ -18,6 +18,12 @@
     "email": "thales@laray.com.br",
     "url": "https://instagram.com/thaleslaray"
   },
+  "contributors": [
+    {
+      "name": "Anderson Souza",
+      "url": "https://www.instagram.com/afsautomacoes/"
+    }
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thaleslaray/n8n-nodes-hotmart.git"
