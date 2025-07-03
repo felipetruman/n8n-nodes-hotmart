@@ -2,6 +2,29 @@
 
 Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 
+## [0.9.6] - 2025-07-03
+
+### Adicionado
+- Documentação completa em 5 novos arquivos markdown
+  - `API-REFERENCE.md`: Referência completa da API (321 linhas)
+  - `EXAMPLES.md`: Exemplos práticos de uso (432 linhas)
+  - `INSTALLATION.md`: Guia detalhado de instalação (120 linhas)
+  - `TROUBLESHOOTING.md`: Guia de solução de problemas (392 linhas)
+  - `WEBHOOKS.md`: Documentação específica de webhooks (357 linhas)
+- `pnpm-lock.yaml` para garantir reprodutibilidade de builds
+- Script `check-readme-links.sh` para validação automática de links
+
+### Melhorado
+- README simplificado com foco em instalação via Community Nodes
+- Script de instalação (`install.sh`) com debug ultra ativado automaticamente
+- Estrutura do projeto otimizada (remoção de 47k+ linhas de arquivos de teste)
+- Organização de documentação em pasta dedicada `docs/`
+
+### Corrigido
+- Links quebrados na documentação
+- Clareza sobre uso de pnpm (desenvolvimento) vs npm (instalação)
+- Referências de documentação apontando para locais corretos
+
 ## [0.9.5] - 2025-06-27
 
 ### Adicionado
