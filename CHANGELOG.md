@@ -2,6 +2,12 @@
 
 Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 
+## [0.9.8] - 2025-07-03
+
+### Corrigido
+- Correções menores de estabilidade
+- Ajustes internos para melhor compatibilidade
+
 ## [0.9.7] - 2025-07-03
 
 ### Melhorado
