@@ -59,25 +59,12 @@ const perfection = {
 
 ## 🚀 Instalação
 
-### Método 1: Via npm (Recomendado)
-```bash
-npm install -g n8n-nodes-hotmart
-```
-
-### Método 2: Via n8n Community Nodes
+### Via n8n Community Nodes
 1. Acesse: **Settings → Community Nodes**
 2. Busque: `n8n-nodes-hotmart`
 3. Clique: **Install**
 
-### Método 3: Do código fonte
-```bash
-git clone https://github.com/thaleslaray/n8n-nodes-hotmart.git
-cd n8n-nodes-hotmart
-npm install
-npm run build
-npm pack
-npm install --prefix ~/.n8n/nodes n8n-nodes-hotmart-*.tgz
-```
+✅ **Pronto!** O node será instalado automaticamente e estará disponível em seus workflows.
 
 ## ⚡ Recursos
 
