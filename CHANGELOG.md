@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 
+## [0.9.7] - 2025-07-03
+
+### Melhorado
+- README atualizado com informações de autoria mais visíveis
+- Reconhecimento explícito do colaborador Anderson Ferreira no topo
+- Links diretos para perfis profissionais de autor e colaborador
+
 ## [0.9.6] - 2025-07-03
 
 ### Adicionado
