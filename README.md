@@ -1,5 +1,8 @@
 # 🚀 n8n-nodes-hotmart
 
+**👨‍💻 Autor:** [Thales Laray](https://www.escoladeautomacao.com.br/inscricao-ea-bio) | [@thaleslaray](https://instagram.com/thaleslaray)  
+**🤝 Colaborador:** [Anderson Ferreira](https://www.instagram.com/afsautomacoes/) | [@afsautomacoes](https://www.instagram.com/afsautomacoes/)
+
 <div align="center">
 
 ![n8n](https://img.shields.io/badge/n8n-community-orange?style=for-the-badge)
