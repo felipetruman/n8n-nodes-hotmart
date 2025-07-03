@@ -6,7 +6,7 @@
 
 ## 🤝 Contribuidores
 
-- **Anderson Souza** - [@afsautomacoes](https://www.instagram.com/afsautomacoes/)
+- **Anderson Ferreira** - [@afsautomacoes](https://www.instagram.com/afsautomacoes/)
   - Testes e melhorias de qualidade
   - Revisão de código
 
