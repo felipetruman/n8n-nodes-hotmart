@@ -1,0 +1,9 @@
+# Docker
+docker-compose.override.yml
+.env
+
+# Logs
+*.log
+
+# Sistema
+.DS_Store

@@ -2,6 +2,13 @@
 
 Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 
+## [0.9.9] - 2025-07-04
+
+### Testando
+- Versão de teste para simulação de update em ambiente Docker
+- Nenhuma mudança funcional, apenas teste de atualização
+- Verificando comportamento de community nodes em containers
+
 ## [0.9.8] - 2025-07-03
 
 ### Corrigido
